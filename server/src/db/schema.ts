@@ -82,7 +82,30 @@ export const missions = sqliteTable("missions", {
  * - A session on a work logs an activity in Mente (docs/DESIGN.md: Mente is
  *   conscious leisure). `lastSessionAt` remembers the last one, for ordering
  *   and the "last session" line; the XP lives in the activity, as always.
+ * - `tagline`, `skipNote`, `theme` and `milestones` are what makes each work
+ *   its own: written per work, by hand. The last two are JSON in a text
+ *   column — a personal shelf is always read and written whole.
  */
+/** A poster's look: six colours and what the scene is made of. */
+export type WorkTheme = {
+  /** Sky top, sky bottom, far land, near land, light, accent on paper. */
+  colors: string[];
+  land: string;
+  orb: string;
+  stars: boolean;
+};
+
+/**
+ * A moment worth reaching in a work, written for whoever is living it — not a
+ * completion checklist. `doneAt` is an ISO instant, or null while ahead.
+ */
+export type WorkMilestone = {
+  id: string;
+  title: string;
+  note: string | null;
+  doneAt: string | null;
+};
+
 export const works = sqliteTable("works", {
   id: integer("id").primaryKey({ autoIncrement: true }),
   kind: text("kind", {
@@ -94,6 +117,14 @@ export const works = sqliteTable("works", {
   /** How far through it is, 0..100, set by hand. Null: not tracked. */
   percent: integer("percent"),
   rating: integer("rating"),
+  /** One line on how to live it ("Sin prisa por el Continente"). */
+  tagline: text("tagline"),
+  /** What can be skipped without guilt: the opposite of a 100 % checklist. */
+  skipNote: text("skip_note"),
+  /** How its poster is drawn (client/src/lib/workArt.ts). Null: derived. */
+  theme: text("theme", { mode: "json" }).$type<WorkTheme>(),
+  /** Its own milestones, in order. They earn no XP (docs/DESIGN.md). */
+  milestones: text("milestones", { mode: "json" }).$type<WorkMilestone[]>(),
   startedAt: integer("started_at", { mode: "timestamp" }),
   finishedAt: integer("finished_at", { mode: "timestamp" }),
   lastSessionAt: integer("last_session_at", { mode: "timestamp" }),

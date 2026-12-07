@@ -1,4 +1,4 @@
-import type { WorkKind } from "../api/client";
+import type { Work, WorkKind, WorkMilestone } from "../api/client";
 
 /** In the order the filter chips show them. */
 export const WORK_KINDS: WorkKind[] = [
@@ -51,3 +51,111 @@ export const PROGRESS_HINT: Record<WorkKind, string> = {
   anime: "E12",
   comic: "tomo 4",
 };
+
+/** The session button's full line: "Jugué hoy". */
+export const sessionLabel = (kind: WorkKind) => `${SESSION_VERB[kind]} hoy`;
+
+/** The verb in the infinitive, for a sentence: "Voy a jugar…". */
+const KIND_INFINITIVE: Record<WorkKind, string> = {
+  game: "jugar",
+  book: "leer",
+  series: "ver",
+  movie: "ver",
+  anime: "ver",
+  comic: "leer",
+};
+
+/**
+ * Where a work stands on its own trail: how many milestones are behind, and
+ * which one comes next. A work without milestones has no journey, and falls
+ * back on its percentage.
+ */
+export function journey(work: Pick<Work, "milestones" | "percent">): {
+  total: number;
+  done: number;
+  next: WorkMilestone | null;
+  /** 0..1, from the milestones when there are any, else from the percent. */
+  ratio: number | null;
+} {
+  const list = work.milestones ?? [];
+  if (list.length === 0) {
+    return {
+      total: 0,
+      done: 0,
+      next: null,
+      ratio: work.percent === null ? null : work.percent / 100,
+    };
+  }
+  const done = list.filter((m) => m.doneAt !== null).length;
+  return {
+    total: list.length,
+    done,
+    next: list.find((m) => m.doneAt === null) ?? null,
+    ratio: done / list.length,
+  };
+}
+
+/** An id for a new milestone: unique within its work is all it has to be. */
+export const milestoneId = () =>
+  `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 8)}`;
+
+/**
+ * Reads a pasted list into milestones: one per line, "Title — note", with or
+ * without bullets and numbers. A line "Frase: …" is the tagline and one
+ * "Saltar: …" is what can be skipped: the shape the request below asks for,
+ * so an answer from any assistant pastes straight in.
+ */
+export function parseMilestones(text: string): {
+  milestones: WorkMilestone[];
+  tagline: string | null;
+  skipNote: string | null;
+} {
+  const milestones: WorkMilestone[] = [];
+  let tagline: string | null = null;
+  let skipNote: string | null = null;
+
+  for (const raw of text.split("\n")) {
+    const line = raw
+      .trim()
+      .replace(/^([-*•·]|\d+[.)])\s*/, "")
+      .replace(/\*\*/g, "")
+      .trim();
+    if (line === "") continue;
+
+    const labelled = line.match(/^(frase|saltar)\s*:\s*(.+)$/i);
+    if (labelled) {
+      const value = labelled[2].replace(/^[«"“]|[»"”]$/g, "").trim();
+      if (labelled[1].toLowerCase() === "frase") tagline = value.slice(0, 140);
+      else skipNote = value.slice(0, 400);
+      continue;
+    }
+
+    const cut = line.search(/\s[—–-]\s/);
+    const title = (cut === -1 ? line : line.slice(0, cut)).trim();
+    const note = cut === -1 ? "" : line.slice(cut + 3).trim();
+    milestones.push({
+      id: milestoneId(),
+      title: title.slice(0, 140),
+      note: note === "" ? null : note.slice(0, 300),
+      doneAt: null,
+    });
+  }
+
+  return { milestones, tagline, skipNote };
+}
+
+/**
+ * The request to hand to an assistant so it writes this work's trail: the
+ * milestones are tailored, and somebody has to do the tailoring each time.
+ */
+export function milestonesRequest(work: Pick<Work, "title" | "kind">): string {
+  return [
+    `Voy a ${KIND_INFINITIVE[work.kind]} «${work.title}» (${KIND_LABEL[work.kind].one.toLowerCase()}).`,
+    "No quiero completarlo al 100 %: quiero disfrutarlo, con presencia y sin prisa.",
+    "Dame entre 6 y 12 hitos en orden, sin destripes, que marquen los momentos que merece la pena vivir: el camino principal y algún capricho que de verdad valga la pena.",
+    "Responde solo con estas líneas, sin numerar ni comentar:",
+    "Frase: cómo vivirlo, en pocas palabras",
+    "Título del hito — una nota corta de por qué o cómo (una línea por hito)",
+    "Saltar: lo que puedo saltarme sin culpa",
+  ].join("\n");
+}

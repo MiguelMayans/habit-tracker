@@ -643,52 +643,6 @@ label {
     font-weight: 500;
   }
 
-  /* How far through a work (WorkCards.tsx): ten dots that fill in its
-     colour, one after another — each waits its turn (--i), so a change
-     flows along the row instead of snapping. */
-  .dots {
-    display: flex;
-    margin: -8px 0;
-  }
-
-  /* The button is the finger's target, taller and wider than the dot it
-     draws: a dot alone is far too small to hit. */
-  .dots > button {
-    display: grid;
-    place-items: center;
-    width: 17px;
-    height: 34px;
-  }
-
-  .dots > button::before {
-    content: "";
-    width: 13px;
-    height: 13px;
-    border-radius: 999px;
-    border: 1.5px solid rgb(251 248 242 / 0.6);
-    transition:
-      background 0.25s ease calc(var(--i) * 0.04s),
-      border-color 0.25s ease calc(var(--i) * 0.04s),
-      transform 0.3s cubic-bezier(0.34, 1.6, 0.64, 1) calc(var(--i) * 0.04s);
-  }
-
-  .dots > button[data-fill="full"]::before {
-    border-color: var(--color-paper);
-    background: var(--color-paper);
-    transform: scale(1.05);
-  }
-
-  /* Half a dot: the "and five". Filled on its left half, like a moon. */
-  .dots > button[data-fill="half"]::before {
-    border-color: var(--color-paper);
-    background: linear-gradient(90deg, var(--color-paper) 50%, transparent 50%);
-  }
-
-  .dots > button:active::before {
-    transform: scale(0.8);
-    transition-delay: 0s;
-  }
-
   /* The slider in the sheet: a thin track filled in ink up to the value,
      and a round thumb. */
   .range {
@@ -740,88 +694,183 @@ label {
     border: 2px solid var(--color-ink);
   }
 
-  /* ---- The Refuge (LairPage.tsx, WorkCards.tsx) ---- */
+  /* ---- The Refuge (LairPage.tsx, WorkPage.tsx, WorkCards.tsx) ---- */
 
-  /* The posters of one kind, stacked: everything in play visible going down
-     the page, with no sideways scrolling to discover what is hidden. */
-  .poster-row {
+  /* A work's poster: its own scene (WorkArt.tsx) filling the box, darkened
+     towards the foot so the words set on it always read. Every work is a
+     different place — that is the whole point of the screen. */
+  .poster {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    border-radius: 24px;
+    color: var(--color-paper);
+    background: var(--color-ink);
+    box-shadow:
+      0 1px 0 rgb(255 255 255 / 0.18) inset,
+      0 22px 36px -22px rgb(43 37 33 / 0.75);
+    transition: transform 0.2s cubic-bezier(0.2, 0.7, 0.2, 1);
+  }
+
+  .poster:has(> a:active) {
+    transform: scale(0.985);
+  }
+
+  .poster-art {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+  }
+
+  /* The scrim: nothing at the top, ink at the foot. */
+  .poster::after,
+  .work-hero::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background: linear-gradient(
+      180deg,
+      rgb(20 16 14 / 0.22),
+      transparent 24%,
+      transparent 38%,
+      rgb(20 16 14 / 0.42) 68%,
+      rgb(20 16 14 / 0.72)
+    );
+  }
+
+  /* Words on a picture carry their own shade, so the scrim can stay light
+     and the scene stays a scene. */
+  .poster,
+  .work-hero {
+    text-shadow: 0 1px 10px rgb(20 16 14 / 0.55);
+  }
+
+  /* What sits on a poster rides above the scrim; the link that makes the
+     whole poster tappable sits between the two, and its buttons above it. */
+  .poster > :not(.poster-art, a),
+  .work-hero > :not(.poster-art) {
+    z-index: 1;
+  }
+
+  .poster-lead {
+    min-height: 250px;
+    padding: 16px 18px 18px;
+  }
+
+  .poster-grid {
     display: grid;
-    gap: 10px;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
     margin: 0;
     padding: 0;
     list-style: none;
   }
 
-  /* Something in play, as a poster in its kind's colour: a deep gradient
-     with light pooling in the top corner, its icon huge as the motif, the
-     title big at the foot. */
-  .poster {
+  .poster-small {
+    min-height: 258px;
+    padding: 13px;
+    border-radius: 22px;
+  }
+
+  /* An odd one out at the end takes the whole row instead of leaving a hole. */
+  .poster-small:last-child:nth-child(odd) {
+    grid-column: span 2;
+    min-height: 176px;
+  }
+
+  /* The small line over a poster: its kind, and when you were last here. */
+  .poster-kicker {
     position: relative;
     display: flex;
-    flex-direction: column;
-    padding: 13px 15px 14px;
-    overflow: hidden;
-    border-radius: 20px;
+    align-items: center;
+    gap: 6px;
+    margin: 0;
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.02em;
+    text-shadow: 0 1px 8px rgb(20 16 14 / 0.5);
+  }
+
+  /* A chip on a picture: frosted, so the scene shows through. */
+  .glass-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    min-height: 34px;
+    padding: 0 13px;
+    border-radius: 999px;
+    border: 1px solid rgb(251 248 242 / 0.34);
+    background: rgb(251 248 242 / 0.18);
     color: var(--color-paper);
-    background:
-      radial-gradient(
-        110% 80% at 100% 0%,
-        color-mix(in oklab, var(--accent) 70%, var(--color-paper)),
-        transparent 60%
-      ),
-      linear-gradient(
-        165deg,
-        var(--accent),
-        color-mix(in oklab, var(--accent) 72%, black)
-      );
-    box-shadow: 0 20px 34px -20px color-mix(in oklab, var(--accent) 80%, black);
-  }
-
-  .poster-motif {
-    position: absolute;
-    top: 50%;
-    right: -18px;
-    width: 120px;
-    height: 120px;
-    translate: 0 -50%;
-    color: var(--color-paper);
-    opacity: 0.16;
-    rotate: -12deg;
-    pointer-events: none;
-  }
-
-  /* On a poster everything speaks in paper: glassy chips, white dots. */
-  .poster .chip {
-    border-color: rgb(251 248 242 / 0.35);
-    background: rgb(251 248 242 / 0.16);
-    color: var(--color-paper);
-    -webkit-backdrop-filter: blur(6px);
-    backdrop-filter: blur(6px);
-  }
-
-  .poster .chip[aria-pressed="true"] {
-    background: var(--color-paper);
-    color: var(--color-ink);
-  }
-
-  .poster .chip {
-    min-height: 30px;
-    padding: 0 12px;
     font-size: 13px;
+    font-weight: 600;
+    white-space: nowrap;
+    -webkit-backdrop-filter: blur(10px) saturate(1.3);
+    backdrop-filter: blur(10px) saturate(1.3);
+    transition:
+      transform 0.2s cubic-bezier(0.34, 1.5, 0.64, 1),
+      background-color 0.15s ease;
   }
 
-  /* Waiting its turn: a slim pill, tinted with its kind. */
-  .queue-pill {
+  .glass-chip:active {
+    transform: scale(0.94);
+    background: rgb(251 248 242 / 0.32);
+  }
+
+  /* How far along: one segment per milestone, lit as they are reached. */
+  .trail {
+    display: flex;
+    gap: 3px;
+  }
+
+  .trail > i {
+    flex: 1;
+    height: 4px;
+    min-width: 2px;
+    border-radius: 999px;
+    background: rgb(251 248 242 / 0.28);
+    transition: background-color 0.4s ease;
+  }
+
+  .trail > i[data-done="true"] {
+    background: var(--color-paper);
+  }
+
+  /* Without milestones, a single bar for the percentage. */
+  .trail > .trail-bar {
+    overflow: hidden;
+  }
+
+  .trail-bar > b {
+    display: block;
+    height: 100%;
+    border-radius: 999px;
+    background: var(--color-paper);
+    transition: width 0.6s cubic-bezier(0.2, 0.7, 0.2, 1);
+  }
+
+  /* Waiting its turn: a line, with a small window onto its scene. */
+  .queue-line {
     display: flex;
     align-items: center;
     gap: 12px;
-    padding: 6px 6px 6px 8px;
-    border-radius: 999px;
-    background: color-mix(in oklab, var(--accent) 12%, var(--color-sand));
+    padding: 11px 0;
+    border-bottom: 1px solid rgb(46 42 37 / 0.1);
   }
 
-  /* Finished things: a wall of small square tiles, the posters' little
-     sisters — its colour, its motif, the title and the rating. */
+  .queue-thumb {
+    flex-shrink: 0;
+    width: 58px;
+    height: 58px;
+    overflow: hidden;
+    border-radius: 16px;
+    box-shadow: 0 10px 18px -12px rgb(43 37 33 / 0.7);
+  }
+
+  /* Finished things: a wall of small square posters. */
   .tile-wall {
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -832,37 +881,137 @@ label {
   }
 
   .tile {
-    position: relative;
-    display: flex;
-    flex-direction: column;
-    justify-content: flex-end;
-    width: 100%;
     aspect-ratio: 1;
     padding: 10px;
-    overflow: hidden;
     border-radius: 18px;
-    color: var(--color-paper);
     text-align: left;
-    background: linear-gradient(
-      160deg,
-      var(--accent),
-      color-mix(in oklab, var(--accent) 74%, black)
-    );
-    transition: transform 0.2s cubic-bezier(0.34, 1.5, 0.64, 1);
   }
 
   .tile:active {
-    transform: scale(0.95);
+    transform: scale(0.96);
   }
 
-  .tile-motif {
+  /* A work's own screen: its scene edge to edge across the top, rounded
+     only at the foot, where the page begins. */
+  .work-hero {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    min-height: 430px;
+    padding: max(16px, env(safe-area-inset-top)) 20px 24px;
+    overflow: hidden;
+    border-radius: 0 0 32px 32px;
+    color: var(--color-paper);
+    background: var(--color-ink);
+    box-shadow: 0 26px 40px -30px rgb(43 37 33 / 0.8);
+  }
+
+  /* The trail: milestones down a line, each a station on it. The line
+     between two stations takes the work's colour once the first is behind. */
+  .trail-list {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .trail-stop {
+    position: relative;
+    display: flex;
+    align-items: flex-start;
+    gap: 14px;
+  }
+
+  .trail-stop:not(:last-child)::before {
+    content: "";
     position: absolute;
-    top: -10px;
-    right: -14px;
-    width: 72px;
-    height: 72px;
-    opacity: 0.2;
-    rotate: -12deg;
+    top: 30px;
+    bottom: 0;
+    left: 14px;
+    width: 2px;
+    border-radius: 2px;
+    background: rgb(46 42 37 / 0.12);
+    transition: background-color 0.4s ease;
+  }
+
+  .trail-stop[data-done="true"]:not(:last-child)::before {
+    background: var(--accent);
+  }
+
+  .trail-stop > .mission-check {
+    background: var(--color-sand);
+  }
+
+  .trail-stop > .mission-check[aria-checked="true"] {
+    background: var(--accent);
+  }
+
+  /* The next one is the one that matters: its ring is doubled. */
+  .trail-stop[data-next="true"] > .mission-check {
+    box-shadow: 0 0 0 4px color-mix(in oklab, var(--accent) 22%, transparent);
+  }
+
+  .trail-next {
+    display: block;
+    margin-bottom: 1px;
+    color: var(--accent);
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+  }
+
+  .trail-title {
+    display: block;
+    padding-top: 3px;
+    font-size: 16px;
+    font-weight: 500;
+    line-height: 1.3;
+    transition: color 0.3s ease;
+  }
+
+  .trail-next + .trail-title {
+    padding-top: 0;
+    font-family: var(--font-serif);
+    font-variation-settings: "SOFT" 100;
+    font-size: 21px;
+    line-height: 1.15;
+  }
+
+  .trail-note {
+    display: block;
+    margin-top: 3px;
+    color: var(--color-ink-soft);
+    font-size: 14px;
+    line-height: 1.4;
+  }
+
+  .trail-stop[data-done="true"] .trail-title {
+    color: var(--color-ink-faint);
+  }
+
+  .trail-stop[data-done="true"] .trail-note {
+    display: none;
+  }
+
+  /* "Sin culpa": what can be skipped, set apart like a pull quote. */
+  .skip-note {
+    padding-left: 16px;
+    border-left: 2px solid var(--accent);
+  }
+
+  /* A palette to pick, as a round swatch of its sky. */
+  .swatch {
+    width: 34px;
+    height: 34px;
+    border-radius: 999px;
+    box-shadow: 0 0 0 1px rgb(46 42 37 / 0.12);
+    transition: box-shadow 0.15s ease;
+  }
+
+  .swatch[aria-checked="true"] {
+    box-shadow:
+      0 0 0 2px var(--color-paper),
+      0 0 0 4px var(--color-ink);
   }
 
   /* ---- Missions (MissionsPage.tsx, MissionRow.tsx) ---- */
@@ -963,6 +1112,23 @@ label {
   .due-token[data-when="overdue"] {
     background: color-mix(in oklab, var(--color-warn) 14%, transparent);
     color: var(--color-warn);
+  }
+
+  /* A mission due today, on the home: a line that leads to the missions. */
+  .due-line {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-height: 50px;
+    border-bottom: 1px solid rgb(46 42 37 / 0.08);
+  }
+
+  .due-line > i {
+    flex-shrink: 0;
+    width: 18px;
+    height: 18px;
+    border-radius: 999px;
+    border: 1.75px solid var(--color-ink-faint);
   }
 
   /* The composer: one wide line at the top of the page. */

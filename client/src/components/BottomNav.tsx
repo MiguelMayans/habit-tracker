@@ -46,8 +46,11 @@ export function BottomNav() {
     ? `/log-activity?category=${inCategory[1]}`
     : "/log-activity";
 
+  // A work's own screen is still the Refuge.
   const current = (path: string) =>
-    pathname === path ? ("page" as const) : undefined;
+    pathname === path || (path === "/lair" && pathname.startsWith("/lair/"))
+      ? ("page" as const)
+      : undefined;
 
   return (
     <nav className="bottom-nav" aria-label="Principal" style={vtName("nav")}>

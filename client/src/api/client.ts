@@ -357,6 +357,23 @@ export function deleteMission(id: number): Promise<{ id: number }> {
 export type WorkKind = "game" | "book" | "series" | "movie" | "anime" | "comic";
 export type WorkStatus = "active" | "queued" | "done";
 
+/** A poster's look: six colours and what the scene is made of (lib/workArt.ts). */
+export type WorkTheme = {
+  colors: string[];
+  land: string;
+  orb: string;
+  stars: boolean;
+};
+
+/** A moment worth reaching in a work. They earn no XP: see docs/DESIGN.md. */
+export type WorkMilestone = {
+  id: string;
+  title: string;
+  note: string | null;
+  /** ISO instant, or null while still ahead. */
+  doneAt: string | null;
+};
+
 /** Something in the Lair: in play, queued up or finished. */
 export type Work = {
   id: number;
@@ -369,6 +386,14 @@ export type Work = {
   percent: number | null;
   /** 1..5, set when it is finished. */
   rating: number | null;
+  /** One line on how to live it. */
+  tagline: string | null;
+  /** What can be skipped without guilt. */
+  skipNote: string | null;
+  /** How its poster is drawn; null derives one from the title (lib/workArt.ts). */
+  theme: WorkTheme | null;
+  /** Its own milestones, in order. */
+  milestones: WorkMilestone[] | null;
   startedAt: string | null;
   finishedAt: string | null;
   lastSessionAt: string | null;
@@ -382,6 +407,10 @@ export type WorkFields = {
   progress?: string | null;
   percent?: number | null;
   rating?: number | null;
+  tagline?: string | null;
+  skipNote?: string | null;
+  theme?: WorkTheme | null;
+  milestones?: WorkMilestone[] | null;
   /** Only to restore it when a session is undone: logging one sets it. */
   lastSessionAt?: string | null;
 };
@@ -390,34 +419,60 @@ export function getWorks(): Promise<Work[]> {
   return request<Work[]>("/works");
 }
 
-export function createWork(
+/**
+ * Keeps the remembered shelf in step with a change, so the next screen that
+ * paints from it (`peek`) already shows it.
+ */
+function rememberWork(work: Work | null, removedId?: number): void {
+  const list = peek<Work[]>("/works");
+  if (!list) return;
+  const rest = list.filter((w) => w.id !== (work?.id ?? removedId));
+  if (!work) {
+    lastGet.set("/works", rest);
+    return;
+  }
+  lastGet.set(
+    "/works",
+    rest.length === list.length ? [...list, work] : list.map((w) => (w.id === work.id ? work : w)),
+  );
+}
+
+export async function createWork(
   data: WorkFields & { kind: WorkKind; title: string },
 ): Promise<Work> {
-  return request<Work>("/works", {
+  const work = await request<Work>("/works", {
     method: "POST",
     body: JSON.stringify(data),
   });
+  rememberWork(work);
+  return work;
 }
 
 /** The dates follow the status on the server: only say what state it is in. */
-export function updateWork(id: number, changes: WorkFields): Promise<Work> {
-  return request<Work>(`/works/${id}`, {
+export async function updateWork(id: number, changes: WorkFields): Promise<Work> {
+  const work = await request<Work>(`/works/${id}`, {
     method: "PATCH",
     body: JSON.stringify(changes),
   });
+  rememberWork(work);
+  return work;
 }
 
-export function deleteWork(id: number): Promise<{ id: number }> {
-  return request(`/works/${id}`, { method: "DELETE" });
+export async function deleteWork(id: number): Promise<{ id: number }> {
+  const gone = await request<{ id: number }>(`/works/${id}`, { method: "DELETE" });
+  rememberWork(null, id);
+  return gone;
 }
 
 /** "Today I played / read / watched": an activity in Mente. */
-export function logWorkSession(
+export async function logWorkSession(
   id: number,
   intensity: Intensity,
 ): Promise<{ work: Work; activity: RegisterActivityResult }> {
-  return request(`/works/${id}/session`, {
-    method: "POST",
-    body: JSON.stringify({ intensity }),
-  });
+  const res = await request<{ work: Work; activity: RegisterActivityResult }>(
+    `/works/${id}/session`,
+    { method: "POST", body: JSON.stringify({ intensity }) },
+  );
+  rememberWork(res.work);
+  return res;
 }

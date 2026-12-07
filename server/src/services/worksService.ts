@@ -6,6 +6,7 @@ import type {
   WorkStatus,
   WorkValues,
 } from "../repositories/worksRepository.js";
+import type { WorkMilestone, WorkTheme } from "../db/schema.js";
 import { getCategoryBySlug } from "../repositories/categoriesRepository.js";
 import {
   registerActivityIn,
@@ -37,6 +38,10 @@ export type EditableWork = {
   progress?: string | null;
   percent?: number | null;
   rating?: number | null;
+  tagline?: string | null;
+  skipNote?: string | null;
+  theme?: WorkTheme | null;
+  milestones?: WorkMilestone[] | null;
   lastSessionAt?: Date | null;
 };
 

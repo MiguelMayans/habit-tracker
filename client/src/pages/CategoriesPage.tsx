@@ -1,11 +1,19 @@
 import { useCallback, useEffect, useState } from "react";
+import { Link } from "react-router-dom";
 import {
   getCategories,
+  getMissions,
   getRecentActivities,
+  getWorks,
   peek,
   type Category,
+  type Mission,
   type RecentActivity,
+  type Work,
 } from "../api/client";
+import { dueLabel, missionGroup } from "../lib/missions";
+import { useWorkSession } from "../lib/useWorkSession";
+import { LeadPoster } from "../components/WorkCards";
 import { calculateStreak, dateParts, isToday } from "../lib/dates";
 import { greeting } from "../lib/daypart";
 import { XP_BY_INTENSITY } from "../lib/intensity";
@@ -36,7 +44,16 @@ export function CategoriesPage() {
   const [loading, setLoading] = useState(() => peek("/categories") === undefined);
   const [error, setError] = useState<string | null>(null);
 
+  // What is in hand right now — the work you were last with, and what is
+  // due — sits on the home too. Both are extras: a failure costs only them.
+  const [works, setWorks] = useState<Work[]>(() => peek<Work[]>("/works") ?? []);
+  const [missions, setMissions] = useState<Mission[]>(
+    () => peek<Mission[]>("/missions") ?? [],
+  );
+
   const load = useCallback(() => {
+    getWorks().then(setWorks).catch(() => {});
+    getMissions().then(setMissions).catch(() => {});
     Promise.all([getCategories(), getRecentActivities({ limit: RECENT_LIMIT })])
       .then(([cats, acts]) => {
         setCategories(cats);
@@ -65,7 +82,19 @@ export function CategoriesPage() {
     load();
   }
 
+  const session = useWorkSession((w) =>
+    setWorks((prev) => prev.map((x) => (x.id === w.id ? w : x))),
+  );
+
   const now = new Date();
+  const inPlay = works
+    .filter((w) => w.status === "active")
+    .sort((a, b) => (b.lastSessionAt ?? b.startedAt ?? "").localeCompare(a.lastSessionAt ?? a.startedAt ?? ""));
+  const lead = inPlay[0];
+  const due = missions.filter((m) => {
+    const group = missionGroup(m);
+    return group === "overdue" || group === "today";
+  });
   const date = dateParts(now);
   const streak = calculateStreak(recent.map((a) => a.date));
   const fromToday = recent.filter((a) => isToday(a.date));
@@ -143,11 +172,57 @@ export function CategoriesPage() {
 
       <RhythmStrip activities={recent} streak={streak} todayXp={todayXp} />
 
+      {lead && (
+        <section className="mt-8">
+          <div className="mb-3 flex items-baseline justify-between">
+            <h2 className="display m-0 text-[22px]">Entre manos</h2>
+            <Link to="/lair" className="tap-text text-[13px] font-medium text-ink-soft">
+              {inPlay.length > 1 ? `y ${inPlay.length - 1} más en el refugio` : "Refugio"}
+            </Link>
+          </div>
+          <LeadPoster work={lead} onSession={() => session.ask(lead)} className="settle" />
+        </section>
+      )}
+
+      {due.length > 0 && (
+        <section className="mt-8">
+          <div className="mb-1 flex items-baseline justify-between">
+            <h2 className="display m-0 text-[22px]">Para hoy</h2>
+            <Link to="/missions" className="tap-text text-[13px] font-medium text-ink-soft">
+              Misiones
+            </Link>
+          </div>
+          <ul className="m-0 list-none p-0">
+            {due.slice(0, 3).map((m) => (
+              <li key={m.id}>
+                <Link to="/missions" className="due-line press">
+                  <i aria-hidden="true" />
+                  <span className="min-w-0 flex-1 truncate text-[16px]">{m.title}</span>
+                  {m.dueDate && (
+                    <span
+                      className={`shrink-0 text-[13px] ${missionGroup(m) === "overdue" ? "font-medium text-warn" : "text-ink-soft"}`}
+                    >
+                      {dueLabel(m.dueDate)}
+                    </span>
+                  )}
+                </Link>
+              </li>
+            ))}
+          </ul>
+          {due.length > 3 && (
+            <p className="mt-2 mb-0 text-[13px] text-ink-soft">y {due.length - 3} más</p>
+          )}
+        </section>
+      )}
+
+      <h2 className="display mt-9 mb-3 text-[22px]">Tu vida, a niveles</h2>
       <ul className="m-0 list-none border-t border-ink/12 p-0">
         {categories.map((c, i) => (
           <CategoryCard key={c.id} category={c} index={i} onLogged={load} />
         ))}
       </ul>
+
+      {session.sheets}
     </div>
   );
 }

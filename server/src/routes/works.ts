@@ -8,6 +8,7 @@ import {
   WorkValidationError,
   type EditableWork,
 } from "../services/worksService.js";
+import type { WorkMilestone, WorkTheme } from "../db/schema.js";
 import { WORK_KINDS, WORK_STATUSES } from "../repositories/worksRepository.js";
 import { INTENSITIES, isIntensity } from "../lib/intensity.js";
 import { logger } from "../lib/logger.js";
@@ -16,6 +17,86 @@ export const worksRouter = Router();
 
 const TITLE_MAX = 200;
 const PROGRESS_MAX = 80;
+const TAGLINE_MAX = 140;
+const SKIP_NOTE_MAX = 400;
+const MILESTONES_MAX = 60;
+const MILESTONE_TITLE_MAX = 140;
+const MILESTONE_NOTE_MAX = 300;
+const THEME_COLORS = 6;
+
+/** An optional line of text: trimmed, and empty means "none", like null. */
+function parseText(
+  value: unknown,
+  name: string,
+  max: number,
+): { value: string | null } | string {
+  if (value !== null && typeof value !== "string") {
+    return `${name} debe ser un texto, o null`;
+  }
+  const text = value?.trim() ?? "";
+  if (text.length > max) return `${name} no puede pasar de ${max} caracteres`;
+  return { value: text === "" ? null : text };
+}
+
+/** The poster's look. Only its shape is checked: what it means is the client's. */
+function parseTheme(value: unknown): { value: WorkTheme | null } | string {
+  if (value === null) return { value: null };
+  const t = value as Partial<WorkTheme> | undefined;
+  const word = (v: unknown) => typeof v === "string" && /^[a-z]{1,16}$/.test(v);
+  if (
+    typeof t !== "object" ||
+    !Array.isArray(t.colors) ||
+    t.colors.length !== THEME_COLORS ||
+    !t.colors.every((c) => typeof c === "string" && /^#[0-9a-fA-F]{6}$/.test(c)) ||
+    !word(t.land) ||
+    !word(t.orb) ||
+    typeof t.stars !== "boolean"
+  ) {
+    return "theme no tiene la forma esperada";
+  }
+  return {
+    value: { colors: t.colors, land: t.land!, orb: t.orb!, stars: t.stars },
+  };
+}
+
+function parseMilestones(value: unknown): { value: WorkMilestone[] | null } | string {
+  if (value === null) return { value: null };
+  if (!Array.isArray(value)) return "milestones debe ser una lista, o null";
+  if (value.length > MILESTONES_MAX) {
+    return `Una obra no puede tener más de ${MILESTONES_MAX} hitos`;
+  }
+
+  const out: WorkMilestone[] = [];
+  const seen = new Set<string>();
+  for (const raw of value as Record<string, unknown>[]) {
+    if (typeof raw !== "object" || raw === null) return "Cada hito debe ser un objeto";
+    const { id, doneAt } = raw;
+    if (typeof id !== "string" || !/^[\w-]{1,40}$/.test(id) || seen.has(id)) {
+      return "Cada hito necesita un id propio";
+    }
+    seen.add(id);
+
+    const title = parseText(raw.title, "El hito", MILESTONE_TITLE_MAX);
+    if (typeof title === "string") return title;
+    if (title.value === null) return "Un hito necesita un título";
+    const note = parseText(raw.note ?? null, "La nota del hito", MILESTONE_NOTE_MAX);
+    if (typeof note === "string") return note;
+
+    if (doneAt !== null && doneAt !== undefined) {
+      if (typeof doneAt !== "string" || Number.isNaN(new Date(doneAt).getTime())) {
+        return "doneAt debe ser una fecha válida, o null";
+      }
+    }
+    out.push({
+      id,
+      title: title.value,
+      note: note.value,
+      doneAt: typeof doneAt === "string" ? new Date(doneAt).toISOString() : null,
+    });
+  }
+  // An empty trail is no trail.
+  return { value: out.length === 0 ? null : out };
+}
 
 /**
  * Validates the editable fields. Each one may be absent (left as it is);
@@ -69,6 +150,30 @@ function parseFields(body: Record<string, unknown>): EditableWork | string {
     out.percent = v as number | null;
   }
 
+  if (body.tagline !== undefined) {
+    const r = parseText(body.tagline, "La frase", TAGLINE_MAX);
+    if (typeof r === "string") return r;
+    out.tagline = r.value;
+  }
+
+  if (body.skipNote !== undefined) {
+    const r = parseText(body.skipNote, "Lo que te puedes saltar", SKIP_NOTE_MAX);
+    if (typeof r === "string") return r;
+    out.skipNote = r.value;
+  }
+
+  if (body.theme !== undefined) {
+    const r = parseTheme(body.theme);
+    if (typeof r === "string") return r;
+    out.theme = r.value;
+  }
+
+  if (body.milestones !== undefined) {
+    const r = parseMilestones(body.milestones);
+    if (typeof r === "string") return r;
+    out.milestones = r.value;
+  }
+
   // Only to restore it when a session is undone: logging one sets it.
   if (body.lastSessionAt !== undefined) {
     if (body.lastSessionAt === null) {
@@ -116,7 +221,7 @@ worksRouter.get("/works", async (_req, res) => {
   try {
     res.json(await getWorks());
   } catch (error) {
-    fail(res, error, "Failed to list works", "Error al listar la guarida");
+    fail(res, error, "Failed to list works", "Error al listar el refugio");
   }
 });
 

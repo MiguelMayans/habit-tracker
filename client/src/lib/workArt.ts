@@ -1,0 +1,112 @@
+import type { Work, WorkKind, WorkTheme } from "../api/client";
+
+/**
+ * What a work's poster is made of. Every work in the Refuge gets its own
+ * scene — a sky, something in it and a land under it, in six colours — so a
+ * shelf reads as six different places and not six cards of the same colour.
+ * Drawn in code (WorkArt.tsx): no cover art, no network, nothing to break.
+ */
+
+export type Land =
+  | "peaks"
+  | "pines"
+  | "city"
+  | "waves"
+  | "dunes"
+  | "hills"
+  | "grid"
+  | "void";
+
+export type Orb = "sun" | "moon" | "eclipse" | "planet" | "none";
+
+export const LANDS: { land: Land; label: string }[] = [
+  { land: "peaks", label: "Montañas" },
+  { land: "pines", label: "Bosque" },
+  { land: "city", label: "Ciudad" },
+  { land: "waves", label: "Mar" },
+  { land: "dunes", label: "Dunas" },
+  { land: "hills", label: "Colinas" },
+  { land: "grid", label: "Rejilla" },
+  { land: "void", label: "Vacío" },
+];
+
+export const ORBS: { orb: Orb; label: string }[] = [
+  { orb: "sun", label: "Sol" },
+  { orb: "moon", label: "Luna" },
+  { orb: "eclipse", label: "Eclipse" },
+  { orb: "planet", label: "Planeta" },
+  { orb: "none", label: "Nada" },
+];
+
+/**
+ * Six colours, in this order: sky top, sky bottom, far land, near land, the
+ * light (the orb, the stars, lit windows) and an accent that reads on paper,
+ * for the work's own screen.
+ */
+export const PALETTES: { name: string; label: string; colors: string[] }[] = [
+  { name: "forest", label: "Bosque frío", colors: ["#1f2a33", "#5b7078", "#2f4a45", "#16262a", "#e9dcc0", "#3f6a5c"] },
+  { name: "blood", label: "Rojo y negro", colors: ["#170b0d", "#8f1d24", "#3a0f14", "#0d0607", "#f3e3d0", "#a3262d"] },
+  { name: "dusk", label: "Atardecer", colors: ["#3a2a52", "#d98a5f", "#6b3f5e", "#2a1c3a", "#fbe3b8", "#b0573c"] },
+  { name: "space", label: "Espacio", colors: ["#0d1226", "#27345c", "#1a2244", "#0a0d1c", "#f4e7c4", "#3c4f8a"] },
+  { name: "ink", label: "Tinta", colors: ["#4a4338", "#a39680", "#62594a", "#1e1a16", "#c8442f", "#6b5f4c"] },
+  { name: "eclipse", label: "Eclipse", colors: ["#0b0a10", "#3a1420", "#1f0d14", "#060508", "#e8462f", "#8c2f2a"] },
+  { name: "sea", label: "Mar", colors: ["#12324a", "#4f8a94", "#1f5566", "#0c2233", "#f6e6bf", "#2f6f7c"] },
+  { name: "desert", label: "Desierto", colors: ["#6a3a2a", "#e0a35c", "#a8603a", "#4a2418", "#fff0c8", "#b07c2c"] },
+  { name: "neon", label: "Neón", colors: ["#120f2a", "#4a1f6b", "#241447", "#0a0818", "#5fe0d0", "#6a3fa0"] },
+  { name: "gold", label: "Oro viejo", colors: ["#2a2114", "#a8823a", "#5c4520", "#1a140b", "#f6e2a8", "#9a7424"] },
+  { name: "moss", label: "Musgo", colors: ["#1c2a1e", "#6f8a5a", "#35502f", "#101a12", "#efe6b8", "#567a5c"] },
+  { name: "plum", label: "Ciruela", colors: ["#221a2e", "#7d5a85", "#4a3358", "#140f1c", "#f0d9e6", "#7d5a85"] },
+  { name: "steel", label: "Acero", colors: ["#1b2026", "#5a6672", "#343d47", "#0f1216", "#dfe6ea", "#4d5a66"] },
+];
+
+/** A small, stable hash of a string: the seed of everything drawn. */
+export function hash(text: string): number {
+  let h = 2166136261;
+  for (let i = 0; i < text.length; i++) {
+    h ^= text.charCodeAt(i);
+    h = Math.imul(h, 16777619);
+  }
+  return h >>> 0;
+}
+
+/** A seeded random source (mulberry32): the same title, the same picture. */
+export function rng(seed: number): () => number {
+  let a = seed;
+  return () => {
+    a = (a + 0x6d2b79f5) | 0;
+    let t = Math.imul(a ^ (a >>> 15), 1 | a);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
+/** Where a kind tends to happen, for works nobody has dressed yet. */
+const KIND_LANDS: Record<WorkKind, Land[]> = {
+  game: ["peaks", "pines", "grid", "city"],
+  book: ["hills", "dunes", "waves", "void"],
+  series: ["city", "waves", "hills"],
+  movie: ["city", "dunes", "waves"],
+  anime: ["city", "hills", "peaks"],
+  comic: ["peaks", "hills", "pines"],
+};
+
+/**
+ * The look of a work: the one written for it, or one derived from its title
+ * — stable, and different from its neighbours — until somebody does.
+ */
+export function themeOf(work: Pick<Work, "title" | "kind" | "theme">): WorkTheme {
+  if (work.theme) return work.theme;
+
+  const random = rng(hash(work.title.toLowerCase()));
+  const pick = <T,>(list: T[]) => list[Math.floor(random() * list.length)];
+  const land = pick(KIND_LANDS[work.kind]);
+  return {
+    colors: pick(PALETTES).colors,
+    land,
+    orb: land === "void" ? "planet" : pick<Orb>(["sun", "moon", "moon", "sun", "none"]),
+    stars: random() > 0.4,
+  };
+}
+
+/** The accent that reads on paper: the work's colour on its own screen. */
+export const accentOf = (theme: WorkTheme) => theme.colors[5];

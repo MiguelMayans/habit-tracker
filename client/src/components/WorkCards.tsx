@@ -1,212 +1,192 @@
-import type { Intensity, Work } from "../api/client";
+import { Link } from "react-router-dom";
+import type { Work } from "../api/client";
 import { sinceLastActivity } from "../lib/dates";
-import { KIND_COLOR, SESSION_VERB } from "../lib/works";
-import { QuickIntensities } from "./QuickIntensities";
-import { Collapse } from "./Collapse";
-import { WorkKindIcon } from "./WorkIcons";
+import { journey, KIND_LABEL, sessionLabel } from "../lib/works";
 import { vtName } from "../lib/viewTransition";
+import { WorkArt } from "./WorkArt";
+import { WorkKindIcon } from "./WorkIcons";
+
+/** The link that makes a whole poster tappable, under its own buttons. */
+function PosterLink({ work }: { work: Work }) {
+  return (
+    <Link
+      to={`/lair/${work.id}`}
+      className="absolute inset-0 z-[1]"
+      aria-label={`Abrir ${work.title}`}
+    />
+  );
+}
+
+/** The poster's picture; named, so it travels to the work's own screen. */
+function PosterArt({ work }: { work: Work }) {
+  return (
+    <WorkArt work={work} className="poster-art" style={vtName(`work-art-${work.id}`)} />
+  );
+}
 
 /**
- * Something in play, as a poster: its kind's colour in a deep gradient, the
- * kind's icon huge as the poster's motif, and the title set big at the foot
- * — the way a streaming shelf or a record sleeve shows it, not a form row.
- * Posters stack down the page, so everything in play is seen at a glance.
- *
- * The poster itself opens it for editing; the dots set how far through it
- * is; "He jugado hoy" unfolds the intensities for a session in Mente; and
- * "Terminado" sends it to the shelf.
+ * How far along, as a line of segments: one per milestone when the work has
+ * its trail, or a single bar for the percentage when it does not.
  */
-export function ActiveWorkCard({
-  work: w,
-  menteId,
-  open,
-  busy,
-  gain,
-  finishing,
-  onToggleSession,
-  onPick,
-  onFinish,
-  onOpen,
-  onPercent,
+export function Trail({ work, className = "" }: { work: Work; className?: string }) {
+  const list = work.milestones ?? [];
+  if (list.length > 0) {
+    return (
+      <span className={`trail ${className}`} aria-hidden="true">
+        {list.map((m) => (
+          <i key={m.id} data-done={m.doneAt !== null} />
+        ))}
+      </span>
+    );
+  }
+  if (work.percent === null) return null;
+  return (
+    <span className={`trail ${className}`} aria-hidden="true">
+      <i className="trail-bar">
+        <b style={{ width: `${work.percent}%` }} />
+      </i>
+    </span>
+  );
+}
+
+/** "3 de 11", or "25 %", or nothing: whatever the work measures itself by. */
+function progressText(work: Work): string | null {
+  const j = journey(work);
+  if (j.total > 0) return `${j.done} de ${j.total}`;
+  return work.percent === null ? null : `${work.percent} %`;
+}
+
+function SessionButton({
+  work,
+  onSession,
+  className = "",
 }: {
   work: Work;
-  menteId: number | null;
-  open: boolean;
-  busy: boolean;
-  gain: number | null;
-  /** Being finished: its buttons rest while the request runs. */
-  finishing: boolean;
-  onToggleSession: () => void;
-  onPick: (intensity: Intensity) => void;
-  onFinish: () => void;
-  onOpen: () => void;
-  /** Sets how far through it is, from the dots. */
-  onPercent: (percent: number) => void;
+  onSession: () => void;
+  className?: string;
 }) {
-  // The kind is already said by the group's heading and the colour; what the
-  // top line adds is when you last sat down with it.
+  return (
+    <button type="button" onClick={onSession} className={`glass-chip z-[2] ${className}`}>
+      {sessionLabel(work.kind)}
+    </button>
+  );
+}
+
+/**
+ * The work you were last with, wide: its scene, its line, and what comes
+ * next on its trail. The whole poster opens it; the chip logs a session.
+ */
+export function LeadPoster({
+  work: w,
+  onSession,
+  className = "",
+}: {
+  work: Work;
+  onSession: () => void;
+  className?: string;
+}) {
+  const j = journey(w);
   const last = w.lastSessionAt
-    ? `Última vez: ${sinceLastActivity(w.lastSessionAt).text.toLowerCase()}`
-    : "Aún sin sesiones";
+    ? sinceLastActivity(w.lastSessionAt).text.toLowerCase()
+    : "sin empezar";
 
   return (
-    <li
-      className="poster"
-      style={
-        {
-          "--accent": KIND_COLOR[w.kind],
-          // Named, so finishing it flies the poster onto the shelf.
-          ...vtName(`work-${w.id}`, "row"),
-        } as React.CSSProperties
-      }
-    >
-      <WorkKindIcon kind={w.kind} className="poster-motif" />
+    <article className={`poster poster-lead ${className}`}>
+      <PosterArt work={w} />
+      <PosterLink work={w} />
 
-      {/* Finishing it, in the corner: the one action that ends its time
-          here, kept apart from the everyday ones. */}
-      <button
-        type="button"
-        onClick={onFinish}
-        disabled={finishing}
-        className="chip absolute top-2.5 right-2.5 z-10 h-8 w-8 justify-center !p-0"
-        aria-label={`Terminado: ${w.title}`}
-        title="Terminado"
-      >
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.2} strokeLinecap="round" strokeLinejoin="round" className="h-4 w-4" aria-hidden="true">
-          <path d="m5.5 12.5 4 4 9-10" />
-        </svg>
-      </button>
+      <p className="poster-kicker">
+        <WorkKindIcon kind={w.kind} className="h-4 w-4" />
+        {KIND_LABEL[w.kind].one} · {last}
+      </p>
 
-      <button
-        type="button"
-        onClick={onOpen}
-        className="relative flex flex-1 flex-col text-left"
-        aria-label={`Editar ${w.title}`}
-      >
-        <span className="pr-10 text-[12px] text-paper/80">{last}</span>
-        <h3 className="display m-0 mt-1.5 pr-14 text-[21px] leading-[1.1] break-words text-paper">
-          {w.title}
-        </h3>
-        {w.progress && (
-          <span className="mt-0.5 text-[12px] text-paper/80">{w.progress}</span>
+      <div className="relative mt-auto">
+        <h3 className="display m-0 text-[27px] leading-[1.05] text-balance">{w.title}</h3>
+        {w.tagline && (
+          <p className="display mt-1 mb-0 text-[15px] leading-snug italic opacity-85">
+            {w.tagline}
+          </p>
         )}
-        {gain !== null && (
-          <span className="gain mt-1 text-[13px] font-semibold text-paper">
-            +{gain} XP en Mente
-          </span>
-        )}
-      </button>
 
-      <div className="relative mt-3 flex items-center gap-2">
-        <ProgressDots percent={w.percent} onSet={onPercent} />
-        <button
-          type="button"
-          onClick={onToggleSession}
-          aria-expanded={open}
-          aria-pressed={open}
-          disabled={menteId === null || finishing}
-          className="chip ml-auto whitespace-nowrap"
-        >
-          {SESSION_VERB[w.kind]} hoy
-        </button>
-      </div>
-
-      {menteId !== null && (
-        <Collapse open={open}>
-          <div className="relative pt-3">
-            <QuickIntensities categoryId={menteId} busy={busy} onPick={onPick} />
+        <div className="mt-3.5 flex items-end gap-3">
+          <div className="min-w-0 flex-1">
+            {j.next ? (
+              <p className="m-0 mb-2 text-[13px] leading-snug">
+                <span className="opacity-70">Siguiente · </span>
+                <span className="font-semibold">{j.next.title}</span>
+              </p>
+            ) : j.total > 0 ? (
+              <p className="m-0 mb-2 text-[13px] font-semibold">Camino completo</p>
+            ) : (
+              w.progress && <p className="m-0 mb-2 text-[13px] opacity-85">{w.progress}</p>
+            )}
+            <Trail work={w} />
           </div>
-        </Collapse>
-      )}
+          <SessionButton work={w} onSession={onSession} className="relative shrink-0" />
+        </div>
+      </div>
+    </article>
+  );
+}
+
+/** The other things in play: tall, two to a row. */
+export function SmallPoster({ work: w, onSession }: { work: Work; onSession: () => void }) {
+  const j = journey(w);
+  const text = progressText(w);
+
+  return (
+    <li className="poster poster-small">
+      <PosterArt work={w} />
+      <PosterLink work={w} />
+
+      <p className="poster-kicker">
+        <WorkKindIcon kind={w.kind} className="h-4 w-4" />
+        {KIND_LABEL[w.kind].one}
+      </p>
+
+      <div className="relative mt-auto">
+        <h3 className="display m-0 line-clamp-3 text-[19px] leading-[1.08]">{w.title}</h3>
+        <p className="mt-1 mb-2 line-clamp-2 min-h-[2.5em] text-[12px] leading-tight opacity-80">
+          {j.next?.title ?? w.progress ?? w.tagline ?? ""}
+        </p>
+        <Trail work={w} />
+        <div className="mt-2.5 flex items-center justify-between gap-2">
+          <span className="text-[12px] font-semibold whitespace-nowrap tabular-nums opacity-85">{text}</span>
+          <SessionButton work={w} onSession={onSession} className="relative" />
+        </div>
+      </div>
     </li>
   );
 }
 
 /**
- * How far through a work is, as ten dots, with the figure beside them. A dot
- * is worth ten, and can be half full for the "and five": 55 % is five full
- * dots and a half. Tapping the dot at the edge cycles it — full, half,
- * empty — so every step of five is two taps away at most; tapping any other
- * dot jumps straight to it. The dots fill one after another, so a change
- * flows rather than jumps.
- */
-function ProgressDots({
-  percent,
-  onSet,
-}: {
-  percent: number | null;
-  onSet: (percent: number) => void;
-}) {
-  const value = percent ?? 0;
-
-  /** What tapping dot `i` sets: full, then half, then empty. */
-  function next(i: number): number {
-    const full = (i + 1) * 10;
-    if (value === full) return i * 10 + 5;
-    if (value === i * 10 + 5) return i * 10;
-    return full;
-  }
-
-  return (
-    <div className="flex items-center gap-2">
-      <div className="dots" role="group" aria-label="Cuánto llevas">
-        {Array.from({ length: 10 }, (_, i) => {
-          const fill =
-            value >= (i + 1) * 10 ? "full" : value >= i * 10 + 5 ? "half" : "empty";
-          return (
-            <button
-              key={i}
-              type="button"
-              aria-label={`${next(i)} %`}
-              data-fill={fill}
-              onClick={() => onSet(next(i))}
-              style={{ "--i": i } as React.CSSProperties}
-            />
-          );
-        })}
-      </div>
-      <span className="text-[12px] font-semibold whitespace-nowrap tabular-nums text-paper/85">
-        {percent === null ? "—" : `${value} %`}
-      </span>
-    </div>
-  );
-}
-
-/**
- * Something waiting its turn: a slim pill in its kind's colour, with the one
- * action it has. A queue, not a stack of cards.
+ * Something waiting its turn: a line with a small window onto its scene,
+ * and the one action it has.
  */
 export function QueuedWorkRow({
   work: w,
   busy,
   onStart,
-  onOpen,
 }: {
   work: Work;
   busy: boolean;
   onStart: () => void;
-  onOpen: () => void;
 }) {
+  const count = w.milestones?.length ?? 0;
   return (
-    <li
-      className="queue-pill"
-      style={
-        {
-          "--accent": KIND_COLOR[w.kind],
-          ...vtName(`work-${w.id}`, "row"),
-        } as React.CSSProperties
-      }
-    >
-      <span className="icon-solid h-8 w-8">
-        <WorkKindIcon kind={w.kind} className="h-4 w-4" />
-      </span>
-      <button
-        type="button"
-        onClick={onOpen}
-        className="min-w-0 flex-1 truncate text-left text-[15px] font-medium"
-      >
-        {w.title}
-      </button>
+    <li className="queue-line">
+      <Link to={`/lair/${w.id}`} className="press flex min-w-0 flex-1 items-center gap-3.5">
+        <span className="queue-thumb">
+          <WorkArt work={w} className="h-full w-full" style={vtName(`work-art-${w.id}`)} />
+        </span>
+        <span className="min-w-0">
+          <span className="display line-clamp-2 text-[18px] leading-tight">{w.title}</span>
+          <span className="mt-0.5 block truncate text-[13px] text-ink-soft">
+            {KIND_LABEL[w.kind].one}
+            {count > 0 && ` · ${count} hitos`}
+          </span>
+        </span>
+      </Link>
       <button type="button" onClick={onStart} disabled={busy} className="chip shrink-0">
         Empezar
       </button>
@@ -214,34 +194,17 @@ export function QueuedWorkRow({
   );
 }
 
-/**
- * A finished work on the wall: a small square in its kind's colour, the
- * poster's little sister — motif in the corner, the title, the rating.
- */
-export function TrophyTile({
-  work: w,
-  onOpen,
-}: {
-  work: Work;
-  onOpen: () => void;
-}) {
+/** A finished work on the wall: its scene, small, with the title and rating. */
+export function TrophyTile({ work: w }: { work: Work }) {
   return (
-    <li
-      style={
-        {
-          "--accent": KIND_COLOR[w.kind],
-          ...vtName(`work-${w.id}`, "row"),
-        } as React.CSSProperties
-      }
-    >
-      <button
-        type="button"
-        onClick={onOpen}
-        className="tile"
+    <li>
+      <Link
+        to={`/lair/${w.id}`}
+        className="poster tile"
         aria-label={`${w.title}${w.rating ? `, ${w.rating} de 5` : ""}`}
       >
-        <WorkKindIcon kind={w.kind} className="tile-motif" />
-        <span className="display relative line-clamp-3 text-[14px] leading-[1.1]">
+        <PosterArt work={w} />
+        <span className="display relative mt-auto line-clamp-3 text-[14px] leading-[1.1]">
           {w.title}
         </span>
         {w.rating !== null && (
@@ -254,7 +217,7 @@ export function TrophyTile({
             ))}
           </span>
         )}
-      </button>
+      </Link>
     </li>
   );
 }
