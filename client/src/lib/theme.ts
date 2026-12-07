@@ -1,14 +1,14 @@
 export type Theme = "dark" | "light";
 
 const KEY = "theme";
-const CHROME: Record<Theme, string> = { dark: "#110f1a", light: "#f2ebe0" };
+const CHROME: Record<Theme, string> = { dark: "#11142e", light: "#f2ebe0" };
 
-/** Night is the app's look; the sand-and-paper one is kept for who wants it. */
+/** Day unless night was chosen on this device; the bottom bar switches. */
 export function getTheme(): Theme {
   try {
-    return localStorage.getItem(KEY) === "light" ? "light" : "dark";
+    return localStorage.getItem(KEY) === "dark" ? "dark" : "light";
   } catch {
-    return "dark";
+    return "light";
   }
 }
 

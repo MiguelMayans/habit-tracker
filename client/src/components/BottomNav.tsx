@@ -1,3 +1,4 @@
+import { ThemeToggle } from "./ThemeToggle";
 import { useEffect, useState } from "react";
 import { Link, useLocation } from "react-router-dom";
 import { getMissions } from "../api/client";
@@ -56,6 +57,7 @@ export function BottomNav() {
 
   return (
     <nav className="bottom-nav" aria-label="Principal" style={vtName("nav")}>
+      <ThemeToggle />
       <div className="nav-pill">
         {/* The mark of where you are: one pill that slides between the three. */}
         {place !== -1 && (

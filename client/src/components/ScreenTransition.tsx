@@ -4,6 +4,19 @@ import { withViewTransition, reducedMotion } from "../lib/viewTransition";
 
 const supported = () => "startViewTransition" in document && !reducedMotion();
 
+/** How far down each screen was when you left it. */
+const left = new Map<string, number>();
+
+/**
+ * Going back up (from a work to the Refuge, from a category to the home)
+ * returns you to where you were on that list, not to its top. Anywhere else
+ * a new screen starts at the top.
+ */
+function scrollFor(from: string, to: string): number {
+  const up = to === "/" ? from.startsWith("/categories/") : from.startsWith(`${to}/`);
+  return up ? (left.get(to) ?? 0) : 0;
+}
+
 /**
  * The screen change, as a View Transition: the page cross-fades, short, and
  * whatever exists on both screens under the same `view-transition-name`
@@ -32,11 +45,12 @@ export function ScreenTransition({
 
   useEffect(() => {
     if (location === shown) return;
+    left.set(shown.pathname, window.scrollY);
     withViewTransition(() => {
       setShown(location);
-      // A new screen starts at the top — under the transition, so the
-      // "after" picture is already scrolled.
-      window.scrollTo(0, 0);
+      // Scrolled under the transition, so the "after" picture is already in
+      // its place.
+      window.scrollTo(0, scrollFor(shown.pathname, location.pathname));
     }, "page");
   }, [location, shown]);
 

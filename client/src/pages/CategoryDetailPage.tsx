@@ -34,6 +34,8 @@ import { useOnReturn } from "../lib/useOnReturn";
 import { BackLink, SectionTitle } from "../components/Layout";
 import { ProgressRing } from "../components/ProgressRing";
 import { Collapse } from "../components/Collapse";
+import { PlaceArt } from "../components/PlaceArt";
+import { placeVars } from "../lib/workArt";
 import { vtName } from "../lib/viewTransition";
 
 /** How many activities are listed before cutting off. */
@@ -464,28 +466,26 @@ export function CategoryDetailPage() {
 
       {/* The same language as the home's rows, larger: the ring is the one
           that arrives from there. */}
-      <header className="cat-band mt-5 mb-9 gap-5 px-5 py-6">
+      <header className="cat-band mt-5 mb-9 gap-3 px-4 py-8" style={placeVars(category.slug) as React.CSSProperties}>
+        <PlaceArt slug={category.slug} />
         <ProgressRing
           slug={category.slug}
           progress={category.progress}
-          size={84}
-          stroke={4}
+          size={58}
+          stroke={3.5}
           inverse
           style={vtName(`cat-ring-${category.id}`)}
         />
         <div className="relative min-w-0 flex-1">
-          <h1 className="display m-0 text-[34px] leading-none">{category.name}</h1>
+          <h1 className="display m-0 text-[29px] leading-none">{category.name}</h1>
           <p className="mt-2 mb-0 text-[13px] opacity-85">
             {category.currentXp} XP ·{" "}
             {category.atMaxLevel ? "nivel máximo" : `faltan ${category.xpToNextLevel}`}
           </p>
         </div>
-        <span className="relative grid justify-items-center">
-          <b className="display text-[50px] leading-[0.9] font-medium">{category.level}</b>
-          <span className="mt-1 text-[10px] font-semibold tracking-[0.14em] uppercase opacity-75">
-            Nivel
-          </span>
-        </span>
+        <b className="band-orb band-orb-lg" aria-label={`Nivel ${category.level}`}>
+          {category.level}
+        </b>
       </header>
 
       {error && <StaleNotice message={error} onRetry={onRetry} />}

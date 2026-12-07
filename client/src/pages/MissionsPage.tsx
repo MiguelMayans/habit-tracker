@@ -1,3 +1,4 @@
+import { PlaceArt } from "../components/PlaceArt";
 import { useCallback, useEffect, useRef, useState } from "react";
 import {
   completeMission,
@@ -320,6 +321,7 @@ export function MissionsPage() {
         className="cat-band page-band settle mb-6"
         style={{ "--accent": "var(--color-cuerpo)" } as React.CSSProperties}
       >
+        <PlaceArt slug="missions" />
         <div className="relative">
           <h1 className="display m-0 text-[34px] leading-tight">Misiones</h1>
           <p className="mt-1 mb-0 text-[14px] opacity-85">

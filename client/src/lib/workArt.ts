@@ -138,3 +138,42 @@ export const SKY_BY_DAYPART: Record<Daypart, WorkTheme> = {
   evening: { colors: ["#2b2152", "#e57b4c", "#6c3562", "#1f1535", "#ffd9a0", "#7a4fa3"], land: "hills", orb: "sun", stars: true },
   night: { colors: ["#070b1c", "#1d2a50", "#141c38", "#060814", "#eef0ff", "#3c4f8a"], land: "hills", orb: "moon", stars: true },
 };
+
+/**
+ * The five categories are places too: each band on the home is a strip of
+ * its own land in its own colour, with the level set in its sun. The orb is
+ * drawn by the band itself (index.css, `.band-orb`), so the scene has none.
+ */
+const PLACES: Record<string, WorkTheme> = {
+  cuerpo: { colors: ["#a83e2a", "#e2733f", "#8a3223", "#431813", "#ffe6b8", "#c8553a"], land: "peaks", orb: "none", stars: false },
+  mente: { colors: ["#2f2260", "#7d55ad", "#4a3183", "#1e1340", "#efe4ff", "#7a4fa3"], land: "pines", orb: "none", stars: true },
+  corazon: { colors: ["#a3355b", "#e2707f", "#8a2b50", "#44142c", "#ffe0d2", "#c2476b"], land: "waves", orb: "none", stars: false },
+  disciplina: { colors: ["#b56f12", "#e8a93c", "#96560f", "#4a2909", "#fff0c4", "#cf8a1f"], land: "dunes", orb: "none", stars: false },
+  ingenio: { colors: ["#17604f", "#3fa47e", "#1a5446", "#0a2823", "#e2ffe9", "#2f8f6f"], land: "city", orb: "none", stars: true },
+  missions: { colors: ["#8f3a2e", "#dd7a4a", "#7a3128", "#3a1512", "#ffe6b8", "#c8553a"], land: "dunes", orb: "none", stars: false },
+};
+
+export function placeOf(slug: string): WorkTheme {
+  return PLACES[slug] ?? PLACES.cuerpo;
+}
+
+/** The band's own light and shade, for the orb that holds the level. */
+export function placeVars(slug: string): Record<string, string> {
+  const [, , , near, light] = placeOf(slug).colors;
+  return { "--orb": light, "--orb-ink": near };
+}
+
+/**
+ * Where the home's sun (or moon) is right now, in the 400×300 scene: it
+ * comes up on the left, is highest halfway and goes down on the right, so
+ * the head of the app is never quite the same twice in a day.
+ */
+export function orbAtHour(d = new Date()): { x: number; y: number } {
+  const h = d.getHours() + d.getMinutes() / 60;
+  const day = h >= 6 && h < 20;
+  const t = day ? (h - 6) / 14 : ((h + 24 - 20) % 24) / 10;
+  return {
+    x: Math.round(150 + t * 190),
+    y: Math.round(150 - Math.sin(Math.PI * t) * 86),
+  };
+}

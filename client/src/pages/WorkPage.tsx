@@ -37,6 +37,9 @@ import { Trail } from "../components/WorkCards";
 import { WorkKindIcon } from "../components/WorkIcons";
 import { WorkSheet } from "../components/WorkSheet";
 
+/** How many stops of the way ahead are in sight: the next one and two more. */
+const AHEAD = 3;
+
 /**
  * A work's own screen: its scene across the top, the line it is lived by,
  * and its trail — the milestones written for it, which are moments worth
@@ -99,11 +102,22 @@ export function WorkPage() {
       work ? { ...work, milestones: milestones.length ? milestones : null } : undefined,
     );
 
+  // The way ahead stays folded: the next few stops and no more, so the trail
+  // never tells you what is coming before you get there (docs/DESIGN.md).
+  const [showAll, setShowAll] = useState(false);
+  // The stop a tick has just uncovered, so it can arrive (index.css).
+  const [fresh, setFresh] = useState<string | null>(null);
+  // The stop whose real name a tick has just unveiled.
+  const [unveiled, setUnveiled] = useState<string | null>(null);
+
   function toggle(m: WorkMilestone) {
     if (!work?.milestones) return;
     const ticking = m.doneAt === null;
     if (ticking) cue("done");
     else haptic(6);
+    setUnveiled(ticking && m.reveal ? m.id : null);
+    const waiting = work.milestones.filter((x) => x.doneAt === null);
+    setFresh(ticking && !showAll ? (waiting[AHEAD]?.id ?? null) : null);
     saveTrail(
       work.milestones.map((x) =>
         x.id === m.id ? { ...x, doneAt: ticking ? new Date().toISOString() : null } : x,
@@ -203,6 +217,15 @@ export function WorkPage() {
   const j = journey(work);
   const list = work.milestones ?? [];
   const editingIndex = editing ? list.findIndex((x) => x.id === editing.id) : -1;
+  // What is still ahead; past the next few, it waits out of sight. Folding a
+  // single stop would only add a tap, so one over the limit shows whole.
+  const ahead = list.filter((m) => m.doneAt === null);
+  const hidden =
+    !showAll && ahead.length > AHEAD + 1
+      ? new Set(ahead.slice(AHEAD).map((m) => m.id))
+      : null;
+  const shown = hidden ? list.filter((m) => !hidden.has(m.id)) : list;
+  const folded = hidden?.size ?? 0;
   const status =
     work.status === "done"
       ? `Terminado${work.finishedAt ? ` · ${shortRelativeDate(work.finishedAt).toLowerCase()}` : ""}`
@@ -313,11 +336,17 @@ export function WorkPage() {
             </p>
           ) : (
             <ol className="trail-list mt-4">
-              {list.map((m) => {
+              {shown.map((m) => {
                 const done = m.doneAt !== null;
                 const next = j.next?.id === m.id;
                 return (
-                  <li key={m.id} className="trail-stop" data-done={done} data-next={next}>
+                  <li
+                    key={m.id}
+                    className="trail-stop"
+                    data-done={done}
+                    data-next={next}
+                    data-fresh={m.id === fresh}
+                  >
                     <button
                       type="button"
                       role="checkbox"
@@ -337,13 +366,53 @@ export function WorkPage() {
                       className="min-w-0 flex-1 pb-5 text-left"
                     >
                       {next && <span className="trail-next">Siguiente</span>}
-                      <span className="trail-title">{m.title}</span>
+                      {/* Ticked, it takes its real name; ahead, only a mark
+                          says that it keeps one. */}
+                      {done && m.reveal ? (
+                        <span key="real" className="trail-title" data-unveil={m.id === unveiled}>
+                          {m.reveal}
+                        </span>
+                      ) : (
+                        <span className="trail-title">
+                          {m.title}
+                          {m.reveal && (
+                            <span className="trail-sealed" aria-label="Guarda su nombre de verdad">
+                              {" "}✦
+                            </span>
+                          )}
+                        </span>
+                      )}
                       {m.note && <span className="trail-note">{m.note}</span>}
                     </button>
                   </li>
                 );
               })}
             </ol>
+          )}
+
+          {folded > 0 && (
+            <button type="button" onClick={() => setShowAll(true)} className="trail-more">
+              <i aria-hidden="true">
+                <b />
+              </i>
+              <span>
+                Y {folded} más por delante. <u>Ver todo el camino</u>
+              </span>
+            </button>
+          )}
+          {showAll && ahead.length > AHEAD + 1 && (
+            <button type="button" onClick={() => setShowAll(false)} className="trail-more">
+              <i aria-hidden="true">
+                <b />
+              </i>
+              <u>Guardar lo que queda</u>
+            </button>
+          )}
+
+          {shown.some((m) => m.reveal && m.doneAt === null) && (
+            <p className="mt-1 mb-3 text-[13px] text-ink-faint">
+              <span className="trail-sealed">✦</span> Su nombre de verdad aparece al marcarlo.
+            </p>
           )}
 
           {j.total > 0 && j.done === j.total && work.status === "active" && (
@@ -367,9 +436,7 @@ export function WorkPage() {
 
         {work.skipNote && (
           <section className="skip-note mt-9">
-            <h2 className="m-0 text-[12px] font-semibold tracking-[0.16em] text-ink-soft uppercase">
-              Sin culpa
-            </h2>
+            <h2 className="m-0 text-[13px] font-semibold text-ink-soft">Sin culpa</h2>
             <p className="display mt-2 mb-0 text-[17px] leading-snug font-normal text-ink-soft italic">
               {work.skipNote}
             </p>

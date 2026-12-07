@@ -101,7 +101,8 @@ export const milestoneId = () =>
 
 /**
  * Reads a pasted list into milestones: one per line, "Title — note", with or
- * without bullets and numbers. A line "Frase: …" is the tagline and one
+ * without bullets and numbers; after ">>", what the milestone unveils once
+ * it is ticked. A line "Frase: …" is the tagline and one
  * "Saltar: …" is what can be skipped: the shape the request below asks for,
  * so an answer from any assistant pastes straight in.
  */
@@ -130,13 +131,16 @@ export function parseMilestones(text: string): {
       continue;
     }
 
-    const cut = line.search(/\s[—–-]\s/);
-    const title = (cut === -1 ? line : line.slice(0, cut)).trim();
-    const note = cut === -1 ? "" : line.slice(cut + 3).trim();
+    const [open, hidden = ""] = line.split(/\s*>>\s*/);
+    const cut = open.search(/\s[—–-]\s/);
+    const title = (cut === -1 ? open : open.slice(0, cut)).trim();
+    const note = cut === -1 ? "" : open.slice(cut + 3).trim();
+    if (title === "") continue;
     milestones.push({
       id: milestoneId(),
       title: title.slice(0, 140),
       note: note === "" ? null : note.slice(0, 300),
+      ...(hidden.trim() === "" ? {} : { reveal: hidden.trim().slice(0, 140) }),
       doneAt: null,
     });
   }
@@ -152,10 +156,12 @@ export function milestonesRequest(work: Pick<Work, "title" | "kind">): string {
   return [
     `Voy a ${KIND_INFINITIVE[work.kind]} «${work.title}» (${KIND_LABEL[work.kind].one.toLowerCase()}).`,
     "No quiero completarlo al 100 %: quiero disfrutarlo, con presencia y sin prisa.",
-    "Dame entre 6 y 12 hitos en orden, sin destripes, que marquen los momentos que merece la pena vivir: el camino principal y algún capricho que de verdad valga la pena.",
+    "Dame sus hitos en orden, los que pida la obra (seis para algo corto, hasta veinte para algo muy largo): el camino principal y algún capricho que de verdad valga la pena.",
+    "Sin destripes, y esto es lo más importante: no nombres personajes, lugares, jefes ni giros que aún no conozco, ni de qué va lo que viene. Divide por tramos neutros (capítulos, tomos, episodios, meses, «la mitad») y cuéntame cómo disfrutarlo, no qué pasa.",
     "Responde solo con estas líneas, sin numerar ni comentar:",
     "Frase: cómo vivirlo, en pocas palabras",
-    "Título del hito — una nota corta de por qué o cómo (una línea por hito)",
+    "Título del hito — una nota corta de por qué o cómo >> su nombre de verdad (una línea por hito)",
+    "Lo que va tras «>>» es opcional y es el único sitio donde puedes nombrar lo que pasa: la app lo guarda oculto y solo me lo enseña cuando marco el hito.",
     "Saltar: lo que puedo saltarme sin culpa",
   ].join("\n");
 }

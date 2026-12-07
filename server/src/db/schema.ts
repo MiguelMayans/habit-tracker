@@ -105,6 +105,11 @@ export type WorkMilestone = {
   id: string;
   title: string;
   note: string | null;
+  /**
+   * Its real name, kept back until it is ticked: the title can then stay
+   * free of spoilers ("Segundo Palacio") and still become a memory.
+   */
+  reveal?: string | null;
   doneAt: string | null;
 };
 

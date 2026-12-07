@@ -22,9 +22,8 @@ import { RhythmStrip } from "../components/RhythmStrip";
 import { SkeletonCards } from "../components/SkeletonCards";
 import { ErrorPanel } from "../components/ErrorPanel";
 import { SoundToggle } from "../components/SoundToggle";
-import { ThemeToggle } from "../components/ThemeToggle";
 import { WorkArt } from "../components/WorkArt";
-import { SKY_BY_DAYPART } from "../lib/workArt";
+import { SKY_BY_DAYPART, orbAtHour } from "../lib/workArt";
 import { StaleNotice } from "../components/StaleNotice";
 import { useOnReturn } from "../lib/useOnReturn";
 import { AutumnLeaves } from "../components/AutumnLeaves";
@@ -129,6 +128,7 @@ export function CategoriesPage() {
         <WorkArt
           work={{ title: "home", kind: "book", theme: null }}
           theme={SKY_BY_DAYPART[daypart(now)]}
+          orbAt={orbAtHour(now)}
           className="poster-art"
         />
 
@@ -136,10 +136,7 @@ export function CategoriesPage() {
           <p className="display m-0 text-[17px] tracking-wide italic opacity-90">
             Mike&apos;s Life
           </p>
-          <span className="flex gap-2">
-            <ThemeToggle />
-            <SoundToggle />
-          </span>
+          <SoundToggle />
         </div>
 
         <div className="relative mt-auto">
@@ -148,9 +145,7 @@ export function CategoriesPage() {
               {date.day}
             </span>
             <span className="grid gap-1 border-l border-paper/40 pl-3.5" aria-hidden="true">
-              <span className="text-[12px] font-semibold tracking-[0.22em] uppercase">
-                {date.weekday}
-              </span>
+              <span className="text-[15px] leading-none font-semibold">{date.weekday}</span>
               <span className="display text-[17px] leading-none italic opacity-85">
                 {date.month}
               </span>

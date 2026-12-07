@@ -1,3 +1,4 @@
+import { NightSky } from "./components/NightSky";
 import { useEffect, useState } from "react";
 import { BrowserRouter, Link, Route, Routes } from "react-router-dom";
 import { CategoriesPage } from "./pages/CategoriesPage";
@@ -84,6 +85,7 @@ function App() {
         </main>
 
         <BottomNav />
+        <NightSky />
         <Toaster />
         {locked && <UnlockScreen />}
         <UpdateBanner />

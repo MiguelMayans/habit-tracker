@@ -372,6 +372,8 @@ export type WorkMilestone = {
   id: string;
   title: string;
   note: string | null;
+  /** Its real name, shown only once it is ticked: no spoilers on the way. */
+  reveal?: string | null;
   /** ISO instant, or null while still ahead. */
   doneAt: string | null;
 };

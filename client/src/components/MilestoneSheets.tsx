@@ -20,7 +20,7 @@ export function MilestoneSheet({
   milestone: WorkMilestone | null;
   busy: boolean;
   error: string | null;
-  onSave: (fields: { title: string; note: string | null }) => void;
+  onSave: (fields: { title: string; note: string | null; reveal: string | null }) => void;
   /** Absent at that end of the trail. */
   onMove?: { up?: () => void; down?: () => void };
   onDelete?: () => void;
@@ -28,6 +28,12 @@ export function MilestoneSheet({
 }) {
   const [title, setTitle] = useState(milestone?.title ?? "");
   const [note, setNote] = useState(milestone?.note ?? "");
+  const [reveal, setReveal] = useState(milestone?.reveal ?? "");
+  // Editing one that is still ahead must not give away what it keeps: the
+  // field stays shut until you ask for it.
+  const [sealed, setSealed] = useState(
+    Boolean(milestone && milestone.doneAt === null && milestone.reveal),
+  );
 
   return (
     <DialogFrame
@@ -39,7 +45,11 @@ export function MilestoneSheet({
         className="grid gap-4"
         onSubmit={(e) => {
           e.preventDefault();
-          onSave({ title: title.trim(), note: note.trim() === "" ? null : note.trim() });
+          onSave({
+            title: title.trim(),
+            note: note.trim() === "" ? null : note.trim(),
+            reveal: reveal.trim() === "" ? null : reveal.trim(),
+          });
         }}
       >
         <input
@@ -59,6 +69,23 @@ export function MilestoneSheet({
           aria-label="Nota"
           maxLength={300}
         />
+        {sealed ? (
+          <p className="m-0 text-[14px] leading-snug text-ink-soft">
+            ✦ Guarda su nombre de verdad para cuando lo marques.{" "}
+            <button type="button" onClick={() => setSealed(false)} className="link-quiet text-[14px]">
+              Verlo y editarlo
+            </button>
+          </p>
+        ) : (
+          <input
+            className="field"
+            value={reveal}
+            onChange={(e) => setReveal(e.target.value)}
+            placeholder="Su nombre de verdad: se desvela al marcarlo (opcional)"
+            aria-label="Lo que se desvela al marcarlo"
+            maxLength={140}
+          />
+        )}
 
         {milestone && onMove && (
           <div className="flex gap-2">

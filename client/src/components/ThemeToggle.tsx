@@ -1,17 +1,27 @@
 import { useState } from "react";
 import { getTheme, setTheme, type Theme } from "../lib/theme";
+import { haptic } from "../lib/haptics";
 import { withViewTransition } from "../lib/viewTransition";
 
-/** Night or day, from the home: the whole app cross-fades to the other. */
+/**
+ * Day or night, in the bottom bar: one tap from any screen. The other theme
+ * opens out from the button itself, like a light being turned on (index.css,
+ * `data-nav="theme"`).
+ */
 export function ThemeToggle() {
   const [theme, set] = useState<Theme>(getTheme);
 
-  function toggle() {
+  function toggle(e: React.MouseEvent<HTMLButtonElement>) {
     const next: Theme = theme === "dark" ? "light" : "dark";
+    const box = e.currentTarget.getBoundingClientRect();
+    const root = document.documentElement.style;
+    root.setProperty("--theme-x", `${box.left + box.width / 2}px`);
+    root.setProperty("--theme-y", `${box.top + box.height / 2}px`);
+    haptic(8);
     withViewTransition(() => {
       setTheme(next);
       set(next);
-    }, "page");
+    }, "theme");
   }
 
   return (
@@ -19,19 +29,21 @@ export function ThemeToggle() {
       type="button"
       onClick={toggle}
       aria-label={theme === "dark" ? "Pasar al tema claro" : "Pasar al tema oscuro"}
-      className="glass-chip h-10 w-10 justify-center p-0"
+      className="nav-theme"
     >
       <svg
+        key={theme}
         viewBox="0 0 24 24"
         fill="none"
         stroke="currentColor"
         strokeWidth={1.8}
         strokeLinecap="round"
         strokeLinejoin="round"
-        className="h-[18px] w-[18px]"
+        className="h-5 w-5"
         aria-hidden="true"
       >
-        {theme === "dark" ? (
+        {/* It shows where a tap takes you: the moon by day, the sun by night. */}
+        {theme === "light" ? (
           <path d="M19.5 14.2A7.6 7.6 0 0 1 9.8 4.5a7.6 7.6 0 1 0 9.7 9.7Z" />
         ) : (
           <>

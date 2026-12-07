@@ -70,41 +70,110 @@ html {
  * below. The sand-and-paper look stays one tap away, on the home.
  */
 html[data-theme="dark"] {
-  --color-sand: #110f1a;
-  --color-paper: #1c1929;
-  --color-line: #332d45;
-  --color-mist: #2a2539;
+  --color-sand: #11142e;
+  --color-paper: #1a1e42;
+  --color-line: #2d3262;
+  --color-mist: #232853;
   --color-ink: #f5f0e8;
-  --color-ink-soft: #b7aec3;
-  --color-ink-faint: #81788f;
+  --color-ink-soft: #bcbad6;
+  --color-ink-faint: #8886ae;
   --color-warn: #ff8f6b;
-  --glow: #4a2a7a;
-  --glow-2: #0f4a52;
+  /* The light along the horizon, and the one high up. */
+  --glow: #14505a;
+  --glow-2: #342c78;
   color-scheme: dark;
 }
 
 html[data-theme="dark"][data-daypart="morning"] {
-  --glow: #7a3b3a;
-  --glow-2: #23406a;
+  --glow: #9a4a3c;
 }
 
 html[data-theme="dark"][data-daypart="afternoon"] {
-  --glow: #6a4a1f;
-  --glow-2: #1c5148;
+  --glow: #7d5c22;
 }
 
 html[data-theme="dark"][data-daypart="evening"] {
-  --glow: #6b2a5e;
-  --glow-2: #2a2f7a;
+  --glow: #7a2f66;
 }
 
+/* The ground of the app is a night sky: indigo, not black, with its stars
+   printed on it and the light of the hour along the horizon, behind the
+   bottom bar. A dark panel with a glow could be any app; a sky is a place,
+   the same one the posters and the bands are cut from. */
 html[data-theme="dark"] body::before {
-  opacity: 0.8;
+  animation: none;
+  background:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='340' height='340' fill='%23f5f0e8'%3E%3Ccircle cx='22' cy='31' r='1.1' opacity='.55'/%3E%3Ccircle cx='97' cy='12' r='.7' opacity='.4'/%3E%3Ccircle cx='151' cy='64' r='1.4' opacity='.5'/%3E%3Ccircle cx='233' cy='27' r='.8' opacity='.45'/%3E%3Ccircle cx='301' cy='83' r='1' opacity='.35'/%3E%3Ccircle cx='58' cy='118' r='.7' opacity='.4'/%3E%3Ccircle cx='196' cy='141' r='.9' opacity='.3'/%3E%3Ccircle cx='276' cy='172' r='1.3' opacity='.45'/%3E%3Ccircle cx='121' cy='197' r='1' opacity='.4'/%3E%3Ccircle cx='31' cy='226' r='1.2' opacity='.35'/%3E%3Ccircle cx='322' cy='251' r='.7' opacity='.4'/%3E%3Ccircle cx='214' cy='262' r='.8' opacity='.3'/%3E%3Ccircle cx='83' cy='297' r='.9' opacity='.45'/%3E%3Ccircle cx='168' cy='318' r='1.2' opacity='.3'/%3E%3Ccircle cx='258' cy='322' r='.7' opacity='.4'/%3E%3C/svg%3E") 0 0 / 340px 340px,
+    radial-gradient(130% 44% at 50% 108%, var(--glow), transparent 72%),
+    radial-gradient(80% 42% at 100% -12%, var(--glow-2), transparent 72%);
 }
 
 html[data-theme="dark"] body::after {
   opacity: 0.05;
   mix-blend-mode: screen;
+}
+
+/* A handful of stars that breathe and, now and then, one that falls
+   (NightSky.tsx). Small and slow: you notice it the third time you look. */
+.night-sky {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  display: none;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+html[data-theme="dark"] .night-sky {
+  display: block;
+}
+
+.night-sky > i {
+  position: absolute;
+  width: 3px;
+  height: 3px;
+  border-radius: 9px;
+  background: #f5f0e8;
+  opacity: 0.2;
+  animation: sky-twinkle 5s ease-in-out infinite;
+}
+
+@keyframes sky-twinkle {
+  50% {
+    opacity: 0.95;
+    transform: scale(1.5);
+  }
+}
+
+.night-sky > b {
+  position: absolute;
+  top: 12%;
+  left: 68%;
+  width: 90px;
+  height: 1.5px;
+  border-radius: 9px;
+  background: linear-gradient(90deg, #f5f0e8, transparent);
+  opacity: 0;
+  rotate: -24deg;
+  animation: sky-fall 31s ease-in 9s infinite;
+}
+
+@keyframes sky-fall {
+  0% {
+    opacity: 0;
+    transform: translateX(0) scaleX(0.3);
+  }
+  1% {
+    opacity: 0.9;
+  }
+  3.2% {
+    opacity: 0;
+    transform: translateX(-190px) scaleX(1);
+  }
+  100% {
+    opacity: 0;
+    transform: translateX(-190px) scaleX(1);
+  }
 }
 
 /* On a colour of its own, words are always cream and shade is always ink,
@@ -559,9 +628,43 @@ label {
     z-index: 40;
     display: flex;
     align-items: center;
-    gap: 10px;
-    width: min(calc(100% - 32px), 400px);
+    gap: 8px;
+    width: min(calc(100% - 28px), 400px);
     translate: -50% 0;
+  }
+
+  /* Day or night (ThemeToggle.tsx): small, at the bar's near end, the same
+     glass as the pill. */
+  .nav-theme {
+    display: grid;
+    flex: none;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    border-radius: 999px;
+    border: 1px solid var(--color-line);
+    color: var(--color-ink-soft);
+    background: color-mix(in srgb, var(--color-paper) 62%, transparent);
+    -webkit-backdrop-filter: blur(18px) saturate(1.4);
+    backdrop-filter: blur(18px) saturate(1.4);
+    box-shadow: 0 10px 30px -10px rgb(46 42 37 / 0.18);
+    transition: transform 0.3s cubic-bezier(0.34, 1.5, 0.64, 1);
+  }
+
+  .nav-theme:active {
+    transform: scale(0.88);
+  }
+
+  /* The sun turns in as the moon leaves, and the other way round. */
+  .nav-theme > svg {
+    animation: theme-turn 0.6s cubic-bezier(0.34, 1.4, 0.64, 1);
+  }
+
+  @keyframes theme-turn {
+    from {
+      opacity: 0;
+      transform: rotate(-90deg) scale(0.4);
+    }
   }
 
   /* The three places, on frosted glass: what scrolls beneath shows through,
@@ -807,55 +910,94 @@ label {
     z-index: 1;
   }
 
-  /* A category (CategoryCard.tsx, CategoryDetailPage.tsx): a band of its
-     own colour, lit from one corner, with faint rings behind the level like
-     the ripples of its progress. Everything on it speaks in paper. */
+  /* A category (CategoryCard.tsx, CategoryDetailPage.tsx) is a place: a
+     strip of its own land in its own colour (PlaceArt.tsx) with the level
+     set in its sun. Five places down the home, not five cards. The words
+     stand on the left, over a shade of the same colour. */
   .cat-band {
     position: relative;
     display: flex;
     align-items: center;
-    gap: 14px;
-    padding: 14px 18px 14px 14px;
+    gap: 12px;
+    min-height: 104px;
+    padding: 14px 16px 14px 14px;
     overflow: hidden;
     border-radius: 24px;
     color: var(--color-paper);
-    background:
-      radial-gradient(
-        120% 140% at 0% 0%,
-        color-mix(in oklab, var(--accent) 78%, white),
-        transparent 55%
-      ),
-      linear-gradient(
-        120deg,
-        var(--accent),
-        color-mix(in oklab, var(--accent) 68%, black)
-      );
+    background: color-mix(in oklab, var(--accent) 70%, black);
     box-shadow:
-      0 1px 0 rgb(255 255 255 / 0.25) inset,
+      0 1px 0 rgb(255 255 255 / 0.22) inset,
       0 18px 28px -20px color-mix(in oklab, var(--accent) 70%, black);
+    text-shadow: 0 1px 10px color-mix(in oklab, var(--accent) 30%, black);
     transition: transform 0.25s cubic-bezier(0.34, 1.5, 0.64, 1);
+  }
+
+  .cat-band::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background: linear-gradient(
+      90deg,
+      color-mix(in oklab, var(--accent) 42%, black),
+      transparent 72%
+    );
+    opacity: 0.62;
+  }
+
+  .cat-band > :not(.poster-art) {
+    position: relative;
+    z-index: 1;
+  }
+
+  /* The level, set in the place's own sun. */
+  .band-orb {
+    display: grid;
+    flex: none;
+    place-items: center;
+    width: 56px;
+    height: 56px;
+    border-radius: 999px;
+    color: var(--orb-ink, var(--color-ink));
+    background: var(--orb, var(--color-paper));
+    font-family: var(--font-serif);
+    font-size: 31px;
+    font-weight: 500;
+    line-height: 1;
+    text-shadow: none;
+  }
+
+  .band-orb::before {
+    content: "";
+    position: absolute;
+    inset: -16px;
+    z-index: -1;
+    border-radius: inherit;
+    background: radial-gradient(
+      closest-side,
+      color-mix(in srgb, var(--orb, #fff) 62%, transparent) 55%,
+      transparent
+    );
+    animation: orb-breathe 6s ease-in-out infinite;
+  }
+
+  .band-orb-lg {
+    width: 66px;
+    height: 66px;
+    font-size: 37px;
+  }
+
+  @keyframes orb-breathe {
+    50% {
+      opacity: 0.55;
+      transform: scale(1.14);
+    }
   }
 
   a.cat-band:active {
     transform: scale(0.975);
   }
 
-  .cat-band::before {
-    content: "";
-    position: absolute;
-    top: 50%;
-    right: -70px;
-    width: 230px;
-    height: 230px;
-    border-radius: 999px;
-    translate: 0 -50%;
-    background: repeating-radial-gradient(
-      circle,
-      transparent 0 17px,
-      rgb(251 248 242 / 0.1) 17px 18.5px
-    );
-    pointer-events: none;
-  }
 
   /* The slider in the sheet: a thin track filled in ink up to the value,
      and a round thumb. */
@@ -1041,6 +1183,16 @@ label {
     z-index: 1;
   }
 
+  /* The words sit over the poster's link, so a tap on them has to fall
+     through to it: only the poster's own buttons catch a tap. */
+  .poster > :not(.poster-art, a) {
+    pointer-events: none;
+  }
+
+  .poster button {
+    pointer-events: auto;
+  }
+
   .poster-lead {
     min-height: 250px;
     padding: 16px 18px 18px;
@@ -1121,8 +1273,20 @@ label {
     transition: background-color 0.4s ease;
   }
 
+  /* What you have walked is inked in one stretch after another as the
+     poster arrives: the trail draws itself up to where you are. */
   .trail > i[data-done="true"] {
     background: var(--color-paper);
+    transform-origin: left;
+    animation: trail-in 0.45s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+    animation-delay: calc(0.25s + var(--i, 0) * 0.07s);
+  }
+
+  @keyframes trail-in {
+    from {
+      background: rgb(251 248 242 / 0.28);
+      transform: scaleX(0.2);
+    }
   }
 
   /* Without milestones, a single bar for the percentage. */
@@ -1225,12 +1389,64 @@ label {
     left: 14px;
     width: 2px;
     border-radius: 2px;
-    background: color-mix(in srgb, var(--color-ink) 12%, transparent);
-    transition: background-color 0.4s ease;
+    background:
+      linear-gradient(var(--accent), var(--accent)) top / 100% 0% no-repeat,
+      color-mix(in srgb, var(--color-ink) 12%, transparent);
+    transition: background-size 0.55s cubic-bezier(0.3, 0.7, 0.2, 1);
   }
 
+  /* Behind you, the line is inked in: it runs down to the next stop. */
   .trail-stop[data-done="true"]:not(:last-child)::before {
-    background: var(--accent);
+    background-size: 100% 100%;
+  }
+
+  /* What a tick uncovers arrives, it does not just appear. */
+  .trail-stop[data-fresh="true"] {
+    animation: trail-reveal 0.5s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+  }
+
+  @keyframes trail-reveal {
+    from {
+      opacity: 0;
+      transform: translateY(-8px);
+    }
+  }
+
+  /* The rest of the way, kept out of sight until you get there. */
+  .trail-more {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    width: 100%;
+    padding: 2px 0 6px;
+    color: var(--color-ink-soft);
+    font-size: 14px;
+    text-align: left;
+  }
+
+  .trail-more > i {
+    display: grid;
+    flex: none;
+    gap: 4px;
+    justify-items: center;
+    width: 30px;
+  }
+
+  .trail-more > i::before,
+  .trail-more > i::after,
+  .trail-more > i > b {
+    content: "";
+    width: 4px;
+    height: 4px;
+    border-radius: 9px;
+    background: color-mix(in srgb, var(--color-ink) 28%, transparent);
+  }
+
+  .trail-more u {
+    color: var(--color-ink);
+    font-weight: 600;
+    text-decoration-color: color-mix(in srgb, var(--color-ink) 30%, transparent);
+    text-underline-offset: 3px;
   }
 
   .trail-stop > .mission-check {
@@ -1244,16 +1460,27 @@ label {
   /* The next one is the one that matters: its ring is doubled. */
   .trail-stop[data-next="true"] > .mission-check {
     box-shadow: 0 0 0 4px color-mix(in oklab, var(--accent) 22%, transparent);
+    animation: next-ring 0.7s cubic-bezier(0.2, 0.7, 0.2, 1);
+  }
+
+  /* When a stop becomes the next one, its ring opens out to say so. */
+  @keyframes next-ring {
+    from {
+      box-shadow: 0 0 0 0 color-mix(in oklab, var(--accent) 70%, transparent);
+    }
+    60% {
+      box-shadow: 0 0 0 9px color-mix(in oklab, var(--accent) 10%, transparent);
+    }
   }
 
   .trail-next {
     display: block;
-    margin-bottom: 1px;
+    margin-bottom: 2px;
     color: var(--accent);
-    font-size: 11px;
-    font-weight: 700;
-    letter-spacing: 0.14em;
-    text-transform: uppercase;
+    font-family: var(--font-serif);
+    font-size: 15px;
+    font-style: italic;
+    line-height: 1.1;
   }
 
   .trail-title {
@@ -1283,6 +1510,36 @@ label {
 
   .trail-stop[data-done="true"] .trail-title {
     color: var(--color-ink-faint);
+  }
+
+  /* A stop that keeps its real name for later wears a small star. */
+  .trail-sealed {
+    color: var(--accent);
+    font-size: 0.8em;
+  }
+
+  /* The moment it is ticked, the name comes into focus in the work's colour
+     and then settles among the rest. */
+  .trail-title[data-unveil="true"] {
+    animation: unveil 2.4s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+  }
+
+  @keyframes unveil {
+    0% {
+      color: var(--accent);
+      filter: blur(9px);
+      opacity: 0;
+      letter-spacing: 0.08em;
+    }
+    35% {
+      color: var(--accent);
+      filter: blur(0);
+      opacity: 1;
+      letter-spacing: 0;
+    }
+    70% {
+      color: var(--color-ink);
+    }
   }
 
   .trail-stop[data-done="true"] .trail-note {
@@ -1787,6 +2044,31 @@ label {
 html[data-nav="list"]::view-transition-old(root),
 html[data-nav="list"]::view-transition-new(root) {
   animation: none;
+}
+
+/* Changing theme: the new one opens out in a circle from the switch, over
+   the old one, which stays still underneath. Nothing travels on its own
+   meanwhile — a poster cross-fading apart from the page would give the
+   trick away — so the names are dropped for the length of it. */
+html[data-nav="theme"] * {
+  view-transition-name: none !important;
+}
+
+html[data-nav="theme"]::view-transition-old(root) {
+  animation: none;
+}
+
+html[data-nav="theme"]::view-transition-new(root) {
+  animation: theme-open 0.7s cubic-bezier(0.3, 0.7, 0.2, 1) both;
+}
+
+@keyframes theme-open {
+  from {
+    clip-path: circle(0 at var(--theme-x, 50%) var(--theme-y, 100%));
+  }
+  to {
+    clip-path: circle(160vmax at var(--theme-x, 50%) var(--theme-y, 100%));
+  }
 }
 
 /* Named elements — a category card growing into its header, a mission

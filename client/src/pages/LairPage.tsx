@@ -28,6 +28,7 @@ import { useOnReturn } from "../lib/useOnReturn";
 import { SectionTitle } from "../components/Layout";
 
 const MENTE = "var(--color-mente)";
+const FILTER_KEY = "lair:filter";
 
 /** Newest first; null (never) last. */
 const desc = (a: string | null, b: string | null) =>
@@ -78,7 +79,24 @@ export function LairPage() {
 
   const session = useWorkSession(replace);
 
-  const [filter, setFilter] = useState<WorkKind | null>(null);
+  // Kept for the visit: coming back from a work, the shelf is the one you left.
+  const [filter, setFilterState] = useState<WorkKind | null>(() => {
+    try {
+      const kept = sessionStorage.getItem(FILTER_KEY) as WorkKind | null;
+      return kept && WORK_KINDS.includes(kept) ? kept : null;
+    } catch {
+      return null;
+    }
+  });
+  const setFilter = (kind: WorkKind | null) => {
+    setFilterState(kind);
+    try {
+      if (kind) sessionStorage.setItem(FILTER_KEY, kind);
+      else sessionStorage.removeItem(FILTER_KEY);
+    } catch {
+      // Without storage the shelf simply resets.
+    }
+  };
   const [rowError, setRowError] = useState<string | null>(null);
   const [startingId, setStartingId] = useState<number | null>(null);
 

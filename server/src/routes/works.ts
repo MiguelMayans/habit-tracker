@@ -89,6 +89,9 @@ function parseMilestones(value: unknown): { value: WorkMilestone[] | null } | st
     const note = parseText(raw.note ?? null, "La nota del hito", MILESTONE_NOTE_MAX);
     if (typeof note === "string") return note;
 
+    const reveal = parseText(raw.reveal ?? null, "Lo que desvela el hito", MILESTONE_TITLE_MAX);
+    if (typeof reveal === "string") return reveal;
+
     if (doneAt !== null && doneAt !== undefined) {
       if (typeof doneAt !== "string" || Number.isNaN(new Date(doneAt).getTime())) {
         return "doneAt debe ser una fecha válida, o null";
@@ -98,6 +101,7 @@ function parseMilestones(value: unknown): { value: WorkMilestone[] | null } | st
       id,
       title: title.value,
       note: note.value,
+      ...(reveal.value === null ? {} : { reveal: reveal.value }),
       doneAt: typeof doneAt === "string" ? new Date(doneAt).toISOString() : null,
     });
   }

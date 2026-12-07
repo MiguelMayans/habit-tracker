@@ -17,6 +17,8 @@ import { QuickIntensities } from "./QuickIntensities";
 import { ResultModal } from "./ResultModal";
 import { Collapse } from "./Collapse";
 import { vtName } from "../lib/viewTransition";
+import { PlaceArt } from "./PlaceArt";
+import { placeVars } from "../lib/workArt";
 
 /**
  * A category on the home, as an entry in a magazine's contents: its number
@@ -82,17 +84,18 @@ export function CategoryCard({
   }
 
   return (
-    <li style={{ "--accent": accent } as React.CSSProperties}>
+    <li className="min-w-0" style={{ "--accent": accent, ...placeVars(c.slug) } as React.CSSProperties}>
       <Link
         to={`/categories/${c.id}`}
         className="cat-band settle"
         style={{ "--delay": `${index * 0.05}s` } as React.CSSProperties}
       >
+        <PlaceArt slug={c.slug} />
         {/* The ring is the one thing that travels to the category's screen. */}
         <ProgressRing
           slug={c.slug}
           progress={c.progress}
-          size={54}
+          size={50}
           inverse
           style={vtName(`cat-ring-${c.id}`)}
         />
@@ -101,15 +104,12 @@ export function CategoryCard({
           <p className="mt-1.5 mb-0 truncate text-[13px] opacity-85">
             <span className={last.cold ? "font-semibold" : undefined}>{last.text}</span>
             {" · "}
-            {c.atMaxLevel ? "nivel máximo" : `${c.xpToNextLevel} XP para el ${c.level + 1}`}
+            {c.atMaxLevel ? "nivel máximo" : `faltan ${c.xpToNextLevel} XP`}
           </p>
         </div>
-        <span className="relative grid justify-items-center">
-          <b className="display text-[38px] leading-[0.9] font-medium">{c.level}</b>
-          <span className="mt-0.5 text-[10px] font-semibold tracking-[0.14em] uppercase opacity-75">
-            Nivel
-          </span>
-        </span>
+        <b className="band-orb" aria-label={`Nivel ${c.level}`}>
+          {c.level}
+        </b>
       </Link>
 
       {c.focusCount === 0 ? (

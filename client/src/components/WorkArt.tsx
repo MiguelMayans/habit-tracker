@@ -394,10 +394,18 @@ function motif(theme: WorkTheme): ReactNode {
   }
 }
 
-function orb(theme: WorkTheme, r: Random, id: string): ReactNode {
+function orb(
+  theme: WorkTheme,
+  r: Random,
+  id: string,
+  at?: { x: number; y: number },
+): ReactNode {
   const [skyTop, , far, near, light] = theme.colors;
-  const cx = between(r, 262, 318);
-  const cy = between(r, 78, 112);
+  // Always drawn from the stream, so a given place leaves the size alone.
+  const sx = between(r, 262, 318);
+  const sy = between(r, 78, 112);
+  const cx = at?.x ?? sx;
+  const cy = at?.y ?? sy;
   const rad = between(r, 32, 42);
   const halo = (size: number, opacity: number) => (
     <circle className="art-halo" cx={cx} cy={cy} r={rad * size} fill={`url(#${id}-halo)`} opacity={opacity} />
@@ -468,6 +476,8 @@ export function WorkArt({
   work,
   theme: given,
   alive = true,
+  fit = "xMaxYMid slice",
+  orbAt,
   className = "",
   style,
 }: {
@@ -480,12 +490,19 @@ export function WorkArt({
    * only be noise.
    */
   alive?: boolean;
+  /** How the scene is cropped to its box: `preserveAspectRatio`. */
+  fit?: string;
+  /** Puts the orb here (in the 400×300 scene) instead of where the title's seed would. */
+  orbAt?: { x: number; y: number };
   className?: string;
   style?: React.CSSProperties;
 }) {
   const id = useId().replace(/:/g, "");
   const theme = given ?? themeOf(work);
   const seed = hash(work.title.toLowerCase());
+
+  const ox = orbAt?.x;
+  const oy = orbAt?.y;
 
   // Each part draws from its own stream: changing the orb leaves the land
   // where it was.
@@ -498,17 +515,17 @@ export function WorkArt({
         r: 0.5 + stars() * 1.1,
         o: 0.25 + stars() * 0.65,
       })),
-      orb: orb(theme, rng(seed ^ 0x0b0b), id),
+      orb: orb(theme, rng(seed ^ 0x0b0b), id, ox === undefined || oy === undefined ? undefined : { x: ox, y: oy }),
       land: land(theme, rng(seed ^ 0x1a2d), id),
     };
-  }, [theme, seed, id]);
+  }, [theme, seed, id, ox, oy]);
 
   const [skyTop, skyLow, , , light] = theme.colors;
 
   return (
     <svg
       viewBox={`0 0 ${W} ${H}`}
-      preserveAspectRatio="xMaxYMid slice"
+      preserveAspectRatio={fit}
       className={`${alive ? "art-alive " : ""}${className}`}
       style={style}
       aria-hidden="true"

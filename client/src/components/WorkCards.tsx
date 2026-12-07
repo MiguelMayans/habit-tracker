@@ -33,8 +33,12 @@ export function Trail({ work, className = "" }: { work: Work; className?: string
   if (list.length > 0) {
     return (
       <span className={`trail ${className}`} aria-hidden="true">
-        {list.map((m) => (
-          <i key={m.id} data-done={m.doneAt !== null} />
+        {list.map((m, i) => (
+          <i
+            key={m.id}
+            data-done={m.doneAt !== null}
+            style={{ "--i": i } as React.CSSProperties}
+          />
         ))}
       </span>
     );
