@@ -51,7 +51,7 @@ export function DayPulse({
             : `Te quedan ${left}.`;
 
   return (
-    <section className="settle relative mb-8 flex items-center gap-5">
+    <section className="relative mt-5 flex items-center gap-5">
       {justCleared && <Confetti />}
       <span className="relative grid shrink-0 place-items-center" style={{ width: size, height: size }}>
         <svg viewBox={`0 0 ${size} ${size}`} className="absolute inset-0 -rotate-90" aria-hidden="true">
@@ -60,7 +60,7 @@ export function DayPulse({
             cy={size / 2}
             r={r}
             fill="none"
-            stroke="color-mix(in oklab, var(--color-cuerpo) 16%, transparent)"
+            stroke="rgb(251 248 242 / 0.26)"
             strokeWidth={stroke}
           />
           <circle
@@ -68,7 +68,7 @@ export function DayPulse({
             cy={size / 2}
             r={r}
             fill="none"
-            stroke="var(--color-cuerpo)"
+            stroke="var(--color-paper)"
             strokeWidth={stroke}
             strokeLinecap="round"
             strokeDasharray={length}
@@ -77,18 +77,18 @@ export function DayPulse({
           />
         </svg>
         {total === 0 || left === 0 ? (
-          <svg viewBox="0 0 24 24" className="h-7 w-7 text-cuerpo" aria-hidden="true">
+          <svg viewBox="0 0 24 24" className="h-7 w-7" aria-hidden="true">
             <path d="m5.5 12.5 4 4 9-10" fill="none" stroke="currentColor" strokeWidth={2.6} strokeLinecap="round" strokeLinejoin="round" />
           </svg>
         ) : (
           <span className="display text-[24px] leading-none">
             {shownDone}
-            <span className="text-[14px] text-ink-faint">/{total}</span>
+            <span className="text-[14px] opacity-70">/{total}</span>
           </span>
         )}
       </span>
       <div>
-        <p className="m-0 text-[12px] font-semibold tracking-[0.14em] text-ink-faint uppercase">
+        <p className="m-0 text-[12px] font-semibold tracking-[0.14em] uppercase opacity-75">
           Hoy
         </p>
         <p className="display mt-1 mb-0 text-[21px] leading-snug">{line}</p>

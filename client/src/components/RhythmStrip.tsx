@@ -75,7 +75,7 @@ export function RhythmStrip({
     : "";
 
   return (
-    <section className="card-ink mb-8 px-4 pt-3.5 pb-4">
+    <section className="card-ink relative z-[2] -mt-9 mb-2 px-4 pt-3.5 pb-4">
       {/* The light of the hour, caught in the dark card's corner. */}
       <div
         className="pointer-events-none absolute -top-16 -right-16 h-40 w-40 rounded-full opacity-25 blur-2xl"

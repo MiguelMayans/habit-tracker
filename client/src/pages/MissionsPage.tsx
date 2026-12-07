@@ -313,22 +313,28 @@ export function MissionsPage() {
   );
 
   return (
-    <div className="px-5 pt-10 pb-32">
-      <header className="settle mb-6">
-        <h1 className="display m-0 text-[34px] leading-tight">Misiones</h1>
-        <p className="mt-1 mb-0 text-[14px] text-ink-soft">
-          {pending.length === 0
-            ? "Nada pendiente"
-            : pending.length === 1
-              ? "1 pendiente"
-              : `${pending.length} pendientes`}
-          {atStake > 0 && ` · +${atStake} XP si las cumples`}
-        </p>
+    <div className="px-5 pt-6 pb-32">
+      {/* The screen's head: a band in the missions' own warm colour, with
+          the day's pulse inside it. */}
+      <header
+        className="cat-band page-band settle mb-6"
+        style={{ "--accent": "var(--color-cuerpo)" } as React.CSSProperties}
+      >
+        <div className="relative">
+          <h1 className="display m-0 text-[34px] leading-tight">Misiones</h1>
+          <p className="mt-1 mb-0 text-[14px] opacity-85">
+            {pending.length === 0
+              ? "Nada pendiente"
+              : pending.length === 1
+                ? "1 pendiente"
+                : `${pending.length} pendientes`}
+            {atStake > 0 && ` · +${atStake} XP si las cumples`}
+          </p>
+          <DayPulse missions={missions} justCleared={justCleared} />
+        </div>
       </header>
 
       {error && <StaleNotice message={error} onRetry={onRetry} />}
-
-      <DayPulse missions={missions} justCleared={justCleared} />
 
       {rowError && <p className="mt-0 mb-5 text-[14px] text-warn">{rowError}</p>}
 
@@ -348,7 +354,7 @@ export function MissionsPage() {
             type="submit"
             disabled={creating || title.trim() === ""}
             aria-label="Apuntar misión"
-            className="btn h-10 min-h-0 w-10 shrink-0 px-0"
+            className="btn btn-accent h-10 min-h-0 w-10 shrink-0 px-0"
           >
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.4} strokeLinecap="round" className="h-4 w-4" aria-hidden="true">
               <path d="M12 5v14M5 12h14" />

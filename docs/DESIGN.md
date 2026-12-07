@@ -111,9 +111,23 @@ Los videojuegos, libros, series, películas, anime y manga/cómic que tienes ent
 - Borrar una obra no toca las sesiones registradas: ocurrieron y su XP se queda en Mente
 - Se probaron carruseles laterales, una balda de lomos de libro y los pósters de un solo color: descartados, lo primero porque esconde cosas, lo segundo por skeuomorfismo y lo tercero por plano
 
+## Dirección visual: viva (7 dic 2026)
+
+La calma funcionó un tiempo y luego dejó de bastar: Miguel pasó casi un mes sin abrir la app y pidió «toda la caña del mundo»: diseño guay, animaciones, color, que dé ganas de verla. Esta sección **manda sobre la de «calma»** de abajo allí donde se contradigan; lo que no se menciona aquí sigue como estaba (tipografías, hojas, deshacer, hápticos, sonido apagado por defecto, nada de skeuomorfismo, nada de desplazamiento lateral, todo se apaga con `prefers-reduced-motion`).
+
+- **Un solo idioma: lugares.** Cada cosa importante es un sitio con su color y su luz. Las obras tienen su paisaje (ver «Refugio»); **Inicio también**: su cabecera (`home-hero`) es el mismo par de colinas con un árbol bajo el cielo de la hora (`SKY_BY_DAYPART` en `lib/workArt.ts`: amanecer azul y melocotón, tarde clara, atardecer encendido, noche de estrellas con luna), con la fecha y el saludo encima. La tarjeta «Hoy» monta sobre su borde. Sustituye a la cabecera de revista y al sol junto al saludo: el sol ya está en el cielo
+- **Paisajes vivos** (`WorkArt`, `alive`): al llegar, el terreno sube a su sitio y el astro sale por detrás; después su halo respira (9 s), una de cada tres estrellas titila y, de tarde en tarde, cae una fugaz. Las miniaturas de «Para después» van quietas. Deja de valer «un solo ser vivo»: ahora cada póster lo es, despacio y en pequeño
+- **Paleta a plena voz:** Cuerpo bermellón `#C8553A`, Mente violeta `#7A4FA3`, Corazón frambuesa `#C2476B`, Disciplina azafrán `#CF8A1F`, Ingenio esmeralda `#2F8F6F`; tinta `#241E1B`. Ya no son acentos finos: **el color llena superficies** con texto en papel encima
+- **Categorías como bandas de color** (`cat-band`): cada una es una banda de su color, iluminada desde una esquina y con anillos tenues detrás del nivel; dentro, el anillo de progreso y el icono en papel, el nombre en serif y el nivel grande. La misma banda, mayor, encabeza su pantalla, y una hermana (`page-band`) encabeza Misiones con el pulso del día dentro. Sustituye a las entradas de sumario entre filetes. Las fichas de foco llevan una franja de su color en el borde
+- **Barra inferior:** una píldora de tinta se desliza de un sitio a otro con un pequeño rebote (`nav-glider`) y el icono del sitio al que llegas hace «pop»; el **+** es bermellón, con luz, y gira al pulsarlo
+- **Registrar** toma el color de lo que registras: la categoría elegida se enciende, las intensidades llevan una, dos o tres chispas y el botón final va en ese color (`pick`, `sparks`, `btn-accent`)
+- **Marcar** (una misión, un hito): el aro hace «pop» y suelta una onda de su color (`ring-burst`)
+- Los títulos de sección van en la serif (`SectionTitle`)
+- Lo que **sigue prohibido**: sacudidas, destellos a pantalla completa, sonido sin pedir, movimiento atado al scroll y texto que se mueve dos veces al cambiar de pantalla
+
 ## Dirección visual: calma
 
-Desde el 7 de noviembre de 2026. La estética anterior, el lenguaje gráfico de Persona (negro puro, sombras duras, paneles inclinados, rayos, golpes y sacudidas), queda archivada intacta en la etiqueta `v1.1-persona` y la rama `persona`. Era divertida de construir y demasiado agresiva para vivir con ella: Miguel no la usaba. Esta app es un rincón tranquilo de unos segundos al día, en un día ya lleno de estímulos y redes, y tiene que dar calma, no competir por la atención.
+Desde el 7 de noviembre de 2026 (matizada el 7 de diciembre: ver «viva», arriba). La estética anterior, el lenguaje gráfico de Persona (negro puro, sombras duras, paneles inclinados, rayos, golpes y sacudidas), queda archivada intacta en la etiqueta `v1.1-persona` y la rama `persona`. Era divertida de construir y demasiado agresiva para vivir con ella: Miguel no la usaba. Esta app es un rincón tranquilo de unos segundos al día, en un día ya lleno de estímulos y redes, y tiene que dar calma, no competir por la atención.
 
 - **Superficies:** fondo arena plano y muy claro (`--color-sand` `#F3EEE5`); tarjetas de papel crema (`--color-paper` `#FBF8F2`) con un filete de 1px (`--color-line`) y una sombra apenas perceptible. Esquinas redondeadas (20px en tarjetas, píldora en botones y fichas). Nada inclinado ni recortado
 - **Tinta:** carbón cálido (`--color-ink` `#2E2A25`), nunca negro puro; `--color-ink-soft` para lo secundario y `--color-ink-faint` solo para lo terciario. Todo el texto va en tinta, nunca en color de categoría

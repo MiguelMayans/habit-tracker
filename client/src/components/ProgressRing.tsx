@@ -11,8 +11,11 @@ export function ProgressRing({
   progress,
   size,
   stroke = 3,
+  inverse = false,
   style,
 }: {
+  /** On a field of the category's colour: drawn in paper instead. */
+  inverse?: boolean;
   slug: string;
   /** 0..1 */
   progress: number;
@@ -37,8 +40,8 @@ export function ProgressRing({
           cx={size / 2}
           cy={size / 2}
           r={r}
-          fill="color-mix(in oklab, var(--accent) 12%, var(--color-paper))"
-          stroke="color-mix(in oklab, var(--accent) 20%, var(--color-paper))"
+          fill={inverse ? "rgb(251 248 242 / 0.14)" : "color-mix(in oklab, var(--accent) 12%, var(--color-paper))"}
+          stroke={inverse ? "rgb(251 248 242 / 0.26)" : "color-mix(in oklab, var(--accent) 20%, var(--color-paper))"}
           strokeWidth={stroke}
         />
         <circle
@@ -47,7 +50,7 @@ export function ProgressRing({
           cy={size / 2}
           r={r}
           fill="none"
-          stroke="var(--accent)"
+          stroke={inverse ? "var(--color-paper)" : "var(--accent)"}
           strokeWidth={stroke}
           strokeLinecap="round"
           strokeDasharray={length}
@@ -57,7 +60,7 @@ export function ProgressRing({
       <CategoryIcon
         slug={slug}
         strokeWidth={1.8}
-        className="relative text-(--accent)"
+        className={inverse ? "relative text-paper" : "relative text-(--accent)"}
         style={{ width: size * 0.54, height: size * 0.54 }}
       />
     </span>

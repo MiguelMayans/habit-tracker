@@ -177,7 +177,7 @@ export function QueuedWorkRow({
     <li className="queue-line">
       <Link to={`/lair/${w.id}`} className="press flex min-w-0 flex-1 items-center gap-3.5">
         <span className="queue-thumb">
-          <WorkArt work={w} className="h-full w-full" style={vtName(`work-art-${w.id}`)} />
+          <WorkArt work={w} alive={false} className="h-full w-full" style={vtName(`work-art-${w.id}`)} />
         </span>
         <span className="min-w-0">
           <span className="display line-clamp-2 text-[18px] leading-tight">{w.title}</span>

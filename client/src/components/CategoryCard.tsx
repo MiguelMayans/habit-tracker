@@ -82,29 +82,31 @@ export function CategoryCard({
   }
 
   return (
-    <li className="cat-entry" style={{ "--accent": accent } as React.CSSProperties}>
-      <Link to={`/categories/${c.id}`} className="press relative flex items-center gap-3.5">
-        <span className="cat-entry-number" aria-hidden="true">
-          {String(index + 1).padStart(2, "0")}
-        </span>
+    <li style={{ "--accent": accent } as React.CSSProperties}>
+      <Link
+        to={`/categories/${c.id}`}
+        className="cat-band settle"
+        style={{ "--delay": `${index * 0.05}s` } as React.CSSProperties}
+      >
         {/* The ring is the one thing that travels to the category's screen. */}
         <ProgressRing
           slug={c.slug}
           progress={c.progress}
-          size={50}
+          size={54}
+          inverse
           style={vtName(`cat-ring-${c.id}`)}
         />
-        <div className="min-w-0 flex-1">
+        <div className="relative min-w-0 flex-1">
           <h2 className="display m-0 text-[27px] leading-none">{c.name}</h2>
-          <p className="mt-1.5 mb-0 text-[13px] text-ink-soft">
-            <span className={last.cold ? "font-medium text-warn" : undefined}>{last.text}</span>
+          <p className="mt-1.5 mb-0 truncate text-[13px] opacity-85">
+            <span className={last.cold ? "font-semibold" : undefined}>{last.text}</span>
             {" · "}
             {c.atMaxLevel ? "nivel máximo" : `${c.xpToNextLevel} XP para el ${c.level + 1}`}
           </p>
         </div>
-        <span className="grid justify-items-center">
-          <b className="level-big text-[34px]">{c.level}</b>
-          <span className="mt-0.5 text-[10px] font-semibold tracking-[0.14em] text-ink-faint uppercase">
+        <span className="relative grid justify-items-center">
+          <b className="display text-[38px] leading-[0.9] font-medium">{c.level}</b>
+          <span className="mt-0.5 text-[10px] font-semibold tracking-[0.14em] uppercase opacity-75">
             Nivel
           </span>
         </span>
@@ -113,7 +115,7 @@ export function CategoryCard({
       {c.focusCount === 0 ? (
         <Link
           to={`/categories/${c.id}?new=focus`}
-          className="tap-text mt-2 ml-[94px] inline-flex items-center gap-1 text-[13px] font-medium text-ink-soft"
+          className="tap-text mt-2 mb-1 ml-4 inline-flex items-center gap-1 text-[13px] font-medium text-ink-soft"
         >
           <span className="text-[17px] leading-none">+</span> Añadir un foco
         </Link>
@@ -123,7 +125,7 @@ export function CategoryCard({
           onClick={onToggle}
           aria-expanded={isOpen}
           aria-controls={panelId}
-          className="tap-text mt-2 ml-[94px] inline-flex items-center gap-1 text-[13px] font-medium text-ink-soft"
+          className="tap-text mt-2 mb-1 ml-4 inline-flex items-center gap-1 text-[13px] font-medium text-ink-soft"
         >
           {c.focusCount} {c.focusCount === 1 ? "foco" : "focos"}
           <svg
@@ -142,7 +144,7 @@ export function CategoryCard({
       )}
 
       <Collapse open={isOpen} id={panelId}>
-        <div className="ml-[94px] pt-2">
+        <div className="mx-4 pt-2 pb-2">
           {loadingFocuses && (
             <div className="grid gap-3 pt-1" aria-label="Cargando focos">
               <div className="skeleton h-10 rounded-xl" />

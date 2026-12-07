@@ -52,9 +52,15 @@ export function BottomNav() {
       ? ("page" as const)
       : undefined;
 
+  const place = ["/missions", "/", "/lair"].findIndex((path) => current(path));
+
   return (
     <nav className="bottom-nav" aria-label="Principal" style={vtName("nav")}>
       <div className="nav-pill">
+        {/* The mark of where you are: one pill that slides between the three. */}
+        {place !== -1 && (
+          <i className="nav-glider" style={{ "--place": place } as React.CSSProperties} aria-hidden="true" />
+        )}
         <Link to="/missions" className="nav-tab" aria-current={current("/missions")}>
           <span className="relative">
             <MissionsGlyph className="h-[22px] w-[22px]" />

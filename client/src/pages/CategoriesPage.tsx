@@ -15,18 +15,18 @@ import { dueLabel, missionGroup } from "../lib/missions";
 import { useWorkSession } from "../lib/useWorkSession";
 import { LeadPoster } from "../components/WorkCards";
 import { calculateStreak, dateParts, isToday } from "../lib/dates";
-import { greeting } from "../lib/daypart";
+import { daypart, greeting } from "../lib/daypart";
 import { XP_BY_INTENSITY } from "../lib/intensity";
 import { CategoryCard } from "../components/CategoryCard";
 import { RhythmStrip } from "../components/RhythmStrip";
 import { SkeletonCards } from "../components/SkeletonCards";
 import { ErrorPanel } from "../components/ErrorPanel";
 import { SoundToggle } from "../components/SoundToggle";
-import { DaypartMark } from "../components/DaypartMark";
+import { WorkArt } from "../components/WorkArt";
+import { SKY_BY_DAYPART } from "../lib/workArt";
 import { StaleNotice } from "../components/StaleNotice";
 import { useOnReturn } from "../lib/useOnReturn";
 import { AutumnLeaves } from "../components/AutumnLeaves";
-import { season } from "../lib/season";
 
 // Enough for a streak of months: a streak breaks the moment a day is missing,
 // so fetching more would only serve unrealistically long ones.
@@ -118,54 +118,44 @@ export function CategoriesPage() {
     );
 
   return (
-    <div className="px-5 pt-10 pb-32">
+    <div className="px-5 pb-32">
       <AutumnLeaves />
 
-      <header className="settle mb-7">
-        {/* The masthead: the app's name, small and in italic serif, over a
-            hairline with a terracotta dot — a magazine's, not an app bar's. */}
-        <div className="flex items-center justify-between gap-4">
-          <p className="display m-0 text-[17px] italic tracking-wide text-ink-soft">
+      {/* The home's head is a place: the same hills under the sky of the
+          hour, with the date set on it like a cover line and the greeting
+          said to you underneath. */}
+      <header className="home-hero">
+        <WorkArt
+          work={{ title: "home", kind: "book", theme: null }}
+          theme={SKY_BY_DAYPART[daypart(now)]}
+          className="poster-art"
+        />
+
+        <div className="relative flex items-center justify-between gap-4">
+          <p className="display m-0 text-[17px] tracking-wide italic opacity-90">
             Mike&apos;s Life
           </p>
           <SoundToggle />
         </div>
-        <div className="masthead-rule mt-2.5" aria-hidden="true">
-          {season(now) === "autumn" ? (
-            <svg viewBox="0 0 24 24">
-              <path
-                d="M12 2.5C6.5 6 4.6 11.6 6.4 17.6c3.2 2.1 8.6 1.2 11.3-3.4 2-3.6.6-8.4-5.7-11.7Z"
-                fill="var(--color-cuerpo)"
-              />
-            </svg>
-          ) : (
-            <i />
-          )}
+
+        <div className="relative mt-auto">
+          <p className="m-0 flex items-center gap-3.5" aria-label={`${date.weekday}, ${date.day} de ${date.month}`}>
+            <span className="display text-[68px] leading-[0.8] font-normal" aria-hidden="true">
+              {date.day}
+            </span>
+            <span className="grid gap-1 border-l border-paper/40 pl-3.5" aria-hidden="true">
+              <span className="text-[12px] font-semibold tracking-[0.22em] uppercase">
+                {date.weekday}
+              </span>
+              <span className="display text-[17px] leading-none italic opacity-85">
+                {date.month}
+              </span>
+            </span>
+          </p>
+          <h1 className="display mt-5 mb-0 text-[31px] leading-[1.1] text-balance">
+            {greeting(now)}
+          </h1>
         </div>
-
-        {/* The date set like a cover line: the day as a big figure, the
-            weekday in spaced small capitals beside it and the month in
-            italic underneath. */}
-        <p className="mt-6 mb-0 flex items-center gap-3.5" aria-label={`${date.weekday}, ${date.day} de ${date.month}`}>
-          <span className="display text-[64px] leading-[0.8] font-normal" aria-hidden="true">
-            {date.day}
-          </span>
-          <span className="grid gap-1 border-l border-ink/15 pl-3.5" aria-hidden="true">
-            <span className="text-[12px] font-semibold tracking-[0.22em] text-ink uppercase">
-              {date.weekday}
-            </span>
-            <span className="display text-[17px] leading-none text-ink-soft italic">
-              {date.month}
-            </span>
-          </span>
-        </p>
-
-        {/* A line said to you, not a dashboard title — the way Claude greets
-            you on its home. */}
-        <h1 className="display mt-6 mb-0 flex items-start gap-3 text-[30px] leading-[1.12]">
-          <DaypartMark className="mt-1 h-7 w-7" />
-          <span>{greeting(now)}</span>
-        </h1>
       </header>
 
       {error && <StaleNotice message={error} onRetry={onRetry} />}
@@ -216,7 +206,7 @@ export function CategoriesPage() {
       )}
 
       <h2 className="display mt-9 mb-3 text-[22px]">Tu vida, a niveles</h2>
-      <ul className="m-0 list-none border-t border-ink/12 p-0">
+      <ul className="m-0 grid list-none gap-2.5 p-0">
         {categories.map((c, i) => (
           <CategoryCard key={c.id} category={c} index={i} onLogged={load} />
         ))}

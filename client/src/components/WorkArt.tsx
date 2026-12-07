@@ -204,7 +204,7 @@ function orb(theme: WorkTheme, r: Random, id: string): ReactNode {
   const cy = between(r, 78, 112);
   const rad = between(r, 32, 42);
   const halo = (size: number, opacity: number) => (
-    <circle cx={cx} cy={cy} r={rad * size} fill={`url(#${id}-halo)`} opacity={opacity} />
+    <circle className="art-halo" cx={cx} cy={cy} r={rad * size} fill={`url(#${id}-halo)`} opacity={opacity} />
   );
 
   switch (theme.orb) {
@@ -271,12 +271,19 @@ function orb(theme: WorkTheme, r: Random, id: string): ReactNode {
 export function WorkArt({
   work,
   theme: given,
+  alive = true,
   className = "",
   style,
 }: {
   work: Pick<Work, "title" | "kind" | "theme">;
   /** To preview a look before it is saved. */
   theme?: WorkTheme;
+  /**
+   * Whether the scene lives: the orb rises as it arrives and breathes, a few
+   * stars twinkle, now and then one falls. Off for thumbnails, where it would
+   * only be noise.
+   */
+  alive?: boolean;
   className?: string;
   style?: React.CSSProperties;
 }) {
@@ -306,7 +313,7 @@ export function WorkArt({
     <svg
       viewBox={`0 0 ${W} ${H}`}
       preserveAspectRatio="xMaxYMid slice"
-      className={className}
+      className={`${alive ? "art-alive " : ""}${className}`}
       style={style}
       aria-hidden="true"
     >
@@ -328,10 +335,30 @@ export function WorkArt({
       <rect width={W} height={H} fill={`url(#${id}-sky)`} />
       {theme.stars &&
         scene.stars.map((s, i) => (
-          <circle key={i} cx={s.x} cy={s.y} r={s.r} fill={light} opacity={s.o} />
+          <circle
+            key={i}
+            // One in three twinkles, each on its own beat.
+            className={i % 3 === 0 ? "art-twinkle" : undefined}
+            style={i % 3 === 0 ? { animationDelay: `${(-s.o * 9).toFixed(2)}s` } : undefined}
+            cx={s.x}
+            cy={s.y}
+            r={s.r}
+            fill={light}
+            opacity={s.o}
+          />
         ))}
-      {scene.orb}
-      {scene.land}
+      {theme.stars && (
+        <path
+          className="art-shoot"
+          d="M250 34l-34 12"
+          stroke={light}
+          strokeWidth="1.4"
+          strokeLinecap="round"
+          opacity="0"
+        />
+      )}
+      <g className="art-orb">{scene.orb}</g>
+      <g className="art-land">{scene.land}</g>
     </svg>
   );
 }

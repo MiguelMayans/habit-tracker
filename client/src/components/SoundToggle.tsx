@@ -23,7 +23,7 @@ export function SoundToggle() {
       onClick={toggle}
       aria-pressed={on}
       aria-label={on ? "Silenciar sonidos" : "Activar sonidos"}
-      className="grid h-10 w-10 place-items-center rounded-full border border-line bg-paper text-ink-soft"
+      className="glass-chip h-10 w-10 justify-center p-0"
     >
       <svg
         viewBox="0 0 24 24"

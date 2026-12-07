@@ -22,24 +22,23 @@
   --color-mist: #eae1d3;
 
   /* Ink: warm charcoal, and two softer steps for secondary text. */
-  --color-ink: #2b2521;
+  --color-ink: #241e1b;
   --color-ink-soft: #6c645a;
   --color-ink-faint: #a59c90;
 
-  /* Category accents — deep and muted, like old jewel tones: burnt
-     terracotta, plum, rosewood, amber ochre, dark sage. Cosy and classy
-     rather than candy. The slugs are database values, so
-     these names stay in Spanish. Used as dots, icons and thin bars, never as
-     large fills: text always stays in ink. */
-  --color-cuerpo: #b0573c;
-  --color-mente: #7d5a85;
-  --color-corazon: #a8596a;
-  --color-disciplina: #b07c2c;
-  --color-ingenio: #567a5c;
+  /* Category colours — vermilion, violet, raspberry, saffron, emerald:
+     full-blooded, because each one now fills its own band on the home
+     (.cat-band) with paper text on top, instead of being a thin accent.
+     The slugs are database values, so these names stay in Spanish. */
+  --color-cuerpo: #c8553a;
+  --color-mente: #7a4fa3;
+  --color-corazon: #c2476b;
+  --color-disciplina: #cf8a1f;
+  --color-ingenio: #2f8f6f;
 
   /* For what needs a warning (overdue, errors), without alarm: the same
      terracotta as Cuerpo, which is the warmest thing in the palette. */
-  --color-warn: #a84f36;
+  --color-warn: #b8462f;
 
   --font-sans: "Figtree", ui-sans-serif, system-ui, sans-serif;
   /* For the few words that set the tone — the greeting, screen titles, the
@@ -170,10 +169,14 @@ label {
     background:
       radial-gradient(
         120% 90% at 100% 0%,
-        color-mix(in oklab, var(--accent) 11%, transparent),
-        transparent 55%
+        color-mix(in oklab, var(--accent) 20%, transparent),
+        transparent 60%
       ),
       var(--color-paper);
+    /* A stripe of its colour down the edge: whose card this is. */
+    box-shadow:
+      4px 0 0 var(--accent) inset,
+      0 10px 28px -16px color-mix(in oklab, var(--accent) 45%, rgb(46 42 37 / 0.3));
   }
 
   /* Something that can be tapped gives a little under the finger. */
@@ -234,6 +237,70 @@ label {
 
   .btn:disabled {
     opacity: 0.4;
+  }
+
+  /* The main action of a coloured screen: lit in its accent. */
+  .btn-accent {
+    background:
+      radial-gradient(
+        90% 140% at 15% 0%,
+        color-mix(in oklab, var(--accent, var(--color-cuerpo)) 78%, white),
+        transparent 60%
+      ),
+      linear-gradient(
+        120deg,
+        var(--accent, var(--color-cuerpo)),
+        color-mix(in oklab, var(--accent, var(--color-cuerpo)) 70%, black)
+      );
+    box-shadow:
+      0 1px 0 rgb(255 255 255 / 0.3) inset,
+      0 14px 24px -14px color-mix(in oklab, var(--accent, var(--color-cuerpo)) 75%, black);
+  }
+
+  /* Something to pick (a category, an intensity): chosen, it lights up in
+     the accent and lands with a small bounce. */
+  .pick {
+    transition:
+      background-color 0.2s ease,
+      color 0.2s ease,
+      box-shadow 0.25s ease,
+      transform 0.3s cubic-bezier(0.34, 1.6, 0.64, 1);
+  }
+
+  .pick-on {
+    background: linear-gradient(
+      125deg,
+      color-mix(in oklab, var(--accent) 88%, white),
+      color-mix(in oklab, var(--accent) 74%, black)
+    );
+    box-shadow: 0 14px 22px -14px color-mix(in oklab, var(--accent) 75%, black);
+    animation: pop 0.35s cubic-bezier(0.34, 1.5, 0.64, 1);
+  }
+
+  /* How much it took, as sparks: one, two, three. */
+  .sparks {
+    display: flex;
+    gap: 3px;
+    height: 12px;
+    margin-bottom: 3px;
+  }
+
+  .sparks > i {
+    width: 10px;
+    height: 12px;
+    background: var(--accent, var(--color-ink));
+    clip-path: polygon(50% 0, 64% 36%, 100% 50%, 64% 64%, 50% 100%, 36% 64%, 0 50%, 36% 36%);
+  }
+
+  .pick-on .sparks > i {
+    background: var(--color-paper);
+  }
+
+  /* A band used as a screen's head rather than a row: stacked, roomier. */
+  .page-band {
+    display: block;
+    padding: 22px 22px 24px;
+    border-radius: 28px;
   }
 
   /* Secondary: paper with a hairline. */
@@ -362,7 +429,7 @@ label {
      travels to its new width slowly enough to be noticed, never to be watched
      for long. */
   .progress {
-    height: 6px;
+    height: 8px;
     overflow: hidden;
     border-radius: 999px;
     background: var(--color-mist);
@@ -413,6 +480,7 @@ label {
   /* The three places, on frosted glass: what scrolls beneath shows through,
      blurred. */
   .nav-pill {
+    position: relative;
     display: grid;
     flex: 1;
     grid-template-columns: repeat(3, 1fr);
@@ -467,8 +535,26 @@ label {
   }
 
   .nav-tab[aria-current="page"] {
-    color: var(--color-ink);
-    background: rgb(46 42 37 / 0.06);
+    color: var(--color-paper);
+  }
+
+  .nav-tab[aria-current="page"] > :first-child {
+    animation: pop 0.4s cubic-bezier(0.34, 1.5, 0.64, 1);
+  }
+
+  /* Where you are: one ink pill that slides from tab to tab with a little
+     overshoot, instead of a highlight that blinks from one to the next. */
+  .nav-glider {
+    position: absolute;
+    top: 5px;
+    bottom: 5px;
+    left: 5px;
+    width: calc((100% - 14px) / 3);
+    border-radius: 999px;
+    background: var(--color-ink);
+    box-shadow: 0 6px 14px -8px rgb(36 30 27 / 0.7);
+    translate: calc(var(--place) * (100% + 2px)) 0;
+    transition: translate 0.45s cubic-bezier(0.34, 1.35, 0.64, 1);
   }
 
   .nav-log {
@@ -478,16 +564,21 @@ label {
     width: 60px;
     height: 60px;
     border-radius: 999px;
-    background: var(--color-ink);
+    background:
+      radial-gradient(90% 90% at 28% 22%, #f08a5a, transparent 62%),
+      linear-gradient(140deg, var(--color-cuerpo), #9c3423);
     color: var(--color-paper);
-    box-shadow: 0 12px 26px -10px rgb(46 42 37 / 0.55);
+    box-shadow:
+      0 1px 0 rgb(255 255 255 / 0.35) inset,
+      0 14px 26px -10px rgb(156 52 35 / 0.75);
     transition:
-      transform 0.25s cubic-bezier(0.34, 1.5, 0.64, 1),
+      transform 0.3s cubic-bezier(0.34, 1.5, 0.64, 1),
       opacity 0.2s ease;
   }
 
+  /* Pressed, the plus turns as it gives. */
   .nav-log:active {
-    transform: scale(0.92);
+    transform: scale(0.9) rotate(90deg);
   }
 
   .nav-log[aria-current="page"] {
@@ -595,52 +686,88 @@ label {
     display: none;
   }
 
-  /* The masthead's hairline: thin ink fading out at both ends, with a small
-     terracotta dot at its centre. */
-  .masthead-rule {
+  /* The home's head (CategoriesPage.tsx): the sky of the hour, edge to
+     edge, with the date and the greeting set on it. */
+  .home-hero {
     position: relative;
-    height: 1px;
+    display: flex;
+    flex-direction: column;
+    min-height: 372px;
+    margin: 0 -20px;
+    padding: max(18px, env(safe-area-inset-top)) 20px 62px;
+    overflow: hidden;
+    border-radius: 0 0 34px 34px;
+    color: var(--color-paper);
+    background: var(--color-ink);
+    text-shadow: 0 1px 12px rgb(20 16 14 / 0.5);
+  }
+
+  .home-hero::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
     background: linear-gradient(
-      90deg,
-      transparent,
-      rgb(46 42 37 / 0.28) 12%,
-      rgb(46 42 37 / 0.28) calc(50% - 12px),
-      transparent calc(50% - 12px),
-      transparent calc(50% + 12px),
-      rgb(46 42 37 / 0.28) calc(50% + 12px),
-      rgb(46 42 37 / 0.28) 88%,
-      transparent
+      180deg,
+      rgb(20 16 14 / 0.2),
+      transparent 22%,
+      transparent 45%,
+      rgb(20 16 14 / 0.5)
     );
   }
 
-  .masthead-rule > i {
+  .home-hero > :not(.poster-art) {
+    z-index: 1;
+  }
+
+  /* A category (CategoryCard.tsx, CategoryDetailPage.tsx): a band of its
+     own colour, lit from one corner, with faint rings behind the level like
+     the ripples of its progress. Everything on it speaks in paper. */
+  .cat-band {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 14px 18px 14px 14px;
+    overflow: hidden;
+    border-radius: 24px;
+    color: var(--color-paper);
+    background:
+      radial-gradient(
+        120% 140% at 0% 0%,
+        color-mix(in oklab, var(--accent) 78%, white),
+        transparent 55%
+      ),
+      linear-gradient(
+        120deg,
+        var(--accent),
+        color-mix(in oklab, var(--accent) 68%, black)
+      );
+    box-shadow:
+      0 1px 0 rgb(255 255 255 / 0.25) inset,
+      0 18px 28px -20px color-mix(in oklab, var(--accent) 70%, black);
+    transition: transform 0.25s cubic-bezier(0.34, 1.5, 0.64, 1);
+  }
+
+  a.cat-band:active {
+    transform: scale(0.975);
+  }
+
+  .cat-band::before {
+    content: "";
     position: absolute;
     top: 50%;
-    left: 50%;
-    width: 7px;
-    height: 7px;
+    right: -70px;
+    width: 230px;
+    height: 230px;
     border-radius: 999px;
-    background: var(--color-cuerpo);
-    translate: -50% -50%;
-  }
-
-  /* A category on the home (CategoryCard.tsx): an entry in a magazine's
-     contents, between hairlines. */
-  .cat-entry {
-    padding: 18px 0 16px;
-    border-bottom: 1px solid rgb(46 42 37 / 0.12);
-  }
-
-  /* Its number, in its colour: small, tabular, set like a page number. */
-  .cat-entry-number {
-    width: 30px;
-    flex-shrink: 0;
-    color: var(--accent);
-    font-family: var(--font-serif);
-    font-style: italic;
-    font-variation-settings: "SOFT" 100;
-    font-size: 17px;
-    font-weight: 500;
+    translate: 0 -50%;
+    background: repeating-radial-gradient(
+      circle,
+      transparent 0 17px,
+      rgb(251 248 242 / 0.1) 17px 18.5px
+    );
+    pointer-events: none;
   }
 
   /* The slider in the sheet: a thin track filled in ink up to the value,
@@ -722,6 +849,78 @@ label {
     inset: 0;
     width: 100%;
     height: 100%;
+  }
+
+  /* A living scene (WorkArt.tsx, `alive`): on arrival the land rises into
+     place and the orb comes up behind it; after that the orb's glow breathes,
+     a few stars twinkle and, now and then, one falls. All of it slow, all of
+     it small. */
+  .art-alive .art-orb,
+  .art-alive .art-land,
+  .art-alive .art-halo,
+  .art-alive .art-shoot {
+    transform-box: fill-box;
+    transform-origin: center;
+  }
+
+  @keyframes art-orb-in {
+    from {
+      opacity: 0;
+      transform: translateY(46px);
+    }
+  }
+
+  @keyframes art-land-in {
+    from {
+      transform: translateY(26px);
+    }
+  }
+
+  .art-alive .art-orb {
+    animation: art-orb-in 1.5s cubic-bezier(0.2, 0.8, 0.2, 1) backwards;
+  }
+
+  .art-alive .art-land {
+    animation: art-land-in 1.1s cubic-bezier(0.2, 0.8, 0.2, 1) backwards;
+  }
+
+  @keyframes art-breathe {
+    50% {
+      transform: scale(1.12);
+    }
+  }
+
+  .art-alive .art-halo {
+    animation: art-breathe 9s ease-in-out infinite;
+  }
+
+  @keyframes art-twinkle {
+    50% {
+      opacity: 0.08;
+    }
+  }
+
+  .art-alive .art-twinkle {
+    animation: art-twinkle 4.6s ease-in-out infinite;
+  }
+
+  @keyframes art-shoot {
+    0%,
+    91% {
+      opacity: 0;
+      transform: translate(60px, -22px);
+    }
+    93% {
+      opacity: 0.9;
+    }
+    100% {
+      opacity: 0;
+      transform: translate(-90px, 32px);
+    }
+  }
+
+  .art-alive .art-shoot {
+    animation: art-shoot 13s linear infinite;
   }
 
   /* The scrim: nothing at the top, ink at the foot. */
@@ -1062,6 +1261,22 @@ label {
     background: var(--accent, var(--color-ink));
   }
 
+  /* Ticked, a ring of its colour ripples out once. */
+  @keyframes ring-burst {
+    from {
+      box-shadow: 0 0 0 0 color-mix(in oklab, var(--accent, var(--color-ink)) 55%, transparent);
+    }
+    to {
+      box-shadow: 0 0 0 16px transparent;
+    }
+  }
+
+  .mission-check[aria-checked="true"] {
+    animation:
+      pop 0.4s cubic-bezier(0.34, 1.5, 0.64, 1),
+      ring-burst 0.7s ease-out;
+  }
+
   .mission-check .tick {
     stroke-dasharray: 1;
     stroke-dashoffset: 1;
@@ -1280,17 +1495,6 @@ label {
       opacity: 0;
       transform: translate(calc(var(--sway) * 0.4), 82vh) rotate(220deg);
     }
-  }
-
-  /* The masthead's centre in autumn: a small leaf instead of the dot. */
-  .masthead-rule > svg {
-    position: absolute;
-    top: 50%;
-    left: 50%;
-    width: 13px;
-    height: 13px;
-    translate: -50% -50%;
-    rotate: -30deg;
   }
 
   /* Panels that open by growing to their height and close by folding away

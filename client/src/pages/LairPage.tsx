@@ -221,7 +221,7 @@ export function LairPage() {
 
       {lead && (
         <section className="mb-9">
-          <SectionTitle count={active.length} className="mb-4 text-[20px]">
+          <SectionTitle count={active.length} className="mb-4">
             En curso
           </SectionTitle>
           <LeadPoster work={lead} onSession={() => session.ask(lead)} className="settle" />
@@ -237,7 +237,7 @@ export function LairPage() {
 
       {queued.length > 0 && (
         <section className="mb-9">
-          <SectionTitle count={queued.length} className="mb-2 text-[20px]">
+          <SectionTitle count={queued.length} className="mb-2">
             Para después
           </SectionTitle>
           <ul className="m-0 list-none p-0">
@@ -255,7 +255,7 @@ export function LairPage() {
 
       {done.length > 0 && (
         <section>
-          <SectionTitle count={done.length} className="mb-4 text-[20px]">
+          <SectionTitle count={done.length} className="mb-4">
             Terminados
           </SectionTitle>
           <ul className="tile-wall">

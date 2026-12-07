@@ -1,4 +1,5 @@
 import type { Work, WorkKind, WorkTheme } from "../api/client";
+import type { Daypart } from "./daypart";
 
 /**
  * What a work's poster is made of. Every work in the Refuge gets its own
@@ -110,3 +111,15 @@ export function themeOf(work: Pick<Work, "title" | "kind" | "theme">): WorkTheme
 
 /** The accent that reads on paper: the work's colour on its own screen. */
 export const accentOf = (theme: WorkTheme) => theme.colors[5];
+
+/**
+ * The home's own scene: the same hills at every hour, under the sky of the
+ * moment — a cool dawn warming up, a clear afternoon, a burning dusk, a
+ * night of stars. The home is a place too, drawn in the Refuge's language.
+ */
+export const SKY_BY_DAYPART: Record<Daypart, WorkTheme> = {
+  morning: { colors: ["#5b82a8", "#f3bd8e", "#bd7a5c", "#4c2f2a", "#fff1cf", "#c2553a"], land: "hills", orb: "sun", stars: false },
+  afternoon: { colors: ["#2c6c9c", "#ecd08e", "#5c8c68", "#213f36", "#fff6d8", "#2f8f6f"], land: "hills", orb: "sun", stars: false },
+  evening: { colors: ["#2b2152", "#e57b4c", "#6c3562", "#1f1535", "#ffd9a0", "#7a4fa3"], land: "hills", orb: "sun", stars: true },
+  night: { colors: ["#070b1c", "#1d2a50", "#141c38", "#060814", "#eef0ff", "#3c4f8a"], land: "hills", orb: "moon", stars: true },
+};

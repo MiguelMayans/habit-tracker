@@ -25,7 +25,7 @@ export function BackLink({ to = "/", label = "Inicio" }: { to?: string; label?: 
   );
 }
 
-/** A section's heading inside a screen: small, soft, out of the way. */
+/** A section's heading inside a screen, in the serif: it has a voice. */
 export function SectionTitle({
   children,
   className = "",
@@ -36,10 +36,10 @@ export function SectionTitle({
   count?: number;
 }) {
   return (
-    <h2 className={`settle mt-0 mb-3 flex items-baseline gap-2 text-[15px] font-semibold ${className}`}>
+    <h2 className={`display settle mt-0 mb-3 flex items-baseline gap-2 text-[22px] ${className}`}>
       {children}
       {count !== undefined && (
-        <span className="text-[14px] font-normal text-ink-faint">{count}</span>
+        <span className="font-sans text-[14px] font-normal text-ink-faint">{count}</span>
       )}
     </h2>
   );

@@ -57,15 +57,10 @@ function CategoryPick({
       role="radio"
       aria-checked={selected}
       onClick={onPick}
-      className={`press flex items-center gap-2.5 rounded-2xl border px-3.5 py-3 text-left transition-colors ${
-        selected ? "border-transparent text-paper" : "border-line bg-paper"
+      className={`press pick flex items-center gap-2.5 rounded-2xl border px-3.5 py-3 text-left ${
+        selected ? "pick-on border-transparent text-paper" : "border-line bg-paper"
       }`}
-      style={
-        {
-          "--accent": categoryColorVar(c.slug),
-          background: selected ? "var(--accent)" : undefined,
-        } as React.CSSProperties
-      }
+      style={{ "--accent": categoryColorVar(c.slug) } as React.CSSProperties}
     >
       <span
         className={`grid h-8 w-8 place-items-center rounded-full ${
@@ -247,7 +242,15 @@ export function LogActivityPage() {
   const selectedFocus = focuses.find((f) => String(f.id) === focusId);
 
   return (
-    <div className="px-5 pt-6 pb-32">
+    <div
+      className="px-5 pt-6 pb-32"
+      style={
+        {
+          // The form takes the colour of what you are logging.
+          "--accent": selected ? categoryColorVar(selected.slug) : "var(--color-ink)",
+        } as React.CSSProperties
+      }
+    >
       <BackLink />
 
       <h1 className="display settle mt-6 mb-8 text-[34px] leading-tight">
@@ -351,12 +354,18 @@ export function LogActivityPage() {
                 type="button"
                 aria-pressed={intensity === i}
                 onClick={() => setIntensity(i)}
-                className={`grid gap-0.5 rounded-2xl border px-2 py-3 transition-colors ${
+                className={`pick grid justify-items-center gap-0.5 rounded-2xl border px-2 py-3 ${
                   intensity === i
-                    ? "border-ink bg-ink text-paper"
+                    ? "pick-on border-transparent text-paper"
                     : "border-line bg-paper"
                 }`}
               >
+                {/* One, two or three sparks: how much it took. */}
+                <span className="sparks" aria-hidden="true">
+                  {INTENSITIES.slice(0, INTENSITIES.indexOf(i) + 1).map((x) => (
+                    <i key={x} />
+                  ))}
+                </span>
                 <span className="text-[15px] font-medium">{INTENSITY_LABEL[i]}</span>
                 <span className={`text-[12px] ${intensity === i ? "text-paper/70" : "text-ink-soft"}`}>
                   {INTENSITY_HINT[i]} · +{XP_BY_INTENSITY[i]}
@@ -409,7 +418,7 @@ export function LogActivityPage() {
         <button
           type="submit"
           disabled={sending || categoryId === ""}
-          className="btn settle w-full"
+          className="btn btn-accent settle w-full"
         >
           {sending
             ? "Registrando…"
