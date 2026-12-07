@@ -213,7 +213,7 @@ export function WorkPage() {
           : "Aún sin sesiones";
 
   return (
-    <div style={{ "--accent": accentOf(theme) } as React.CSSProperties}>
+    <div className="work-page" style={{ "--work-accent": accentOf(theme) } as React.CSSProperties}>
       <header className="work-hero">
         <WorkArt work={work} className="poster-art" style={vtName(`work-art-${work.id}`)} />
 

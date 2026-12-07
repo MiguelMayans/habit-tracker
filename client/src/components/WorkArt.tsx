@@ -61,9 +61,14 @@ function land(theme: WorkTheme, r: Random, id: string): ReactNode {
       const back = Array.from({ length: 16 }, (_, i) =>
         pine(i * 27 + between(r, -8, 8), 232 + between(r, -6, 6), between(r, 38, 70)),
       );
-      const front = Array.from({ length: 8 }, (_, i) =>
-        pine(i * 56 + between(r, -14, 14), 286 + between(r, -4, 8), between(r, 80, 150)),
-      );
+      // Where the work's motif stands, the near trees stay low: it has to
+      // be seen over them.
+      const clearing = Boolean(theme.motif && theme.motif !== "none");
+      const front = Array.from({ length: 8 }, (_, i) => {
+        const x = i * 56 + between(r, -14, 14);
+        const h = between(r, 80, 150);
+        return pine(x, 286 + between(r, -4, 8), clearing && x > 200 ? h * 0.45 : h);
+      });
       return (
         <>
           <path d={roll(r, 232, 14, 3)} fill={far} />
@@ -146,13 +151,18 @@ function land(theme: WorkTheme, r: Random, id: string): ReactNode {
 
     case "hills": {
       const x = between(r, 338, 366);
+      // The lone tree gives way to the work's own motif when it has one.
+      const tree = !theme.motif || theme.motif === "none";
       return (
         <>
           <path d={roll(r, 226, 26, 3)} fill={far} />
           {haze}
-          {/* One tree, alone on the near hill. */}
-          <path d={`M${x} 262V214`} stroke={near} strokeWidth="3.2" strokeLinecap="round" />
-          <ellipse cx={x} cy="204" rx="19" ry="23" fill={near} />
+          {tree && (
+            <>
+              <path d={`M${x} 262V214`} stroke={near} strokeWidth="3.2" strokeLinecap="round" />
+              <ellipse cx={x} cy="204" rx="19" ry="23" fill={near} />
+            </>
+          )}
           <path d={roll(r, 262, 16, 3)} fill={near} />
         </>
       );
@@ -195,6 +205,192 @@ function land(theme: WorkTheme, r: Random, id: string): ReactNode {
           <path d={roll(r, 300, 30, 1)} fill={near} />
         </>
       );
+  }
+}
+
+/**
+ * The one thing that makes a scene this work's and nobody else's: a
+ * silhouette standing in it. Drawn large and plain — they have to read at a
+ * glance on a poster — on the right, under the orb, clear of the title.
+ */
+function motif(theme: WorkTheme): ReactNode {
+  const [, , , near, light, accent] = theme.colors;
+  const x = 300;
+  // High enough to break the horizon: a silhouette needs sky behind it, and
+  // the orb's glow behind it is better still.
+  const base = 224;
+  // Its own rise of ground, so it stands on something whatever the land is.
+  const mound = <ellipse cx={x} cy={H + 20} rx="118" ry={H + 20 - base} fill={near} />;
+  const glint = { fill: light, opacity: 0.85 };
+
+  switch (theme.motif) {
+    // A great sword driven into the ground, leaning a little.
+    case "sword":
+      return (
+        <>
+          {mound}
+          <g transform={`rotate(9 ${x} ${base})`} fill={near}>
+            <path d={`M${x - 9} ${base + 6}V${base - 92}h18V${base + 6}Z`} />
+            <rect x={x - 21} y={base - 99} width="42" height="7" rx="2" />
+            <rect x={x - 3.5} y={base - 126} width="7" height="28" rx="2" />
+            <circle cx={x} cy={base - 129} r="6" />
+            <path d={`M${x + 6.5} ${base - 90}V${base}`} stroke={light} strokeWidth="1.2" opacity="0.45" />
+          </g>
+        </>
+      );
+
+    // Two slim blades planted and crossed.
+    case "katana":
+      return (
+        <>
+          {mound}
+          <g stroke={near} strokeWidth="4.2" strokeLinecap="round" fill="none">
+            <path d={`M${x - 24} ${base + 4}Q${x - 6} ${base - 52} ${x + 20} ${base - 104}`} />
+            <path d={`M${x + 26} ${base + 4}Q${x + 8} ${base - 50} ${x - 16} ${base - 96}`} />
+          </g>
+          <g fill={near}>
+            <ellipse cx={x + 9.5} cy={base - 82} rx="8.5" ry="3" transform={`rotate(-62 ${x + 9.5} ${base - 82})`} />
+            <ellipse cx={x - 6.5} cy={base - 76} rx="8.5" ry="3" transform={`rotate(62 ${x - 6.5} ${base - 76})`} />
+          </g>
+        </>
+      );
+
+    // A keep on its rock: two towers, a wall, a couple of lit windows.
+    case "castle":
+      return (
+        <>
+          {mound}
+          <g fill={near}>
+            <path d={`M${x - 40} ${base + 6}V${base - 34}h7v6h7v-6h7v6h7v-6h7v6h7v-6h7v6h7v-6h7V${base + 6}Z`} />
+            <path d={`M${x - 32} ${base}V${base - 78}h-4l13-22 13 22h-4V${base}Z`} />
+            <path d={`M${x + 16} ${base}V${base - 58}h-3l10-17 10 17h-3V${base}Z`} />
+          </g>
+          <rect x={x - 26} y={base - 62} width="4.4" height="8" rx="2.2" {...glint} />
+          <rect x={x + 21} y={base - 44} width="4" height="7" rx="2" {...glint} />
+          <rect x={x - 4} y={base - 20} width="4" height="7" rx="2" {...glint} />
+        </>
+      );
+
+    // A lattice tower over the roofs, with a light at its tip.
+    case "tower":
+      return (
+        <>
+          <path
+            fill={near}
+            d={`M${x - 34} ${H}L${x - 10} ${H - 96}L${x - 5} ${H - 150}L${x - 1.6} ${H - 196}h3.2L${x + 5} ${H - 150}L${x + 10} ${H - 96}L${x + 34} ${H}h-14L${x} ${H - 70}L${x - 20} ${H}Z`}
+          />
+          <rect x={x - 14} y={H - 100} width="28" height="6" fill={near} />
+          <rect x={x - 8} y={H - 153} width="16" height="5" fill={near} />
+          <circle cx={x} cy={H - 199} r="3" fill={accent} />
+          <circle cx={x} cy={H - 199} r="8" fill={accent} opacity="0.35" />
+        </>
+      );
+
+    // An apple, alone in the dark.
+    case "apple": {
+      const ax = 236;
+      const ay = 128;
+      return (
+        <>
+          <circle cx={ax} cy={ay} r="44" fill={accent} opacity="0.22" />
+          <path
+            fill={accent}
+            d={`M${ax} ${ay - 15}c-9-9-28-5-28 14 0 17 12 30 20 30 4 0 5-2 8-2s4 2 8 2c8 0 20-13 20-30 0-19-19-23-28-14Z`}
+          />
+          <path d={`M${ax} ${ay - 15}c0-8 3-13 8-17`} stroke={near} strokeWidth="3" strokeLinecap="round" fill="none" />
+          <path fill={light} opacity="0.5" d={`M${ax - 18} ${ay - 4}c1-7 6-11 12-11-5 3-9 7-12 11Z`} />
+        </>
+      );
+    }
+
+    // A saucer, and the cone of light it drops.
+    case "ufo": {
+      const ux = 300;
+      const uy = 150;
+      return (
+        <>
+          <path d={`M${ux - 14} ${uy + 6}L${ux - 46} ${H}h92L${ux + 14} ${uy + 6}Z`} fill={light} opacity="0.22" />
+          <ellipse cx={ux} cy={uy - 7} rx="16" ry="12" fill={light} opacity="0.75" />
+          <ellipse cx={ux} cy={uy} rx="40" ry="9" fill={near} />
+          <ellipse cx={ux} cy={uy - 1.5} rx="40" ry="7" fill="none" stroke={light} strokeWidth="1" opacity="0.5" />
+          {[-24, -8, 8, 24].map((dx) => (
+            <circle key={dx} cx={ux + dx} cy={uy + 2} r="1.8" fill={light} />
+          ))}
+        </>
+      );
+    }
+
+    // A small ship crossing the dark, its burn behind it.
+    case "rocket":
+      return (
+        <g transform="translate(-6 -52) rotate(-28 236 196)">
+          <path d="M150 196h62" stroke={light} strokeWidth="5" strokeLinecap="round" opacity="0.25" />
+          <path d="M184 196h30" stroke={light} strokeWidth="3" strokeLinecap="round" opacity="0.7" />
+          <path fill={light} d="M214 187h30c10 0 18 5 22 9-4 4-12 9-22 9h-30Z" />
+          <path fill={accent} d="M214 187l-10-9v36l10-9Z" />
+          <circle cx="246" cy="196" r="3.6" fill={near} />
+        </g>
+      );
+
+    // Chimneys, their smoke, and a wheel that never stops.
+    case "factory": {
+      const fy = 200;
+      return (
+        <>
+          {[0, 1, 2].map((i) => (
+            <g key={i} fill={light} opacity={0.2 - i * 0.04}>
+              <circle cx={x - 22 + i * 26} cy={fy - 92 - i * 6} r={9 + i * 2} />
+              <circle cx={x - 12 + i * 26} cy={fy - 108 - i * 8} r={12 + i * 2} />
+            </g>
+          ))}
+          <g fill={near}>
+            <rect x={x - 28} y={fy - 80} width="11" height="82" />
+            <rect x={x - 2} y={fy - 92} width="11" height="94" />
+            <rect x={x + 24} y={fy - 70} width="11" height="72" />
+            <path d={`M${x - 46} ${fy + 2}V${fy - 34}l22 12v-12l22 12v-12l22 12v-12l22 12v22Z`} />
+          </g>
+          {[-34, -12, 10, 32].map((dx) => (
+            <rect key={dx} x={x + dx} y={fy - 12} width="7" height="6" {...glint} />
+          ))}
+        </>
+      );
+    }
+
+    // A great dome between two minarets.
+    case "domes":
+      return (
+        <>
+          {mound}
+          <g fill={near}>
+            <rect x={x - 34} y={base - 30} width="68" height="36" />
+            <path d={`M${x - 26} ${base - 30}c-8-22 8-38 26-52 18 14 34 30 26 52Z`} />
+            <rect x={x - 1.5} y={base - 96} width="3" height="16" />
+            <rect x={x - 56} y={base - 100} width="9" height="106" />
+            <path d={`M${x - 58} ${base - 100}h13l-6.5-16Z`} />
+            <rect x={x + 47} y={base - 100} width="9" height="106" />
+            <path d={`M${x + 45} ${base - 100}h13l-6.5-16Z`} />
+            <rect x={x - 59} y={base - 74} width="15" height="4" />
+            <rect x={x + 44} y={base - 74} width="15" height="4" />
+          </g>
+          <path d={`M${x - 6} ${base + 6}v-18a6 6 0 0 1 12 0v18Z`} {...glint} />
+        </>
+      );
+
+    // A saguaro, arms up.
+    case "cactus":
+      return (
+        <>
+          {mound}
+          <g fill="none" stroke={near} strokeLinecap="round" strokeLinejoin="round">
+            <path d={`M${x} ${base + 6}V${base - 92}`} strokeWidth="17" />
+            <path d={`M${x} ${base - 34}h-26v-30`} strokeWidth="12" />
+            <path d={`M${x} ${base - 52}h24v-24`} strokeWidth="12" />
+          </g>
+        </>
+      );
+
+    default:
+      return null;
   }
 }
 
@@ -358,7 +554,10 @@ export function WorkArt({
         />
       )}
       <g className="art-orb">{scene.orb}</g>
-      <g className="art-land">{scene.land}</g>
+      <g className="art-land">
+        {scene.land}
+        {motif(theme)}
+      </g>
     </svg>
   );
 }

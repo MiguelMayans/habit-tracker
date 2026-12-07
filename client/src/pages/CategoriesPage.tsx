@@ -22,6 +22,7 @@ import { RhythmStrip } from "../components/RhythmStrip";
 import { SkeletonCards } from "../components/SkeletonCards";
 import { ErrorPanel } from "../components/ErrorPanel";
 import { SoundToggle } from "../components/SoundToggle";
+import { ThemeToggle } from "../components/ThemeToggle";
 import { WorkArt } from "../components/WorkArt";
 import { SKY_BY_DAYPART } from "../lib/workArt";
 import { StaleNotice } from "../components/StaleNotice";
@@ -135,7 +136,10 @@ export function CategoriesPage() {
           <p className="display m-0 text-[17px] tracking-wide italic opacity-90">
             Mike&apos;s Life
           </p>
-          <SoundToggle />
+          <span className="flex gap-2">
+            <ThemeToggle />
+            <SoundToggle />
+          </span>
         </div>
 
         <div className="relative mt-auto">

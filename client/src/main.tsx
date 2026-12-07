@@ -4,6 +4,10 @@ import './index.css'
 import App from './App.tsx'
 import { startServiceWorker } from './lib/pwa'
 import { armSound } from './lib/sound'
+import { applyTheme } from './lib/theme'
+
+// Before the first paint, so the app never flashes the other theme.
+applyTheme()
 
 // The service worker, and how new versions arrive: see lib/pwa.ts.
 startServiceWorker()

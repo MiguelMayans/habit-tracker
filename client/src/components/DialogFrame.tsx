@@ -78,7 +78,7 @@ export function DialogFrame({
         type="button"
         aria-label="Cancelar"
         onClick={onCancel}
-        className="veil-in absolute inset-0 bg-ink/25"
+        className="veil-in absolute inset-0 bg-black/45 backdrop-blur-[3px]"
       />
 
       <div

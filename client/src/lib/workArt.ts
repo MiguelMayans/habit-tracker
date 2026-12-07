@@ -39,6 +39,21 @@ export const ORBS: { orb: Orb; label: string }[] = [
   { orb: "none", label: "Nada" },
 ];
 
+/** The silhouette that makes a scene one work's own. */
+export const MOTIFS: { motif: string; label: string }[] = [
+  { motif: "none", label: "Nada" },
+  { motif: "sword", label: "Espadón" },
+  { motif: "katana", label: "Katanas" },
+  { motif: "castle", label: "Castillo" },
+  { motif: "tower", label: "Torre" },
+  { motif: "domes", label: "Cúpulas" },
+  { motif: "cactus", label: "Cactus" },
+  { motif: "factory", label: "Fábrica" },
+  { motif: "ufo", label: "Ovni" },
+  { motif: "rocket", label: "Nave" },
+  { motif: "apple", label: "Manzana" },
+];
+
 /**
  * Six colours, in this order: sky top, sky bottom, far land, near land, the
  * light (the orb, the stars, lit windows) and an accent that reads on paper,

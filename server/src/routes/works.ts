@@ -50,12 +50,19 @@ function parseTheme(value: unknown): { value: WorkTheme | null } | string {
     !t.colors.every((c) => typeof c === "string" && /^#[0-9a-fA-F]{6}$/.test(c)) ||
     !word(t.land) ||
     !word(t.orb) ||
-    typeof t.stars !== "boolean"
+    typeof t.stars !== "boolean" ||
+    (t.motif !== undefined && !word(t.motif))
   ) {
     return "theme no tiene la forma esperada";
   }
   return {
-    value: { colors: t.colors, land: t.land!, orb: t.orb!, stars: t.stars },
+    value: {
+      colors: t.colors,
+      land: t.land!,
+      orb: t.orb!,
+      stars: t.stars,
+      ...(t.motif !== undefined ? { motif: t.motif } : {}),
+    },
   };
 }
 

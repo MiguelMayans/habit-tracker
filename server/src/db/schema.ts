@@ -93,6 +93,8 @@ export type WorkTheme = {
   land: string;
   orb: string;
   stars: boolean;
+  /** A silhouette of its own standing in the scene; absent for none. */
+  motif?: string;
 };
 
 /**

@@ -7,7 +7,7 @@ import type {
   WorkTheme,
 } from "../api/client";
 import { KIND_COLOR, KIND_LABEL, PROGRESS_HINT, WORK_KINDS } from "../lib/works";
-import { LANDS, ORBS, PALETTES, themeOf } from "../lib/workArt";
+import { LANDS, MOTIFS, ORBS, PALETTES, themeOf } from "../lib/workArt";
 import { DialogFrame } from "./DialogFrame";
 import { Rating } from "./Rating";
 import { WorkArt } from "./WorkArt";
@@ -277,6 +277,22 @@ export function WorkSheet({
                 >
                   Estrellas
                 </button>
+              </div>
+
+              {/* The one detail that makes the scene this work's own. */}
+              <div className="mt-3 flex flex-wrap gap-1.5" role="radiogroup" aria-label="Motivo">
+                {MOTIFS.map((m) => (
+                  <button
+                    key={m.motif}
+                    type="button"
+                    role="radio"
+                    className="chip chip-sm"
+                    aria-checked={(shownTheme.motif ?? "none") === m.motif}
+                    onClick={() => change({ motif: m.motif })}
+                  >
+                    {m.label}
+                  </button>
+                ))}
               </div>
             </div>
           </>
