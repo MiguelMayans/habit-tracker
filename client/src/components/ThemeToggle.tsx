@@ -4,9 +4,9 @@ import { haptic } from "../lib/haptics";
 import { withViewTransition } from "../lib/viewTransition";
 
 /**
- * Day or night, in the bottom bar: one tap from any screen. The other theme
- * opens out from the button itself, like a light being turned on (index.css,
- * `data-nav="theme"`).
+ * Day or night, on the home, beside the sound: where Miguel looks for it. The
+ * other theme opens out from the button itself, like a light being turned on
+ * (index.css, `data-nav="theme"`).
  */
 export function ThemeToggle() {
   const [theme, set] = useState<Theme>(getTheme);
@@ -29,7 +29,7 @@ export function ThemeToggle() {
       type="button"
       onClick={toggle}
       aria-label={theme === "dark" ? "Pasar al tema claro" : "Pasar al tema oscuro"}
-      className="nav-theme"
+      className="theme-toggle glass-chip h-10 w-10 justify-center p-0"
     >
       <svg
         key={theme}
@@ -39,7 +39,7 @@ export function ThemeToggle() {
         strokeWidth={1.8}
         strokeLinecap="round"
         strokeLinejoin="round"
-        className="h-5 w-5"
+        className="h-[18px] w-[18px]"
         aria-hidden="true"
       >
         {/* It shows where a tap takes you: the moon by day, the sun by night. */}

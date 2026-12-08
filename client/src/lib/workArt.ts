@@ -16,6 +16,7 @@ export type Land =
   | "dunes"
   | "hills"
   | "grid"
+  | "clouds"
   | "void";
 
 export type Orb = "sun" | "moon" | "eclipse" | "planet" | "none";
@@ -28,6 +29,7 @@ export const LANDS: { land: Land; label: string }[] = [
   { land: "dunes", label: "Dunas" },
   { land: "hills", label: "Colinas" },
   { land: "grid", label: "Rejilla" },
+  { land: "clouds", label: "Mar de nubes" },
   { land: "void", label: "Vacío" },
 ];
 
@@ -52,6 +54,9 @@ export const MOTIFS: { motif: string; label: string }[] = [
   { motif: "ufo", label: "Ovni" },
   { motif: "rocket", label: "Nave" },
   { motif: "apple", label: "Manzana" },
+  { motif: "gems", label: "Gemas" },
+  { motif: "longship", label: "Drakkar" },
+  { motif: "comet", label: "Cometa" },
 ];
 
 /**

@@ -628,35 +628,14 @@ label {
     z-index: 40;
     display: flex;
     align-items: center;
-    gap: 8px;
-    width: min(calc(100% - 28px), 400px);
+    gap: 10px;
+    width: min(calc(100% - 32px), 400px);
     translate: -50% 0;
   }
 
-  /* Day or night (ThemeToggle.tsx): small, at the bar's near end, the same
-     glass as the pill. */
-  .nav-theme {
-    display: grid;
-    flex: none;
-    place-items: center;
-    width: 44px;
-    height: 44px;
-    border-radius: 999px;
-    border: 1px solid var(--color-line);
-    color: var(--color-ink-soft);
-    background: color-mix(in srgb, var(--color-paper) 62%, transparent);
-    -webkit-backdrop-filter: blur(18px) saturate(1.4);
-    backdrop-filter: blur(18px) saturate(1.4);
-    box-shadow: 0 10px 30px -10px rgb(46 42 37 / 0.18);
-    transition: transform 0.3s cubic-bezier(0.34, 1.5, 0.64, 1);
-  }
-
-  .nav-theme:active {
-    transform: scale(0.88);
-  }
-
-  /* The sun turns in as the moon leaves, and the other way round. */
-  .nav-theme > svg {
+  /* Day or night (ThemeToggle.tsx): the sun turns in as the moon leaves, and
+     the other way round. */
+  .theme-toggle > svg {
     animation: theme-turn 0.6s cubic-bezier(0.34, 1.4, 0.64, 1);
   }
 

@@ -42,6 +42,19 @@ function pine(x: number, y: number, h: number): string {
   );
 }
 
+/** A bank of cloud from edge to edge: a row of low, wide heads over a flat body. */
+function bank(r: Random, base: number, size: number): string {
+  let d = `M-20 ${base + 4}H${W + 20}V${H}H-20Z`;
+  for (let x = -30; x < W + 30; ) {
+    const rx = size * between(r, 1, 2.1);
+    const ry = size * between(r, 0.42, 0.8);
+    const cy = base + ry * between(r, 0.25, 0.7);
+    d += `M${(x - rx).toFixed(1)} ${cy.toFixed(1)}a${rx.toFixed(1)} ${ry.toFixed(1)} 0 1 0 ${(rx * 2).toFixed(1)} 0a${rx.toFixed(1)} ${ry.toFixed(1)} 0 1 0 ${(-rx * 2).toFixed(1)} 0Z`;
+    x += rx * between(r, 0.7, 1.25);
+  }
+  return d;
+}
+
 function land(theme: WorkTheme, r: Random, id: string): ReactNode {
   const [, , far, near, light] = theme.colors;
   // A band of haze between the two layers: what gives the scene its depth.
@@ -140,6 +153,24 @@ function land(theme: WorkTheme, r: Random, id: string): ReactNode {
         </>
       );
 
+    // Above the weather: three banks of cloud, each with its lit edge.
+    case "clouds": {
+      const back = bank(r, 206, 17);
+      const mid = bank(r, 234, 22);
+      const front = bank(r, 268, 27);
+      return (
+        <>
+          <path d={back} fill={light} opacity="0.6" transform="translate(0 -2)" />
+          <path d={back} fill={far} opacity="0.62" />
+          <path d={mid} fill={light} opacity="0.5" transform="translate(0 -2.4)" />
+          <path d={mid} fill={far} />
+          {haze}
+          <path d={front} fill={light} opacity="0.28" transform="translate(0 -2.4)" />
+          <path d={front} fill={near} />
+        </>
+      );
+    }
+
     case "dunes":
       return (
         <>
@@ -213,7 +244,7 @@ function land(theme: WorkTheme, r: Random, id: string): ReactNode {
  * silhouette standing in it. Drawn large and plain — they have to read at a
  * glance on a poster — on the right, under the orb, clear of the title.
  */
-function motif(theme: WorkTheme): ReactNode {
+function motif(theme: WorkTheme, id: string): ReactNode {
   const [, , , near, light, accent] = theme.colors;
   const x = 300;
   // High enough to break the horizon: a silhouette needs sky behind it, and
@@ -388,6 +419,89 @@ function motif(theme: WorkTheme): ReactNode {
           </g>
         </>
       );
+
+    // Raw crystals breaking out of the ground, the tallest lit from inside.
+    case "gems":
+      return (
+        <>
+          <defs>
+            <radialGradient id={`${id}-gem`}>
+              <stop offset="0" stopColor={accent} stopOpacity="0.7" />
+              <stop offset="1" stopColor={accent} stopOpacity="0" />
+            </radialGradient>
+          </defs>
+          <circle cx={x - 2} cy={base - 56} r="78" fill={`url(#${id}-gem)`} />
+          <path
+            fill={accent}
+            d={`M${x - 17} ${base + 12}L${x - 20} ${base - 70}L${x - 4} ${base - 110}L${x + 13} ${base - 76}L${x + 15} ${base + 12}Z`}
+          />
+          <path
+            fill={light}
+            opacity="0.5"
+            d={`M${x - 17} ${base + 12}L${x - 20} ${base - 70}L${x - 4} ${base - 110}L${x - 5} ${base + 12}Z`}
+          />
+          {mound}
+          <g fill={near}>
+            <path d={`M${x - 44} ${base + 10}L${x - 53} ${base - 30}L${x - 43} ${base - 50}L${x - 29} ${base - 36}L${x - 22} ${base + 10}Z`} />
+            <path d={`M${x + 16} ${base + 10}L${x + 27} ${base - 50}L${x + 40} ${base - 68}L${x + 48} ${base - 48}L${x + 38} ${base + 10}Z`} />
+            <path d={`M${x + 42} ${base + 12}L${x + 54} ${base - 16}L${x + 63} ${base - 23}L${x + 66} ${base - 8}L${x + 57} ${base + 12}Z`} />
+          </g>
+          <g stroke={light} strokeWidth="1.2" strokeLinecap="round" opacity="0.4">
+            <path d={`M${x - 43} ${base - 50}L${x - 36} ${base + 4}`} />
+            <path d={`M${x + 40} ${base - 68}L${x + 30} ${base + 4}`} />
+          </g>
+        </>
+      );
+
+    // A longship under sail, shields along the rail, on the orb's road of light.
+    case "longship": {
+      const wy = 236;
+      return (
+        <g transform={`translate(${x} ${wy}) scale(1.32) translate(${-x} ${-wy})`}>
+          <ellipse cx={x} cy={wy + 7} rx="56" ry="4.5" fill={near} opacity="0.45" />
+          <path
+            fill={light}
+            opacity="0.92"
+            d={`M${x - 28} ${wy - 84}H${x + 28}Q${x + 32} ${wy - 60} ${x + 25} ${wy - 36}Q${x} ${wy - 29} ${x - 25} ${wy - 36}Q${x - 32} ${wy - 60} ${x - 28} ${wy - 84}Z`}
+          />
+          <g fill={accent}>
+            <path d={`M${x - 18} ${wy - 84}h11V${wy - 32.6}L${x - 18} ${wy - 34}Z`} />
+            <path d={`M${x + 7} ${wy - 84}h11V${wy - 34}L${x + 7} ${wy - 32.6}Z`} />
+          </g>
+          <g fill={near}>
+            <rect x={x - 1.6} y={wy - 94} width="3.2" height="88" />
+            <rect x={x - 31} y={wy - 87} width="62" height="3.4" rx="1.7" />
+            <path
+              d={`M${x - 62} ${wy - 34}C${x - 58} ${wy - 12} ${x - 46} ${wy + 3} ${x - 28} ${wy + 3}H${x + 28}C${x + 46} ${wy + 3} ${x + 58} ${wy - 14} ${x + 62} ${wy - 40}c1-7 9-8 11-2l-5 1c-1-2-2-1-2 2C${x + 63} ${wy - 12} ${x + 50} ${wy - 9} ${x + 36} ${wy - 9}H${x - 36}C${x - 48} ${wy - 9} ${x - 56} ${wy - 18} ${x - 58} ${wy - 34}Z`}
+            />
+          </g>
+          {[-30, -18, -6, 6, 18, 30].map((dx, i) => (
+            <circle key={dx} cx={x + dx} cy={wy - 8} r="4.3" fill={i % 2 ? accent : light} stroke={near} strokeWidth="1.2" />
+          ))}
+          <path d={`M${x - 46} ${wy + 5}h92`} stroke={light} strokeWidth="1.4" strokeLinecap="round" opacity="0.5" />
+        </g>
+      );
+    }
+
+    // A comet crossing, its tail behind it.
+    case "comet": {
+      const cx = 318;
+      const cy = 112;
+      return (
+        <>
+          <defs>
+            <linearGradient id={`${id}-tail`} gradientUnits="userSpaceOnUse" x1={cx} y1={cy} x2={cx - 104} y2={cy - 72}>
+              <stop offset="0" stopColor={light} stopOpacity="0.85" />
+              <stop offset="1" stopColor={light} stopOpacity="0" />
+            </linearGradient>
+          </defs>
+          <path d={`M${cx + 3} ${cy - 5}L${cx - 112} ${cy - 62}L${cx - 96} ${cy - 84}L${cx - 4} ${cy + 4}Z`} fill={`url(#${id}-tail)`} opacity="0.55" />
+          <path d={`M${cx + 1} ${cy - 3}L${cx - 92} ${cy - 66}L${cx - 88} ${cy - 71}L${cx - 2} ${cy + 2}Z`} fill={`url(#${id}-tail)`} />
+          <circle cx={cx} cy={cy} r="17" fill={light} opacity="0.25" />
+          <circle cx={cx} cy={cy} r="7" fill={light} />
+        </>
+      );
+    }
 
     default:
       return null;
@@ -573,7 +687,7 @@ export function WorkArt({
       <g className="art-orb">{scene.orb}</g>
       <g className="art-land">
         {scene.land}
-        {motif(theme)}
+        {motif(theme, id)}
       </g>
     </svg>
   );
