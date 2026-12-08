@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from "react";
-import { useParams } from "react-router-dom";
+import { Link, useParams } from "react-router-dom";
 import {
   deleteActivity,
   getActivitiesByCategory,
@@ -16,7 +16,8 @@ import { ConfirmDialog } from "../components/ConfirmDialog";
 import { XP_BY_INTENSITY } from "../lib/intensity";
 import { SkeletonCards } from "../components/SkeletonCards";
 import { ErrorPanel } from "../components/ErrorPanel";
-import { BackLink, SectionTitle } from "../components/Layout";
+import { SectionTitle } from "../components/Layout";
+import { PlaceArt } from "../components/PlaceArt";
 
 /**
  * A category's full history, grouped by day. The category detail only shows
@@ -121,17 +122,26 @@ export function CategoryHistoryPage() {
 
   return (
     <div
-      className="px-5 pt-6 pb-32"
+      className="px-5 pb-32"
       style={{ "--accent": accent } as React.CSSProperties}
     >
-      <BackLink to={`/categories/${categoryId}`} label={category.name} />
-
-      <h1 className="display settle mt-6 mb-1 text-[34px] leading-tight">
-        Historial
-      </h1>
-      <p className="settle mt-0 mb-8 text-[14px] text-ink-soft">
-        {activities.length} {activities.length === 1 ? "actividad" : "actividades"} en total
-      </p>
+      <header className="place-hero place-hero-short">
+        <PlaceArt slug={category.slug} />
+        <div className="relative flex">
+          <Link to={`/categories/${categoryId}`} className="glass-chip">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.2} strokeLinecap="round" strokeLinejoin="round" className="-ml-1 h-4 w-4" aria-hidden="true">
+              <path d="m15 6-6 6 6 6" />
+            </svg>
+            {category.name}
+          </Link>
+        </div>
+        <div className="relative mt-auto pt-12">
+          <h1 className="display m-0 text-[42px] leading-[0.95]">Historial</h1>
+          <p className="mt-2 mb-0 text-[14px] opacity-90">
+            {activities.length} {activities.length === 1 ? "actividad" : "actividades"} en total
+          </p>
+        </div>
+      </header>
 
       {activities.length === 0 ? (
         <p className="m-0 text-[15px] text-ink-soft">
@@ -142,7 +152,7 @@ export function CategoryHistoryPage() {
           <section key={`${g.label}-${gi}`} className="mb-7">
             <SectionTitle>{g.label}</SectionTitle>
             <ul
-              className="card settle m-0 list-none divide-y divide-line p-0"
+              className="log-lines settle"
               style={{ "--delay": `${gi * 0.04}s` } as React.CSSProperties}
             >
               {g.items.map((a) => (

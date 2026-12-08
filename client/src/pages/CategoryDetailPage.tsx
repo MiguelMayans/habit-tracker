@@ -17,7 +17,6 @@ import {
 } from "../api/client";
 import { categoryColorVar } from "../lib/categoryColor";
 import { orderByLineage } from "../lib/focusLineage";
-import { LevelNumber } from "../components/LevelNumber";
 import { isToday, shortRelativeDate } from "../lib/dates";
 import { XP_BY_INTENSITY } from "../lib/intensity";
 import { useLongPress } from "../lib/useLongPress";
@@ -31,10 +30,11 @@ import { SkeletonCards } from "../components/SkeletonCards";
 import { ErrorPanel } from "../components/ErrorPanel";
 import { StaleNotice } from "../components/StaleNotice";
 import { useOnReturn } from "../lib/useOnReturn";
-import { BackLink, SectionTitle } from "../components/Layout";
-import { ProgressRing } from "../components/ProgressRing";
+import { SectionTitle } from "../components/Layout";
 import { Collapse } from "../components/Collapse";
 import { PlaceArt } from "../components/PlaceArt";
+import { LevelSun } from "../components/LevelSun";
+import { CategoryIcon } from "../components/CategoryIcon";
 import { placeVars } from "../lib/workArt";
 import { vtName } from "../lib/viewTransition";
 
@@ -80,15 +80,19 @@ function FocusTile({
 }) {
   const press = useLongPress(onMenu);
 
+  const length = 2 * Math.PI * 19.5;
+
   return (
     <li
-      className={`card card-tinted settle ${highlighted ? "highlight" : ""} ${parent ? "ml-6" : ""}`}
+      className={`focus-row settle ${highlighted ? "highlight" : ""}`}
+      data-child={parent !== undefined}
+      data-open={expanded}
       style={{ "--delay": `${0.08 + index * 0.04}s` } as React.CSSProperties}
     >
-      <div className="flex items-start">
+      <div className="flex items-center">
         <button
           type="button"
-          className="press-card long-pressable block min-w-0 flex-1 py-4 pl-5 text-left"
+          className="press long-pressable flex min-w-0 flex-1 items-center gap-3.5 py-2.5 text-left"
           aria-expanded={f.frozen ? undefined : expanded}
           {...press}
           onClick={(e) => {
@@ -98,44 +102,60 @@ function FocusTile({
             if (!e.defaultPrevented) onTap();
           }}
         >
-          <div className="flex items-baseline gap-2">
-            <h3 className="m-0 truncate text-[16px] font-semibold">{f.name}</h3>
-            {gain !== null && (
-              <span className="gain text-[13px] font-semibold" style={{ color: "var(--accent)" }}>
-                +{gain}
-              </span>
+          {/* The focus's own mark: its level in a ring that closes towards
+              the next one; a tick once it is done. */}
+          <span className="focus-mark" data-done={f.frozen}>
+            {f.frozen ? (
+              <svg viewBox="0 0 24 24" className="h-5 w-5" aria-hidden="true">
+                <path d="m6 12.5 4 4 8-9" fill="none" stroke="currentColor" strokeWidth={2.4} strokeLinecap="round" strokeLinejoin="round" />
+              </svg>
+            ) : (
+              <>
+                <svg viewBox="0 0 44 44" className="absolute inset-0 -rotate-90" aria-hidden="true">
+                  <circle cx="22" cy="22" r="19.5" fill="none" stroke="color-mix(in oklab, var(--accent) 20%, var(--color-mist))" strokeWidth="3" />
+                  <circle
+                    className="sun-ring"
+                    cx="22"
+                    cy="22"
+                    r="19.5"
+                    fill="none"
+                    stroke="var(--accent)"
+                    strokeWidth="3"
+                    strokeLinecap="round"
+                    strokeDasharray={length}
+                    strokeDashoffset={length * (1 - Math.max(0.02, f.progress))}
+                    style={{ "--len": length } as React.CSSProperties}
+                  />
+                </svg>
+                <b aria-label={`Nivel ${f.level}`}>{f.level}</b>
+              </>
             )}
-            <span className="ml-auto shrink-0">
-              {f.atMaxLevel ? (
-                <span className="text-[13px] text-ink-soft">Maestría</span>
-              ) : f.frozen ? (
-                <span className="text-[13px] text-ink-soft">Terminado</span>
-              ) : (
-                <LevelNumber value={f.level} />
+          </span>
+
+          <span className="min-w-0 flex-1">
+            <span className="flex items-baseline gap-2">
+              <span className="truncate text-[17px] font-semibold">{f.name}</span>
+              {gain !== null && (
+                <span className="gain text-[13px] font-semibold" style={{ color: "var(--accent)" }}>
+                  +{gain}
+                </span>
               )}
             </span>
-          </div>
-
-          {parent && (
-            <p className="mt-0.5 mb-0 text-[12px] text-ink-faint">De {parent.name}</p>
-          )}
-
-          <div className="progress mt-3 h-1">
-            <i style={{ width: `${Math.round(f.progress * 100)}%` }} />
-          </div>
-
-          <p className="mt-2 mb-0 text-[12px] text-ink-faint">
-            {f.frozen
-              ? "+ Crear un foco hijo"
-              : `${f.currentXp} XP · ${f.xpToNextLevel} para el nivel ${f.level + 1}`}
-          </p>
+            <span className="mt-0.5 block truncate text-[13px] text-ink-soft">
+              {f.atMaxLevel
+                ? "Maestría · crear un foco hijo"
+                : f.frozen
+                  ? "Terminado · crear un foco hijo"
+                  : `${f.currentXp} XP · faltan ${f.xpToNextLevel} para el nivel ${f.level + 1}`}
+            </span>
+          </span>
         </button>
 
         <button
           type="button"
           onClick={onMenu}
           aria-label={`Opciones de ${f.name}`}
-          className="grid h-12 w-12 shrink-0 place-items-center text-ink-faint"
+          className="-mr-3 grid h-12 w-11 shrink-0 place-items-center text-ink-faint"
         >
           <svg viewBox="0 0 24 24" fill="currentColor" className="h-5 w-5" aria-hidden="true">
             <circle cx="5.5" cy="12" r="1.6" />
@@ -147,7 +167,7 @@ function FocusTile({
 
       {!f.frozen && (
         <Collapse open={expanded}>
-          <div className="px-5 pb-3">
+          <div className="pt-1 pb-2 pl-[58px]">
             <QuickIntensities
               categoryId={categoryId}
               focusId={f.id}
@@ -442,9 +462,9 @@ export function CategoryDetailPage() {
     );
   if (loading && !category)
     return (
-      <div className="px-5 pt-16 pb-32">
-        <div className="skeleton mb-8 h-24" />
-        <SkeletonCards n={3} height="96px" />
+      <div className="px-5 pb-32">
+        <div className="skeleton -mx-5 mb-8 h-[300px] rounded-t-none" />
+        <SkeletonCards n={3} height="64px" />
       </div>
     );
   if (error && !category)
@@ -459,33 +479,50 @@ export function CategoryDetailPage() {
 
   return (
     <div
-      className="px-5 pt-6 pb-32"
+      className="px-5 pb-32"
       style={{ "--accent": accent } as React.CSSProperties}
     >
-      <BackLink />
+      {/* The place itself, edge to edge: its land, its sun with the level in
+          it, and its name. The picture and the sun are the ones that arrive
+          from the home's poster. */}
+      <header className="place-hero" style={placeVars(category.slug) as React.CSSProperties}>
+        <PlaceArt slug={category.slug} alive style={vtName(`place-art-${category.id}`)} />
 
-      {/* The same language as the home's rows, larger: the ring is the one
-          that arrives from there. */}
-      <header className="cat-band mt-5 mb-9 gap-3 px-4 py-8" style={placeVars(category.slug) as React.CSSProperties}>
-        <PlaceArt slug={category.slug} />
-        <ProgressRing
-          slug={category.slug}
+        <div className="relative flex items-center justify-between">
+          <Link to="/" className="glass-chip">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.2} strokeLinecap="round" strokeLinejoin="round" className="-ml-1 h-4 w-4" aria-hidden="true">
+              <path d="m15 6-6 6 6 6" />
+            </svg>
+            Inicio
+          </Link>
+          <Link to={`/log-activity?category=${category.id}`} className="glass-chip">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.4} strokeLinecap="round" className="-ml-0.5 h-4 w-4" aria-hidden="true">
+              <path d="M12 5.5v13M5.5 12h13" />
+            </svg>
+            Registrar
+          </Link>
+        </div>
+
+        <LevelSun
+          level={category.level}
           progress={category.progress}
-          size={58}
-          stroke={3.5}
-          inverse
-          style={vtName(`cat-ring-${category.id}`)}
+          size={86}
+          className="mt-3 self-end"
+          style={vtName(`cat-sun-${category.id}`)}
         />
-        <div className="relative min-w-0 flex-1">
-          <h1 className="display m-0 text-[29px] leading-none">{category.name}</h1>
-          <p className="mt-2 mb-0 text-[13px] opacity-85">
-            {category.currentXp} XP ·{" "}
-            {category.atMaxLevel ? "nivel máximo" : `faltan ${category.xpToNextLevel}`}
+
+        <div className="relative mt-auto">
+          <p className="poster-kicker">
+            <CategoryIcon slug={category.slug} strokeWidth={1.9} className="h-4 w-4" />
+            {category.atMaxLevel
+              ? "Nivel máximo"
+              : `Faltan ${category.xpToNextLevel} XP para el nivel ${category.level + 1}`}
+          </p>
+          <h1 className="display m-0 mt-2 text-[46px] leading-[0.95]">{category.name}</h1>
+          <p className="mt-2.5 mb-0 text-[14px] opacity-90">
+            {category.currentXp} XP en total
           </p>
         </div>
-        <b className="band-orb band-orb-lg" aria-label={`Nivel ${category.level}`}>
-          {category.level}
-        </b>
       </header>
 
       {error && <StaleNotice message={error} onRetry={onRetry} />}
@@ -504,7 +541,7 @@ export function CategoryDetailPage() {
           Esta categoría todavía no tiene focos.
         </p>
       ) : (
-        <ul className="m-0 grid list-none gap-3 p-0">
+        <ul className="focus-list">
           {orderByLineage(focuses).map((f, i) => {
             const parent =
               f.parentFocusId !== null
@@ -516,7 +553,7 @@ export function CategoryDetailPage() {
                 // The edit panel replaces the tile rather than sitting inside
                 // it: inside the tile's button, every tap on the input would
                 // also start the long-press timer.
-                <li key={f.id} className={`card px-5 py-4 ${parent ? "ml-6" : ""}`}>
+                <li key={f.id} className={`card my-2 px-5 py-4 ${parent ? "ml-7" : ""}`}>
                   <input
                     value={editedName}
                     onChange={(e) => setEditedName(e.target.value)}
@@ -579,7 +616,7 @@ export function CategoryDetailPage() {
       )}
 
       {/* ---- New focus ---- */}
-      <form onSubmit={onCreateFocus} className="mt-5" ref={formRef}>
+      <form onSubmit={onCreateFocus} className="mt-1" ref={formRef}>
         {!formOpen ? (
           <button
             type="button"
@@ -589,9 +626,14 @@ export function CategoryDetailPage() {
             }}
             aria-expanded={false}
             aria-controls="new-focus"
-            className="btn btn-soft w-full"
+            className="focus-new press"
           >
-            + Nuevo foco
+            <span className="focus-mark" data-new="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.2} strokeLinecap="round" className="h-[18px] w-[18px]" aria-hidden="true">
+                <path d="M12 5.5v13M5.5 12h13" />
+              </svg>
+            </span>
+            Nuevo foco
           </button>
         ) : (
           <div id="new-focus" className="card settle px-5 py-5">
@@ -657,7 +699,7 @@ export function CategoryDetailPage() {
         </p>
       ) : (
         <>
-          <ul className="card m-0 list-none divide-y divide-line p-0">
+          <ul className="log-lines">
             {activities.slice(0, VISIBLE_HISTORY).map((a) => (
               <ActivityRow
                 key={a.id}

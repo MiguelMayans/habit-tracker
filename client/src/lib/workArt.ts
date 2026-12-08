@@ -57,6 +57,7 @@ export const MOTIFS: { motif: string; label: string }[] = [
   { motif: "gems", label: "Gemas" },
   { motif: "longship", label: "Drakkar" },
   { motif: "comet", label: "Cometa" },
+  { motif: "cabin", label: "Cabaña" },
 ];
 
 /**
@@ -145,9 +146,9 @@ export const SKY_BY_DAYPART: Record<Daypart, WorkTheme> = {
 };
 
 /**
- * The five categories are places too: each band on the home is a strip of
- * its own land in its own colour, with the level set in its sun. The orb is
- * drawn by the band itself (index.css, `.band-orb`), so the scene has none.
+ * The five categories are places too: each poster on the home is its own
+ * land in its own colour, with the level set in its sun. That sun is drawn
+ * on top by whoever shows the place (LevelSun.tsx), so the scene has none.
  */
 const PLACES: Record<string, WorkTheme> = {
   cuerpo: { colors: ["#a83e2a", "#e2733f", "#8a3223", "#431813", "#ffe6b8", "#c8553a"], land: "peaks", orb: "none", stars: false },
@@ -156,6 +157,9 @@ const PLACES: Record<string, WorkTheme> = {
   disciplina: { colors: ["#b56f12", "#e8a93c", "#96560f", "#4a2909", "#fff0c4", "#cf8a1f"], land: "dunes", orb: "none", stars: false },
   ingenio: { colors: ["#17604f", "#3fa47e", "#1a5446", "#0a2823", "#e2ffe9", "#2f8f6f"], land: "city", orb: "none", stars: true },
   missions: { colors: ["#8f3a2e", "#dd7a4a", "#7a3128", "#3a1512", "#ffe6b8", "#c8553a"], land: "dunes", orb: "none", stars: false },
+  // The Refuge: a cabin in the woods at night, its window lit. The one place
+  // with a moon of its own, since no level is written in its sky.
+  refuge: { colors: ["#1b1a40", "#5a4690", "#352c6a", "#131129", "#ffd9a0", "#7a4fa3"], land: "pines", orb: "moon", stars: true, motif: "cabin" },
 };
 
 export function placeOf(slug: string): WorkTheme {

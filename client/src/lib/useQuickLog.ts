@@ -55,15 +55,19 @@ export function useQuickLog({
    * counts is that it happened and at what intensity — and a form is exactly
    * what this path exists to avoid.
    */
-  async function log(focusId: number, intensity: Intensity) {
+  async function log(focusId: number | null, intensity: Intensity): Promise<boolean> {
     setError(null);
     setBusy(true);
 
     try {
-      const res = await createActivity({ categoryId, focusId, intensity });
+      const res = await createActivity({
+        categoryId,
+        focusId: focusId ?? undefined,
+        intensity,
+      });
       cue("earn");
       setOpenFocusId(null);
-      setGain({ focusId, xp: res.xpGained });
+      setGain(focusId === null ? null : { focusId, xp: res.xpGained });
 
       // The celebration is spent only where it is earned. Firing it on every
       // log, including a routine +10 that changes nothing, is what stopped it
@@ -85,8 +89,10 @@ export function useQuickLog({
       }
 
       onAfterChange();
+      return true;
     } catch (e) {
       setError((e as Error).message);
+      return false;
     } finally {
       setBusy(false);
     }

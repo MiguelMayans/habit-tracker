@@ -26,6 +26,7 @@ import { ErrorPanel } from "../components/ErrorPanel";
 import { StaleNotice } from "../components/StaleNotice";
 import { useOnReturn } from "../lib/useOnReturn";
 import { SectionTitle } from "../components/Layout";
+import { PlaceArt } from "../components/PlaceArt";
 
 const MENTE = "var(--color-mente)";
 const FILTER_KEY = "lair:filter";
@@ -163,37 +164,34 @@ export function LairPage() {
 
   return (
     <div
-      className="px-5 pt-10 pb-32"
+      className="px-5 pb-32"
       style={{ "--accent": MENTE } as React.CSSProperties}
     >
-      <header className="settle mb-6 flex items-start justify-between gap-4">
-        <div>
-          <h1 className="display m-0 text-[34px] leading-tight">Refugio</h1>
-          <p className="mt-1 mb-0 text-[14px] text-ink-soft">
+      {/* The Refuge is a place too: a cabin in the woods at night, its
+          window lit. */}
+      <header className="place-hero place-hero-short">
+        <PlaceArt slug="refuge" alive orbAt={{ x: 118, y: 148 }} />
+        <div className="relative flex justify-end">
+          <button
+            type="button"
+            onClick={() => {
+              setSaveError(null);
+              setAdding(true);
+            }}
+            className="glass-chip"
+          >
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.4} strokeLinecap="round" className="-ml-0.5 h-4 w-4" aria-hidden="true">
+              <path d="M12 5.5v13M5.5 12h13" />
+            </svg>
+            Añadir
+          </button>
+        </div>
+        <div className="relative mt-auto pt-14">
+          <h1 className="display m-0 text-[42px] leading-[0.95]">Refugio</h1>
+          <p className="mt-2 mb-0 text-[14px] opacity-90">
             Lo que juegas, lees y ves. Sin prisa.
           </p>
         </div>
-        <button
-          type="button"
-          onClick={() => {
-            setSaveError(null);
-            setAdding(true);
-          }}
-          aria-label="Añadir al refugio"
-          className="btn h-11 min-h-0 w-11 shrink-0 px-0"
-        >
-          <svg
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth={2.2}
-            strokeLinecap="round"
-            className="h-5 w-5"
-            aria-hidden="true"
-          >
-            <path d="M12 5v14M5 12h14" />
-          </svg>
-        </button>
       </header>
 
       {/* Filtering by kind only once there is more than one to tell apart. */}

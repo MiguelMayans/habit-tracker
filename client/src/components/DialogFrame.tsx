@@ -12,11 +12,18 @@ import { registerDialog } from "../lib/backToClose";
 export function DialogFrame({
   titleId,
   title,
+  head,
   onCancel,
   children,
 }: {
   titleId: string;
   title: string;
+  /**
+   * A picture across the top of the sheet in place of the plain title (a
+   * place's scene: PlaceHead.tsx). Whoever passes it puts `titleId` on the
+   * heading inside.
+   */
+  head?: ReactNode;
   onCancel: () => void;
   children: ReactNode;
 }) {
@@ -85,18 +92,35 @@ export function DialogFrame({
         ref={sheet}
         className="sheet-in relative max-h-[90dvh] w-full max-w-md overflow-y-auto overscroll-contain rounded-t-[28px] bg-paper px-6 pb-[max(2rem,env(safe-area-inset-bottom))] shadow-[0_-8px_40px_rgb(46_42_37/0.12)] sm:rounded-[28px] sm:pt-6"
       >
-        {/* The grab handle: a generous target around a small mark. */}
-        <div
-          {...handle}
-          onPointerCancel={handle.onPointerUp}
-          className="-mx-6 mb-2 flex touch-none justify-center pt-3 pb-3 sm:hidden"
-          aria-hidden="true"
-        >
-          <i className="h-1 w-10 rounded-full bg-line" />
-        </div>
-        <h2 id={titleId} className="display m-0 mb-5 text-[24px] leading-tight">
-          {title}
-        </h2>
+        {head ? (
+          <div className="sheet-head">
+            {head}
+            {/* The handle rides on the picture. */}
+            <div
+              {...handle}
+              onPointerCancel={handle.onPointerUp}
+              className="absolute inset-x-0 top-0 z-[2] flex touch-none justify-center pt-3 pb-5 sm:hidden"
+              aria-hidden="true"
+            >
+              <i className="h-1 w-10 rounded-full bg-[#faf6ee]/70" />
+            </div>
+          </div>
+        ) : (
+          <>
+            {/* The grab handle: a generous target around a small mark. */}
+            <div
+              {...handle}
+              onPointerCancel={handle.onPointerUp}
+              className="-mx-6 mb-2 flex touch-none justify-center pt-3 pb-3 sm:hidden"
+              aria-hidden="true"
+            >
+              <i className="h-1 w-10 rounded-full bg-line" />
+            </div>
+            <h2 id={titleId} className="display m-0 mb-5 text-[24px] leading-tight">
+              {title}
+            </h2>
+          </>
+        )}
         {children}
       </div>
     </div>

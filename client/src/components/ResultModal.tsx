@@ -8,6 +8,8 @@ import { CategoryIcon } from "./CategoryIcon";
 import { ConfirmDialog } from "./ConfirmDialog";
 import { DialogFrame } from "./DialogFrame";
 import { LevelNumber } from "./LevelNumber";
+import { LevelSun } from "./LevelSun";
+import { PlaceHead } from "./PlaceHead";
 import { Confetti } from "./Confetti";
 
 /** Beats of the bar, in ms from the moment the sheet opens. */
@@ -49,6 +51,17 @@ export function ResultModal({
   const [undoing, setUndoing] = useState(false);
   const [undoError, setUndoError] = useState<string | null>(null);
 
+  // The sun's ring starts where the level was and closes to where it is now
+  // (all the way round, on a level up), in step with the bars below.
+  const [sun, setSun] = useState(result.category.progressBefore);
+  useEffect(() => {
+    const t = window.setTimeout(
+      () => setSun(result.category.leveledUp ? 1 : result.category.progressAfter),
+      T_START,
+    );
+    return () => window.clearTimeout(t);
+  }, [result]);
+
   // One sound for the level up, even if the category and the focus both rise.
   const sounded = useRef(false);
   const onHit = () => {
@@ -76,16 +89,49 @@ export function ResultModal({
       : `Tu foco sube a nivel ${result.focus!.levelAfter}`
     : "Registrado";
 
+  const mastery = result.focus?.frozen && result.focus.leveledUp;
+
   return (
     <>
-      <DialogFrame titleId="result-title" title={title} onCancel={onClose}>
+      <DialogFrame
+        titleId="result-title"
+        title={title}
+        onCancel={onClose}
+        head={
+          category && (
+            // The place it happened in, with what it was worth in its sun.
+            <PlaceHead
+              category={category}
+              titleId="result-title"
+              title={title}
+              line={
+                mastery
+                  ? "El foco alcanza la maestría"
+                  : leveled
+                    ? `+${result.xpGained} XP`
+                    : `En ${category.name}`
+              }
+            >
+              <LevelSun
+                level={result.category.levelAfter}
+                progress={sun}
+                label={`+${result.xpGained}`}
+                size={60}
+                still
+              />
+            </PlaceHead>
+          )
+        }
+      >
         {leveled && (
           <Confetti delay={(T_START + T_FILL) / 1000} />
         )}
-        <p className="m-0 -mt-3 text-[15px] text-ink-soft">
-          +{result.xpGained} XP
-          {result.focus?.frozen && result.focus.leveledUp && " · el foco alcanza la maestría"}
-        </p>
+        {!category && (
+          <p className="m-0 -mt-3 text-[15px] text-ink-soft">
+            +{result.xpGained} XP
+            {mastery && " · el foco alcanza la maestría"}
+          </p>
+        )}
 
         <div className="mt-6 grid gap-5" style={{ "--accent": accent } as React.CSSProperties}>
           <XpBlock

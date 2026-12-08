@@ -27,8 +27,8 @@
   --color-ink-faint: #a59c90;
 
   /* Category colours — vermilion, violet, raspberry, saffron, emerald:
-     full-blooded, because each one now fills its own band on the home
-     (.cat-band) with paper text on top, instead of being a thin accent.
+     full-blooded, because each one now fills its own poster on the home
+     (.place) with paper text on top, instead of being a thin accent.
      The slugs are database values, so these names stay in Spanish. */
   --color-cuerpo: #c8553a;
   --color-mente: #7a4fa3;
@@ -181,11 +181,11 @@ html[data-theme="dark"] .night-sky {
 .poster,
 .work-hero,
 .home-hero,
-.cat-band,
+.place-hero,
+.place-head,
 .card-ink,
 .btn-accent,
 .pick-on,
-.icon-solid,
 .nav-log,
 .nav-badge,
 .mission-check,
@@ -309,32 +309,6 @@ label {
       0 10px 28px -16px rgb(46 42 37 / 0.14);
   }
 
-  /* A card whose main target is being pressed gives a little as a whole
-     (mark that target with .press-card). */
-  .card {
-    transition: transform 0.18s cubic-bezier(0.2, 0.7, 0.2, 1);
-  }
-
-  .card:has(.press-card:active) {
-    transform: scale(0.985);
-  }
-
-  /* A card that belongs to something with a colour catches a little of it,
-     like light in a corner. */
-  .card-tinted {
-    background:
-      radial-gradient(
-        120% 90% at 100% 0%,
-        color-mix(in oklab, var(--accent) 20%, transparent),
-        transparent 60%
-      ),
-      var(--color-paper);
-    /* A stripe of its colour down the edge: whose card this is. */
-    box-shadow:
-      4px 0 0 var(--accent) inset,
-      0 10px 28px -16px color-mix(in oklab, var(--accent) 45%, rgb(46 42 37 / 0.3));
-  }
-
   /* Something that can be tapped gives a little under the finger. */
   .press {
     transition: transform 0.18s cubic-bezier(0.2, 0.7, 0.2, 1);
@@ -450,13 +424,6 @@ label {
 
   .pick-on .sparks > i {
     background: var(--color-paper);
-  }
-
-  /* A band used as a screen's head rather than a row: stacked, roomier. */
-  .page-band {
-    display: block;
-    padding: 22px 22px 24px;
-    border-radius: 28px;
   }
 
   /* Secondary: paper with a hairline. */
@@ -668,12 +635,15 @@ label {
   /* Dialogs live inside <main>, whose stacking context caps their z-index:
      while one is open, the bar steps aside instead. */
   body:has([role="dialog"]) .bottom-nav,
+  body:has([role="dialog"]) .log-dock,
   body:has([role="dialog"]) .toast {
     display: none;
   }
 
   /* While typing the keyboard takes that space, and the bar would ride up on
-     top of it and cover what you are writing. */
+     top of it and cover what you are writing. The dock of the logging screen
+     stays (.log-dock): it is that screen's only way to send, and a field can
+     keep the focus long after the keyboard is gone. */
   body:has(:is(input:not([type="range"], [type="date"]), textarea):focus) .bottom-nav {
     display: none;
   }
@@ -861,9 +831,9 @@ label {
     position: relative;
     display: flex;
     flex-direction: column;
-    min-height: 372px;
+    min-height: 384px;
     margin: 0 -20px;
-    padding: max(18px, env(safe-area-inset-top)) 20px 62px;
+    padding: max(18px, env(safe-area-inset-top)) 20px 72px;
     overflow: hidden;
     border-radius: 0 0 34px 34px;
     color: var(--color-paper);
@@ -889,94 +859,13 @@ label {
     z-index: 1;
   }
 
-  /* A category (CategoryCard.tsx, CategoryDetailPage.tsx) is a place: a
-     strip of its own land in its own colour (PlaceArt.tsx) with the level
-     set in its sun. Five places down the home, not five cards. The words
-     stand on the left, over a shade of the same colour. */
-  .cat-band {
-    position: relative;
-    display: flex;
-    align-items: center;
-    gap: 12px;
-    min-height: 104px;
-    padding: 14px 16px 14px 14px;
-    overflow: hidden;
-    border-radius: 24px;
-    color: var(--color-paper);
-    background: color-mix(in oklab, var(--accent) 70%, black);
-    box-shadow:
-      0 1px 0 rgb(255 255 255 / 0.22) inset,
-      0 18px 28px -20px color-mix(in oklab, var(--accent) 70%, black);
-    text-shadow: 0 1px 10px color-mix(in oklab, var(--accent) 30%, black);
-    transition: transform 0.25s cubic-bezier(0.34, 1.5, 0.64, 1);
-  }
-
-  .cat-band::after {
-    content: "";
-    position: absolute;
-    inset: 0;
-    pointer-events: none;
-    background: linear-gradient(
-      90deg,
-      color-mix(in oklab, var(--accent) 42%, black),
-      transparent 72%
-    );
-    opacity: 0.62;
-  }
-
-  .cat-band > :not(.poster-art) {
-    position: relative;
-    z-index: 1;
-  }
-
-  /* The level, set in the place's own sun. */
-  .band-orb {
-    display: grid;
-    flex: none;
-    place-items: center;
-    width: 56px;
-    height: 56px;
-    border-radius: 999px;
-    color: var(--orb-ink, var(--color-ink));
-    background: var(--orb, var(--color-paper));
-    font-family: var(--font-serif);
-    font-size: 31px;
-    font-weight: 500;
-    line-height: 1;
-    text-shadow: none;
-  }
-
-  .band-orb::before {
-    content: "";
-    position: absolute;
-    inset: -16px;
-    z-index: -1;
-    border-radius: inherit;
-    background: radial-gradient(
-      closest-side,
-      color-mix(in srgb, var(--orb, #fff) 62%, transparent) 55%,
-      transparent
-    );
-    animation: orb-breathe 6s ease-in-out infinite;
-  }
-
-  .band-orb-lg {
-    width: 66px;
-    height: 66px;
-    font-size: 37px;
-  }
-
+  /* A sun's glow breathes (LevelSun.tsx), slower than you can follow. */
   @keyframes orb-breathe {
     50% {
       opacity: 0.55;
       transform: scale(1.14);
     }
   }
-
-  a.cat-band:active {
-    transform: scale(0.975);
-  }
-
 
   /* The slider in the sheet: a thin track filled in ink up to the value,
      and a round thumb. */
@@ -1102,6 +991,20 @@ label {
     animation: art-breathe 9s ease-in-out infinite;
   }
 
+  /* The home's clouds cross a little and come back, each at its own pace. */
+  @keyframes art-drift {
+    from {
+      transform: translateX(-14px);
+    }
+    to {
+      transform: translateX(34px);
+    }
+  }
+
+  .art-cloud {
+    animation: art-drift 70s ease-in-out infinite alternate;
+  }
+
   @keyframes art-twinkle {
     50% {
       opacity: 0.08;
@@ -1209,6 +1112,35 @@ label {
     font-weight: 600;
     letter-spacing: 0.02em;
     text-shadow: 0 1px 8px rgb(20 16 14 / 0.5);
+  }
+
+  /* How much of the way is behind, in the poster's far corner
+     (WorkCards.tsx): a figure in the serif, its sign small beside it. */
+  .poster-pct {
+    margin-left: auto;
+    font-family: var(--font-serif);
+    font-size: 19px;
+    font-weight: 500;
+    line-height: 1;
+    letter-spacing: 0;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .poster-pct > small,
+  .hero-pct > small {
+    margin-left: 0.12em;
+    font-size: 0.5em;
+    opacity: 0.8;
+  }
+
+  /* The same figure on the work's own screen, large: the one number there. */
+  .hero-pct {
+    margin: 0;
+    font-family: var(--font-serif);
+    font-size: 52px;
+    font-weight: 400;
+    line-height: 0.8;
+    font-variant-numeric: tabular-nums;
   }
 
   /* A chip on a picture: frosted, so the scene shows through. */
@@ -1738,19 +1670,85 @@ label {
     color: var(--color-paper);
   }
 
-  /* A day in the "Today" strip: the dot is small, its target is not. */
-  .day-dot {
+  /* The last thirty days (RhythmStrip.tsx): a bar a day, taller the more it
+     held, rising one after another as the card arrives. The bar is thin; its
+     target is not. */
+  .rhythm {
     position: relative;
-    display: block;
-    width: 100%;
-    aspect-ratio: 1;
-    border-radius: 999px;
+    display: flex;
+    align-items: flex-end;
+    gap: 3px;
+    height: 34px;
+    margin: 15px 0 0;
+    padding: 0;
+    list-style: none;
   }
 
-  .day-dot::after {
+  .rhythm > li {
+    flex: 1;
+    height: 100%;
+  }
+
+  .day-bar {
+    position: relative;
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+    width: 100%;
+    height: 100%;
+  }
+
+  .day-bar::after {
     content: "";
     position: absolute;
-    inset: -11px -1.5px;
+    inset: -10px -1.5px;
+  }
+
+  .day-bar > i {
+    display: block;
+    width: 100%;
+    max-width: 9px;
+    border-radius: 3px;
+    transform-origin: bottom;
+    animation: bar-in 0.6s calc(0.25s + var(--i, 0) * 16ms) cubic-bezier(0.2, 0.8, 0.2, 1)
+      backwards;
+  }
+
+  .day-bar[data-empty="true"] > i {
+    width: 4px;
+    border-radius: 9px;
+  }
+
+  .day-bar[data-today="true"] > i {
+    box-shadow: 0 0 0 1.5px rgb(251 248 242 / 0.8);
+  }
+
+  .day-bar[aria-pressed="true"] > i {
+    box-shadow:
+      0 0 0 2px var(--color-ink),
+      0 0 0 3.5px var(--color-paper);
+  }
+
+  @keyframes bar-in {
+    from {
+      opacity: 0;
+      transform: scaleY(0);
+    }
+  }
+
+  /* The streak's flame is the one thing on the card that is never still. */
+  .flame {
+    transform-origin: 50% 90%;
+    animation: flicker 2.6s ease-in-out infinite;
+  }
+
+  @keyframes flicker {
+    30% {
+      transform: scale(1.07, 1.12) rotate(-3deg);
+    }
+    60% {
+      transform: scale(0.97, 1.04) rotate(2deg);
+    }
   }
 
   /* A small text control that still gets a finger-sized target. */
@@ -1881,29 +1879,6 @@ label {
     animation: sun-in 0.9s cubic-bezier(0.2, 0.7, 0.2, 1) backwards;
   }
 
-  /* ---- Colour cards ---- */
-
-  /* The solid badge: icon in paper on its colour. */
-  .icon-solid {
-    display: grid;
-    flex-shrink: 0;
-    place-items: center;
-    border-radius: 999px;
-    background: var(--accent);
-    color: var(--color-paper);
-    box-shadow: 0 6px 14px -6px var(--accent);
-  }
-
-  /* A level as a big serif figure in its colour, deepened to read on the
-     pastel. */
-  .level-big {
-    font-family: var(--font-serif);
-    font-variation-settings: "SOFT" 100;
-    font-weight: 500;
-    line-height: 0.9;
-    color: color-mix(in oklab, var(--accent) 75%, var(--color-ink));
-  }
-
   /* The ink card: the one dark surface, the anchor of the home. */
   .card-ink {
     position: relative;
@@ -1997,6 +1972,565 @@ label {
       opacity: 0;
       transform: translate(var(--x), var(--y)) scale(1);
     }
+  }
+
+  /* ---- Places (PlacePoster.tsx, LevelSun.tsx, PlaceHead.tsx) ---- */
+
+  /* The five places of the home, as a wall of posters: two to a row, with
+     the middle one — Corazón, the sea — across the whole width. Mountains
+     and a forest above it, dunes and a city below. */
+  .place-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .place {
+    min-height: 188px;
+    padding: 12px 12px 13px 14px;
+    background: color-mix(in oklab, var(--accent) 70%, black);
+    box-shadow:
+      0 1px 0 rgb(255 255 255 / 0.22) inset,
+      0 22px 30px -22px color-mix(in oklab, var(--accent) 70%, black);
+    text-shadow: 0 1px 10px color-mix(in oklab, var(--accent) 30%, black);
+    transition: transform 0.25s cubic-bezier(0.34, 1.5, 0.64, 1);
+  }
+
+  .place-grid > :nth-child(3):nth-last-child(3) {
+    grid-column: span 2;
+    min-height: 152px;
+  }
+
+  /* The shade under the words is the place's own colour, not ink. */
+  .place::after {
+    background: linear-gradient(
+      180deg,
+      transparent 30%,
+      color-mix(in oklab, var(--accent) 36%, black)
+    );
+    opacity: 0.8;
+  }
+
+  .place-name {
+    font-size: 24px;
+    line-height: 1;
+  }
+
+  .place-grid > :nth-child(3):nth-last-child(3) .place-name {
+    font-size: 30px;
+  }
+
+  /* Whose place it is: its mark, on glass. */
+  .place-icon {
+    display: grid;
+    place-items: center;
+    width: 34px;
+    height: 34px;
+    border-radius: 999px;
+    border: 1px solid rgb(251 248 242 / 0.32);
+    background: rgb(251 248 242 / 0.16);
+    -webkit-backdrop-filter: blur(8px);
+    backdrop-filter: blur(8px);
+  }
+
+  /* Logging here without leaving the home. */
+  .place-add {
+    position: relative;
+    display: grid;
+    flex: none;
+    place-items: center;
+    width: 40px;
+    height: 40px;
+    border-radius: 999px;
+    border: 1px solid rgb(251 248 242 / 0.42);
+    background: rgb(251 248 242 / 0.22);
+    color: #faf6ee;
+    -webkit-backdrop-filter: blur(10px) saturate(1.3);
+    backdrop-filter: blur(10px) saturate(1.3);
+    transition:
+      transform 0.3s cubic-bezier(0.34, 1.5, 0.64, 1),
+      background-color 0.15s ease,
+      color 0.15s ease;
+  }
+
+  .place-add::after {
+    content: "";
+    position: absolute;
+    inset: -8px;
+  }
+
+  .place-add:active {
+    transform: scale(0.86) rotate(90deg);
+    background: var(--orb, #faf6ee);
+    color: var(--orb-ink, #241e1b);
+  }
+
+  /* The level, written in the place's sun, with the ring of the level's
+     progress standing a little way off it (LevelSun.tsx). */
+  .level-sun {
+    position: relative;
+    display: grid;
+    flex: none;
+    place-items: center;
+  }
+
+  .level-sun::before {
+    content: "";
+    position: absolute;
+    inset: -12px;
+    border-radius: 999px;
+    background: radial-gradient(
+      closest-side,
+      color-mix(in srgb, var(--orb, #fff) 52%, transparent) 48%,
+      transparent
+    );
+    animation: orb-breathe 6s ease-in-out infinite;
+  }
+
+  .level-sun > b {
+    position: relative;
+    display: grid;
+    place-items: center;
+    width: var(--sun);
+    height: var(--sun);
+    border-radius: 999px;
+    color: var(--orb-ink, var(--color-ink));
+    background: var(--orb, var(--color-paper));
+    font-family: var(--font-serif);
+    font-size: calc(var(--sun) * 0.56);
+    font-weight: 500;
+    font-variant-numeric: tabular-nums;
+    line-height: 1;
+    text-shadow: none;
+  }
+
+  /* More than a figure inside ("+20"): smaller, so it fits. */
+  .level-sun > b[data-long="true"] {
+    font-size: calc(var(--sun) * 0.36);
+    letter-spacing: -0.02em;
+  }
+
+  .sun-ring {
+    transition: stroke-dashoffset 0.9s cubic-bezier(0.2, 0.7, 0.2, 1);
+    animation: ring-in 1.2s 0.2s cubic-bezier(0.2, 0.8, 0.2, 1) backwards;
+  }
+
+  @keyframes ring-in {
+    from {
+      stroke-dashoffset: var(--len);
+    }
+  }
+
+  /* A place's own screen (CategoryDetailPage.tsx): its land edge to edge
+     across the top, rounded only at the foot, where the page begins — the
+     same cut as a work's screen in the Refuge. */
+  .place-hero {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    min-height: 322px;
+    margin: 0 -20px 26px;
+    padding: max(16px, env(safe-area-inset-top)) 20px 24px;
+    overflow: hidden;
+    border-radius: 0 0 32px 32px;
+    color: #faf6ee;
+    background: color-mix(in oklab, var(--accent) 70%, black);
+    box-shadow: 0 26px 40px -30px color-mix(in oklab, var(--accent) 60%, black);
+    text-shadow: 0 1px 12px color-mix(in oklab, var(--accent) 30%, black);
+  }
+
+  .place-hero::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background: linear-gradient(
+      180deg,
+      color-mix(in oklab, var(--accent) 40%, black),
+      transparent 24%,
+      transparent 40%,
+      color-mix(in oklab, var(--accent) 34%, black)
+    );
+    opacity: 0.72;
+  }
+
+  .place-hero > :not(.poster-art) {
+    position: relative;
+    z-index: 1;
+  }
+
+  /* A shorter head, for the screens that are a list first (Misiones). */
+  .place-hero-short {
+    min-height: 0;
+  }
+
+  /* The focuses of a place, as a rail and not a stack of cards: each one a
+     line with its own small ring, a child hanging from its parent by a
+     branch. */
+  .focus-list {
+    display: grid;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .focus-row {
+    position: relative;
+    border-radius: 18px;
+  }
+
+  .focus-row[data-child="true"] {
+    margin-left: 36px;
+  }
+
+  .focus-row[data-child="true"]::before {
+    content: "";
+    position: absolute;
+    top: -12px;
+    left: -14px;
+    width: 10px;
+    height: 44px;
+    border-bottom: 1.5px solid color-mix(in oklab, var(--accent) 38%, var(--color-line));
+    border-left: 1.5px solid color-mix(in oklab, var(--accent) 38%, var(--color-line));
+    border-bottom-left-radius: 12px;
+  }
+
+  .focus-mark {
+    position: relative;
+    display: grid;
+    flex: none;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    border-radius: 999px;
+    color: color-mix(in oklab, var(--accent) 78%, var(--color-ink));
+  }
+
+  .focus-mark > b {
+    font-family: var(--font-serif);
+    font-size: 19px;
+    font-weight: 500;
+    line-height: 1;
+  }
+
+  .focus-mark[data-done="true"] {
+    background: var(--accent);
+    color: #faf6ee;
+  }
+
+  .focus-mark[data-new="true"] {
+    border: 1.5px dashed color-mix(in oklab, var(--accent) 45%, var(--color-ink-faint));
+    color: var(--color-ink-soft);
+  }
+
+  .focus-new {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    width: 100%;
+    padding: 10px 0;
+    color: var(--color-ink-soft);
+    font-size: 16px;
+    font-weight: 600;
+    text-align: left;
+  }
+
+  /* What was logged, as lines on the page (ActivityRow.tsx): its sparks,
+     what it was, and what it was worth. */
+  .log-lines {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .log-lines > li {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 13px 0;
+    border-bottom: 1px solid color-mix(in srgb, var(--color-ink) 9%, transparent);
+  }
+
+  .log-lines > li:last-child {
+    border-bottom: 0;
+  }
+
+  .sparks-col {
+    flex: none;
+    justify-content: center;
+    width: 36px;
+    margin: 0;
+  }
+
+  /* A figure in a place's colour that still reads on the page, day or night. */
+  .xp-figure {
+    color: color-mix(in oklab, var(--accent, var(--color-ink)) 78%, var(--color-ink));
+  }
+
+  /* ---- Logging (LogActivityPage.tsx) ---- */
+
+  /* The head is the place being logged in, so it is lower than a place's
+     own screen: the whole form has to fit under it without scrolling. */
+  .log-hero {
+    min-height: 262px;
+    margin-bottom: 20px;
+    transition: background-color 0.5s ease;
+  }
+
+  /* Picking another place: its land comes up out of its colour. */
+  .art-swap {
+    animation: art-swap 0.6s cubic-bezier(0.2, 0.7, 0.2, 1);
+  }
+
+  @keyframes art-swap {
+    from {
+      opacity: 0;
+      transform: scale(1.07);
+    }
+  }
+
+  /* What the log is worth, in the place's sun: it grows with the intensity. */
+  .log-sun {
+    transform: scale(var(--grow, 1));
+    transform-origin: 100% 0;
+    transition: transform 0.5s cubic-bezier(0.34, 1.5, 0.64, 1);
+  }
+
+  .level-sun[data-still="true"] .sun-ring {
+    animation: none;
+  }
+
+  /* The five places to pick from: each a round window onto its own land.
+     The chosen one steps forward and the others step back. */
+  .place-picks {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 2px;
+  }
+
+  .place-pick {
+    display: grid;
+    justify-items: center;
+    gap: 9px;
+    padding: 6px 0 2px;
+  }
+
+  .place-pick-disc {
+    position: relative;
+    display: grid;
+    flex: none;
+    place-items: center;
+    width: 54px;
+    height: 54px;
+    overflow: hidden;
+    border-radius: 999px;
+    color: #faf6ee;
+    background: color-mix(in oklab, var(--accent) 70%, black);
+    box-shadow: 0 10px 16px -10px color-mix(in oklab, var(--accent) 70%, black);
+    transition:
+      transform 0.35s cubic-bezier(0.34, 1.5, 0.64, 1),
+      box-shadow 0.2s ease,
+      opacity 0.2s ease,
+      filter 0.2s ease;
+  }
+
+  /* A shade of its own colour over the land, so the mark reads. */
+  .place-pick-disc::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: color-mix(in oklab, var(--accent) 45%, black);
+    opacity: 0.3;
+  }
+
+  .place-pick-disc > :last-child {
+    z-index: 1;
+  }
+
+  .place-pick-name {
+    color: var(--color-ink-soft);
+    font-size: 12.5px;
+    font-weight: 500;
+    transition: color 0.2s ease;
+  }
+
+  .place-pick:active .place-pick-disc {
+    transform: scale(0.9);
+  }
+
+  .place-pick[aria-checked="true"] .place-pick-disc {
+    transform: scale(1.12);
+    box-shadow:
+      0 0 0 3px var(--color-sand),
+      0 0 0 5.5px var(--accent),
+      0 16px 18px -10px color-mix(in oklab, var(--accent) 70%, black);
+  }
+
+  .place-pick[aria-checked="true"] .place-pick-name {
+    color: var(--color-ink);
+    font-weight: 700;
+  }
+
+  .place-picks:has([aria-checked="true"]) [aria-checked="false"] .place-pick-disc {
+    opacity: 0.6;
+    filter: saturate(0.7);
+    transform: scale(0.94);
+  }
+
+  /* A chip that fills with the place's colour instead of ink. */
+  .chip-accent[aria-checked="true"] {
+    border-color: var(--accent);
+    background: var(--accent);
+    color: #faf6ee;
+  }
+
+  .sparks-lg {
+    gap: 4px;
+    height: 15px;
+    margin-bottom: 5px;
+  }
+
+  .sparks-lg > i {
+    width: 13px;
+    height: 15px;
+  }
+
+  /* What you write on the logging screen stops short of the dock when the
+     browser brings it into view. */
+  #log-form .field {
+    scroll-margin-block: 104px;
+  }
+
+  /* The one action of the screen, docked where the bottom bar usually is. */
+  .log-dock {
+    position: fixed;
+    bottom: max(14px, env(safe-area-inset-bottom));
+    left: 50%;
+    z-index: 40;
+    width: min(calc(100% - 32px), 400px);
+    translate: -50% 0;
+    animation: dock-in 0.5s 0.1s cubic-bezier(0.2, 0.8, 0.2, 1) backwards;
+  }
+
+  @keyframes dock-in {
+    from {
+      opacity: 0;
+      transform: translateY(24px);
+    }
+  }
+
+  .log-dock > .btn {
+    min-height: 58px;
+    font-size: 17px;
+  }
+
+  /* Nothing chosen yet: solid, so what scrolls beneath does not show
+     through a faded button. */
+  .log-dock > .btn:disabled {
+    opacity: 1;
+    background: var(--color-mist);
+    box-shadow: 0 0 0 1px var(--color-line) inset;
+    color: var(--color-ink-soft);
+  }
+
+  /* A sheet that opens with a picture (DialogFrame.tsx, `head`). */
+  .sheet-head {
+    position: relative;
+    margin: 0 -24px 14px;
+  }
+
+  @media (min-width: 640px) {
+    .sheet-head {
+      margin-top: -24px;
+    }
+  }
+
+  /* A strip of a place across the top of a sheet (PlaceHead.tsx). */
+  .place-head {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    min-height: 150px;
+    padding: 36px 24px 18px;
+    overflow: hidden;
+    color: #faf6ee;
+    background: color-mix(in oklab, var(--accent) 70%, black);
+    text-shadow: 0 1px 10px color-mix(in oklab, var(--accent) 30%, black);
+  }
+
+  .place-head::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background: linear-gradient(
+      180deg,
+      transparent 18%,
+      color-mix(in oklab, var(--accent) 40%, black)
+    );
+    opacity: 0.72;
+  }
+
+  .place-head > :not(.poster-art) {
+    position: relative;
+    z-index: 1;
+  }
+
+  /* What you can log in a place, row by row (PlacePoster.tsx). */
+  .quick-rows {
+    display: grid;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .quick-rows > li {
+    padding: 13px 0 5px;
+    border-bottom: 1px solid color-mix(in srgb, var(--color-ink) 9%, transparent);
+  }
+
+  .quick-rows > li:first-child {
+    padding-top: 4px;
+  }
+
+  .quick-rows > li:last-child {
+    border-bottom: 0;
+  }
+
+  /* An intensity to press (QuickIntensities.tsx): tinted in the place's
+     colour, and filled with it under the finger. */
+  .quick-int {
+    display: grid;
+    justify-items: center;
+    gap: 1px;
+    padding: 11px 4px 9px;
+    border-radius: 18px;
+    border: 1px solid color-mix(in oklab, var(--accent, var(--color-ink)) 28%, var(--color-line));
+    background: color-mix(in oklab, var(--accent, var(--color-ink)) 9%, var(--color-paper));
+    color: var(--color-ink);
+    transition:
+      transform 0.25s cubic-bezier(0.34, 1.5, 0.64, 1),
+      background-color 0.12s ease,
+      color 0.12s ease;
+  }
+
+  .quick-int:not(:disabled):active {
+    transform: scale(0.94);
+    border-color: transparent;
+    background: var(--accent, var(--color-ink));
+    color: #faf6ee;
+  }
+
+  .quick-int:not(:disabled):active .sparks > i {
+    background: #faf6ee;
+  }
+
+  .quick-int:disabled {
+    opacity: 0.5;
   }
 
   /* Press-and-hold targets: no text selection or magnifier while holding. */

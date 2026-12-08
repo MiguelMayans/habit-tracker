@@ -76,6 +76,8 @@ export function journey(work: Pick<Work, "milestones" | "percent">): {
   next: WorkMilestone | null;
   /** 0..1, from the milestones when there are any, else from the percent. */
   ratio: number | null;
+  /** The same as a whole figure, 0..100: how much of the way is behind. */
+  percent: number | null;
 } {
   const list = work.milestones ?? [];
   if (list.length === 0) {
@@ -84,6 +86,7 @@ export function journey(work: Pick<Work, "milestones" | "percent">): {
       done: 0,
       next: null,
       ratio: work.percent === null ? null : work.percent / 100,
+      percent: work.percent,
     };
   }
   const done = list.filter((m) => m.doneAt !== null).length;
@@ -92,6 +95,7 @@ export function journey(work: Pick<Work, "milestones" | "percent">): {
     done,
     next: list.find((m) => m.doneAt === null) ?? null,
     ratio: done / list.length,
+    percent: Math.round((done / list.length) * 100),
   };
 }
 

@@ -53,11 +53,26 @@ export function Trail({ work, className = "" }: { work: Work; className?: string
   );
 }
 
-/** "3 de 11", or "25 %", or nothing: whatever the work measures itself by. */
+/** "3 de 11", or nothing: the count, where the work has a trail to count. */
 function progressText(work: Work): string | null {
   const j = journey(work);
-  if (j.total > 0) return `${j.done} de ${j.total}`;
-  return work.percent === null ? null : `${work.percent} %`;
+  return j.total > 0 ? `${j.done} de ${j.total}` : null;
+}
+
+/**
+ * How much of the way is behind, as one figure in the poster's corner:
+ * Miguel asked to see the percentage his milestones add up to, not only the
+ * count. A work with nothing measured shows nothing.
+ */
+function Percent({ work }: { work: Work }) {
+  const { percent } = journey(work);
+  if (percent === null) return null;
+  return (
+    <b className="poster-pct" aria-label={`${percent} por ciento`}>
+      {percent}
+      <small>%</small>
+    </b>
+  );
 }
 
 function SessionButton({
@@ -102,6 +117,7 @@ export function LeadPoster({
       <p className="poster-kicker">
         <WorkKindIcon kind={w.kind} className="h-4 w-4" />
         {KIND_LABEL[w.kind].one} · {last}
+        <Percent work={w} />
       </p>
 
       <div className="relative mt-auto">
@@ -146,6 +162,7 @@ export function SmallPoster({ work: w, onSession }: { work: Work; onSession: () 
       <p className="poster-kicker">
         <WorkKindIcon kind={w.kind} className="h-4 w-4" />
         {KIND_LABEL[w.kind].one}
+        <Percent work={w} />
       </p>
 
       <div className="relative mt-auto">

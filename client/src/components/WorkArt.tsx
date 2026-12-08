@@ -483,6 +483,26 @@ function motif(theme: WorkTheme, id: string): ReactNode {
       );
     }
 
+    // A cabin with its window lit and its chimney going: somewhere to stay.
+    case "cabin":
+      return (
+        <>
+          {mound}
+          {[0, 1, 2].map((i) => (
+            <circle key={i} cx={x + 21 + i * 7} cy={base - 76 - i * 15} r={6 + i * 3} fill={light} opacity={0.2 - i * 0.05} />
+          ))}
+          <circle cx={x - 10} cy={base - 14} r="30" fill={light} opacity="0.16" />
+          <g fill={near}>
+            <rect x={x + 14} y={base - 68} width="10" height="26" />
+            <path d={`M${x - 44} ${base - 30}L${x} ${base - 72}L${x + 44} ${base - 30}Z`} />
+            <rect x={x - 32} y={base - 32} width="64" height="40" />
+          </g>
+          <rect x={x - 19} y={base - 23} width="17" height="16" rx="1.5" fill={light} opacity="0.92" />
+          <path d={`M${x - 10.5} ${base - 23}v16M${x - 19} ${base - 15}h17`} stroke={near} strokeWidth="1.6" />
+          <path d={`M${x + 8} ${base + 8}v-24a7 7 0 0 1 14 0v24Z`} fill={light} opacity="0.3" />
+        </>
+      );
+
     // A comet crossing, its tail behind it.
     case "comet": {
       const cx = 318;
@@ -580,6 +600,23 @@ function orb(
   }
 }
 
+/** One flat cloud, `s` times the base size, its foot at (x, y). */
+function cloud(x: number, y: number, s: number): string {
+  const n = (v: number) => (v * s).toFixed(1);
+  return (
+    `M${x} ${y}h${n(46)}a${n(9)} ${n(9)} 0 0 0 0 ${n(-18)}h${n(-3)}` +
+    `a${n(13)} ${n(13)} 0 0 0 ${n(-24)} ${n(-5)}a${n(10)} ${n(10)} 0 0 0 ${n(-17)} ${n(6)}` +
+    `h${n(-2)}a${n(8.5)} ${n(8.5)} 0 0 0 0 ${n(17)}Z`
+  );
+}
+
+/** Where the home's clouds stand, and how big: clear of the date and the greeting. */
+const CLOUDS = [
+  { x: 126, y: 70, s: 1.05 },
+  { x: 300, y: 142, s: 0.72 },
+  { x: 232, y: 34, s: 0.62 },
+];
+
 /**
  * A work's poster art: its own small landscape, drawn from its theme and
  * seeded by its title, so two works never share a picture. It fills whatever
@@ -592,10 +629,13 @@ export function WorkArt({
   alive = true,
   fit = "xMaxYMid slice",
   orbAt,
+  clouds = false,
   className = "",
   style,
 }: {
   work: Pick<Work, "title" | "kind" | "theme">;
+  /** A few clouds crossing the sky, slower than you can follow (the home). */
+  clouds?: boolean;
   /** To preview a look before it is saved. */
   theme?: WorkTheme;
   /**
@@ -685,6 +725,18 @@ export function WorkArt({
         />
       )}
       <g className="art-orb">{scene.orb}</g>
+      {clouds &&
+        CLOUDS.map((c, i) => (
+          <path
+            key={i}
+            className="art-cloud"
+            style={{ animationDuration: `${64 + i * 26}s`, animationDelay: `${-i * 19}s` }}
+            d={cloud(c.x, c.y, c.s)}
+            fill={light}
+            // By night they are barely there: a paler patch of sky.
+            opacity={(theme.stars ? 0.16 : 0.62) - i * 0.08}
+          />
+        ))}
       <g className="art-land">
         {scene.land}
         {motif(theme, id)}

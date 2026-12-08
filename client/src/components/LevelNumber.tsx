@@ -1,6 +1,6 @@
 /**
  * A level, said quietly: "Nivel 3", the word soft and the figure in ink. The
- * big version (a category's own level) is `.level-big` in index.css.
+ * big version (a category's own level) is the sun of its place: LevelSun.tsx.
  */
 export function LevelNumber({
   value,

@@ -3,6 +3,8 @@ import { isToday, shortRelativeDate } from "../lib/dates";
 import { INTENSITY_LABEL, XP_BY_INTENSITY } from "../lib/intensity";
 import { useLongPress } from "../lib/useLongPress";
 
+const SPARKS = { chispa: 1, impulso: 2, all_out: 3 } as const;
+
 /**
  * A history row, shared between the category detail and the full history.
  * The long press only arms for an activity from today: the server would
@@ -41,20 +43,18 @@ export function ActivityRow({
     .join(" · ");
 
   return (
-    <li
-      className={`flex items-center gap-3 px-5 py-3.5 ${canUndo ? "long-pressable" : ""}`}
-      {...(canUndo ? press : undefined)}
-    >
-      <span
-        className="h-2 w-2 shrink-0 rounded-full"
-        style={{ background: "var(--accent)" }}
-        aria-hidden="true"
-      />
+    <li className={canUndo ? "long-pressable" : undefined} {...(canUndo ? press : undefined)}>
+      {/* How much it took, as its sparks: one, two or three. */}
+      <span className="sparks sparks-col" aria-hidden="true">
+        {Array.from({ length: SPARKS[activity.intensity] }, (_, i) => (
+          <i key={i} />
+        ))}
+      </span>
       <div className="min-w-0 flex-1">
-        <p className="m-0 truncate text-[15px] font-medium">{title}</p>
-        <p className="mt-0.5 mb-0 text-[12px] text-ink-soft">{detail}</p>
+        <p className="m-0 truncate text-[16px] font-medium">{title}</p>
+        {detail !== "" && <p className="mt-0.5 mb-0 text-[13px] text-ink-soft">{detail}</p>}
       </div>
-      <span className="shrink-0 text-[13px] text-ink-soft">
+      <span className="display xp-figure shrink-0 text-[19px] leading-none">
         +{XP_BY_INTENSITY[activity.intensity]}
       </span>
     </li>

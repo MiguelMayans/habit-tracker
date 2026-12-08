@@ -6,8 +6,9 @@ import { INTENSITY_LABEL, XP_BY_INTENSITY } from "../lib/intensity";
 const INTENSITIES: Intensity[] = ["chispa", "impulso", "all_out"];
 
 /**
- * What unfolds under a focus when you tap it: the three intensities, and the
- * way to the full form. They only exist while a row is open.
+ * The three intensities as three things to press: one tap logs. Each carries
+ * its sparks (one, two, three), its name and what it is worth, in the colour
+ * of the place it belongs to (`--accent`).
  */
 export function QuickIntensities({
   categoryId,
@@ -16,7 +17,7 @@ export function QuickIntensities({
   onPick,
 }: {
   categoryId: number;
-  /** Without one (a Lair session) there is no form to go to. */
+  /** With one, the way to the full form is offered underneath. */
   focusId?: number;
   busy: boolean;
   onPick: (intensity: Intensity) => void;
@@ -24,16 +25,21 @@ export function QuickIntensities({
   return (
     <div className="pt-1 pb-2">
       <div className="grid grid-cols-3 gap-2">
-        {INTENSITIES.map((i) => (
+        {INTENSITIES.map((i, n) => (
           <button
             key={i}
             type="button"
             disabled={busy}
             onClick={() => onPick(i)}
-            className="press grid gap-0.5 rounded-2xl border border-ink/10 bg-paper/60 px-2 py-2.5 transition-colors active:bg-mist disabled:opacity-50"
+            className="quick-int"
           >
-            <span className="text-[14px] font-medium">{INTENSITY_LABEL[i]}</span>
-            <span className="text-[12px] text-ink-soft">+{XP_BY_INTENSITY[i]} XP</span>
+            <span className="sparks" aria-hidden="true">
+              {INTENSITIES.slice(0, n + 1).map((x) => (
+                <i key={x} />
+              ))}
+            </span>
+            <span className="text-[14px] font-semibold">{INTENSITY_LABEL[i]}</span>
+            <span className="text-[12px] opacity-70">+{XP_BY_INTENSITY[i]} XP</span>
           </button>
         ))}
       </div>

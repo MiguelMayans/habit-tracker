@@ -54,6 +54,10 @@ export function BottomNav() {
 
   const place = ["/missions", "/", "/lair"].findIndex((path) => current(path));
 
+  // Logging is one job with one button: there the bar steps aside and that
+  // button takes its place (LogActivityPage.tsx, `.log-dock`).
+  if (pathname === "/log-activity") return null;
+
   return (
     <nav className="bottom-nav" aria-label="Principal" style={vtName("nav")}>
       <div className="nav-pill">

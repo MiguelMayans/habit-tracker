@@ -1,5 +1,5 @@
-import { useEffect, useState } from "react";
-import { useSearchParams } from "react-router-dom";
+import { useEffect, useRef, useState } from "react";
+import { Link, useSearchParams } from "react-router-dom";
 import {
   createActivity,
   deleteActivity,
@@ -16,10 +16,15 @@ import { cue } from "../lib/sound";
 import { categoryColorVar } from "../lib/categoryColor";
 import { orderByLineage } from "../lib/focusLineage";
 import { INTENSITY_HINT, INTENSITY_LABEL, XP_BY_INTENSITY } from "../lib/intensity";
+import { daypart } from "../lib/daypart";
+import { SKY_BY_DAYPART, orbAtHour, placeVars } from "../lib/workArt";
 import { ConfirmDialog } from "../components/ConfirmDialog";
 import { ResultModal } from "../components/ResultModal";
 import { CategoryIcon } from "../components/CategoryIcon";
-import { BackLink } from "../components/Layout";
+import { Collapse } from "../components/Collapse";
+import { LevelSun } from "../components/LevelSun";
+import { PlaceArt } from "../components/PlaceArt";
+import { WorkArt } from "../components/WorkArt";
 
 const INTENSITIES: Intensity[] = ["chispa", "impulso", "all_out"];
 
@@ -39,39 +44,6 @@ function localNow(): string {
 function intParam(params: URLSearchParams, name: string): string {
   const value = params.get(name);
   return value !== null && /^\d+$/.test(value) ? value : "";
-}
-
-/** One category, as a tile with its icon. Picked, it fills with its colour. */
-function CategoryPick({
-  category: c,
-  selected,
-  onPick,
-}: {
-  category: Category;
-  selected: boolean;
-  onPick: () => void;
-}) {
-  return (
-    <button
-      type="button"
-      role="radio"
-      aria-checked={selected}
-      onClick={onPick}
-      className={`press pick flex items-center gap-2.5 rounded-2xl border px-3.5 py-3 text-left ${
-        selected ? "pick-on border-transparent text-paper" : "border-line bg-paper"
-      }`}
-      style={{ "--accent": categoryColorVar(c.slug) } as React.CSSProperties}
-    >
-      <span
-        className={`grid h-8 w-8 place-items-center rounded-full ${
-          selected ? "bg-paper/20 text-paper" : "icon-disc"
-        }`}
-      >
-        <CategoryIcon slug={c.slug} strokeWidth={1.8} className="h-4 w-4" />
-      </span>
-      <span className="text-[15px] font-medium">{c.name}</span>
-    </button>
-  );
 }
 
 export function LogActivityPage() {
@@ -102,6 +74,9 @@ export function LogActivityPage() {
   const [intensity, setIntensity] = useState<Intensity>("chispa");
   const [date, setDate] = useState("");
   const [editingDate, setEditingDate] = useState(false);
+  // The note is optional and most logs have none: it waits folded.
+  const [noteOpen, setNoteOpen] = useState(false);
+  const noteRef = useRef<HTMLTextAreaElement>(null);
 
   // Calling the focus done. It lives here and not on the home card: from the
   // card what you do is log, and an action that changes the focus itself
@@ -113,6 +88,18 @@ export function LogActivityPage() {
   const [sending, setSending] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [result, setResult] = useState<RegisterActivityResult | null>(null);
+
+  // The dock rides up with the keyboard (the page resizes with it:
+  // `interactive-widget` in index.html), so the note being written is kept
+  // clear of it, in the middle of what is left of the screen.
+  useEffect(() => {
+    const keepNoteInView = () => {
+      const note = noteRef.current;
+      if (note && document.activeElement === note) note.scrollIntoView({ block: "center" });
+    };
+    window.addEventListener("resize", keepNoteInView);
+    return () => window.removeEventListener("resize", keepNoteInView);
+  }, []);
 
   useEffect(() => {
     getCategories()
@@ -190,6 +177,7 @@ export function LogActivityPage() {
       cue("earn");
       setResult(res);
       setDescription("");
+      setNoteOpen(false);
       setDate("");
       setEditingDate(false);
     } catch (err) {
@@ -241,54 +229,133 @@ export function LogActivityPage() {
   const selected = categories.find((c) => String(c.id) === categoryId);
   const selectedFocus = focuses.find((f) => String(f.id) === focusId);
 
+  // What this log is about to do, shown before it is sent: the place's sun
+  // carries the XP, and its ring closes as far as it would.
+  const xp = XP_BY_INTENSITY[intensity];
+  const levelsUp =
+    selected !== undefined && !selected.atMaxLevel && xp >= selected.xpToNextLevel;
+  const after =
+    selected === undefined
+      ? 0
+      : selected.atMaxLevel
+        ? 1
+        : Math.min(1, (selected.xpIntoLevel + xp) / selected.xpForNextLevel);
+  const origin = categories.find((c) => String(c.id) === originCategory);
+
   return (
     <div
-      className="px-5 pt-6 pb-32"
+      className="px-5 pb-36"
       style={
         {
-          // The form takes the colour of what you are logging.
+          // The screen takes the colour of what you are logging.
           "--accent": selected ? categoryColorVar(selected.slug) : "var(--color-ink)",
+          ...(selected ? placeVars(selected.slug) : {}),
         } as React.CSSProperties
       }
     >
-      <BackLink />
+      {/* The head is the place you are logging in: pick a category and its
+          land comes up; its sun holds what the log is worth and grows with
+          the intensity. Before that it is the sky of the hour, as at home. */}
+      <header className="place-hero log-hero">
+        {selected ? (
+          <PlaceArt key={selected.slug} slug={selected.slug} className="art-swap" />
+        ) : (
+          <WorkArt
+            work={{ title: "home", kind: "book", theme: null }}
+            theme={SKY_BY_DAYPART[daypart()]}
+            orbAt={orbAtHour()}
+            className="poster-art"
+          />
+        )}
 
-      <h1 className="display settle mt-6 mb-8 text-[34px] leading-tight">
-        Registrar
-      </h1>
-
-      <form onSubmit={onSubmit} className="grid gap-7">
-        <div className="settle">
-          <span className="field-label">Categoría</span>
-          {categoryLocked && selected ? (
-            // Locked because you came from one of its focuses: changing it
-            // would orphan that focus. Shown alone, releasable by hand.
-            <div className="flex items-center gap-4">
-              <div className="flex-1" role="radiogroup" aria-label="Categoría">
-                <CategoryPick category={selected} selected onPick={() => {}} />
-              </div>
-              <button type="button" onClick={unlockCategory} className="link-quiet shrink-0">
-                Cambiar
-              </button>
-            </div>
-          ) : (
-            <div className="grid grid-cols-2 gap-2.5" role="radiogroup" aria-label="Categoría">
-              {categories.map((c) => (
-                <CategoryPick
-                  key={c.id}
-                  category={c}
-                  selected={String(c.id) === categoryId}
-                  onPick={() => onChangeCategory(String(c.id))}
-                />
-              ))}
-            </div>
-          )}
+        <div className="relative flex items-center justify-between">
+          <Link to={origin ? `/categories/${origin.id}` : "/"} className="glass-chip">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.2} strokeLinecap="round" strokeLinejoin="round" className="-ml-1 h-4 w-4" aria-hidden="true">
+              <path d="m15 6-6 6 6 6" />
+            </svg>
+            {origin ? origin.name : "Inicio"}
+          </Link>
         </div>
+
+        <LevelSun
+          level={selected?.level ?? 0}
+          progress={after}
+          label={`+${xp}`}
+          size={84}
+          still
+          className="log-sun mt-2 self-end"
+          style={
+            {
+              visibility: selected ? undefined : "hidden",
+              "--grow": intensity === "chispa" ? 0.76 : intensity === "impulso" ? 0.88 : 1,
+            } as React.CSSProperties
+          }
+        />
+
+        <div className="relative mt-auto">
+          <p className="poster-kicker" aria-live="polite">
+            {selected ? (
+              <>
+                <CategoryIcon slug={selected.slug} strokeWidth={1.9} className="h-4 w-4" />
+                {selected.atMaxLevel
+                  ? "Nivel máximo"
+                  : levelsUp
+                    ? `Con esto subes al nivel ${selected.level + 1}`
+                    : `Nivel ${selected.level} · te quedarán ${selected.xpToNextLevel - xp} XP para el ${selected.level + 1}`}
+              </>
+            ) : (
+              "¿Dónde ha sido?"
+            )}
+          </p>
+          <h1 className="display m-0 mt-2 text-[42px] leading-[0.95]">
+            {selected ? selected.name : "Registrar"}
+          </h1>
+        </div>
+      </header>
+
+      <form id="log-form" onSubmit={onSubmit} className="grid gap-6">
+        {categoryLocked && selected ? (
+          // Locked because you came from one of its focuses: changing it
+          // would orphan that focus. Shown alone, releasable by hand.
+          <div className="flex items-center gap-3.5">
+            <span
+              className="place-pick-disc"
+              style={{ "--accent": categoryColorVar(selected.slug) } as React.CSSProperties}
+            >
+              <PlaceArt slug={selected.slug} fit="xMidYMid slice" />
+              <CategoryIcon slug={selected.slug} strokeWidth={1.9} className="relative h-[22px] w-[22px]" />
+            </span>
+            <span className="flex-1 text-[17px] font-semibold">{selected.name}</span>
+            <button type="button" onClick={unlockCategory} className="link-quiet shrink-0">
+              Cambiar
+            </button>
+          </div>
+        ) : (
+          <div className="place-picks" role="radiogroup" aria-label="Categoría">
+            {categories.map((c) => (
+              <button
+                key={c.id}
+                type="button"
+                role="radio"
+                aria-checked={String(c.id) === categoryId}
+                onClick={() => onChangeCategory(String(c.id))}
+                className="place-pick"
+                style={{ "--accent": categoryColorVar(c.slug) } as React.CSSProperties}
+              >
+                <span className="place-pick-disc">
+                  <PlaceArt slug={c.slug} fit="xMidYMid slice" />
+                  <CategoryIcon slug={c.slug} strokeWidth={1.9} className="relative h-[22px] w-[22px]" />
+                </span>
+                <span className="place-pick-name">{c.name}</span>
+              </button>
+            ))}
+          </div>
+        )}
 
         {/* No category yet, no focus section: a disabled control is only a
             promise of something you cannot use. */}
         {categoryId !== "" && (
-          <div className="settle">
+          <div>
             <span className="field-label">
               Foco <span className="font-normal text-ink-faint">· opcional</span>
             </span>
@@ -298,7 +365,7 @@ export function LogActivityPage() {
                 role="radio"
                 aria-checked={focusId === ""}
                 onClick={() => setFocusId("")}
-                className="chip"
+                className="chip chip-accent"
               >
                 Sin foco
               </button>
@@ -310,7 +377,7 @@ export function LogActivityPage() {
                   role="radio"
                   aria-checked={String(f.id) === focusId}
                   onClick={() => setFocusId(String(f.id))}
-                  className="chip"
+                  className="chip chip-accent"
                 >
                   {f.name}
                 </button>
@@ -332,20 +399,7 @@ export function LogActivityPage() {
           </div>
         )}
 
-        <label className="settle block">
-          <span className="field-label">
-            Qué hiciste <span className="font-normal text-ink-faint">· opcional</span>
-          </span>
-          <textarea
-            value={description}
-            onChange={(e) => setDescription(e.target.value)}
-            rows={3}
-            placeholder="Si te apetece contarlo."
-            className="field"
-          />
-        </label>
-
-        <fieldset className="settle m-0 border-0 p-0">
+        <fieldset className="m-0 border-0 p-0">
           <legend className="field-label">Intensidad</legend>
           <div className="grid grid-cols-3 gap-2.5">
             {INTENSITIES.map((i) => (
@@ -354,79 +408,110 @@ export function LogActivityPage() {
                 type="button"
                 aria-pressed={intensity === i}
                 onClick={() => setIntensity(i)}
-                className={`pick grid justify-items-center gap-0.5 rounded-2xl border px-2 py-3 ${
+                className={`pick grid justify-items-center gap-0.5 rounded-[20px] border px-2 pt-3.5 pb-3 ${
                   intensity === i
                     ? "pick-on border-transparent text-paper"
                     : "border-line bg-paper"
                 }`}
               >
                 {/* One, two or three sparks: how much it took. */}
-                <span className="sparks" aria-hidden="true">
+                <span className="sparks sparks-lg" aria-hidden="true">
                   {INTENSITIES.slice(0, INTENSITIES.indexOf(i) + 1).map((x) => (
                     <i key={x} />
                   ))}
                 </span>
-                <span className="text-[15px] font-medium">{INTENSITY_LABEL[i]}</span>
-                <span className={`text-[12px] ${intensity === i ? "text-paper/70" : "text-ink-soft"}`}>
-                  {INTENSITY_HINT[i]} · +{XP_BY_INTENSITY[i]}
+                <span className="text-[16px] font-semibold">{INTENSITY_LABEL[i]}</span>
+                <span className={`text-[12.5px] ${intensity === i ? "text-paper/75" : "text-ink-soft"}`}>
+                  {INTENSITY_HINT[i]}
                 </span>
               </button>
             ))}
           </div>
         </fieldset>
 
-        <div className="settle">
-          <span className="field-label">Cuándo</span>
-          {date === "" && !editingDate ? (
-            // The normal case is logging something you just did, so the
-            // default states "now" rather than planting a date picker.
+        {/* The two things most logs do not need, one tap away each: a note,
+            and a moment other than now. */}
+        <div>
+          <div className="flex flex-wrap gap-2">
             <button
               type="button"
-              onClick={() => setEditingDate(true)}
-              className="field flex items-center text-left"
+              aria-expanded={noteOpen}
+              onClick={() => {
+                setNoteOpen(!noteOpen);
+                if (!noteOpen) window.setTimeout(() => noteRef.current?.focus(), 80);
+              }}
+              className="chip"
+              aria-pressed={noteOpen || description !== ""}
             >
-              <span className="flex-1">Ahora</span>
-              <span className="text-[14px] text-ink-soft">Otro momento</span>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.9} strokeLinecap="round" strokeLinejoin="round" className="h-4 w-4" aria-hidden="true">
+                <path d="M4.5 19.5 5.6 15 15.8 4.8a2 2 0 0 1 2.8 0l.6.6a2 2 0 0 1 0 2.8L9 18.4l-4.5 1.1Z" />
+              </svg>
+              {description !== "" ? "Con nota" : "Añadir nota"}
             </button>
-          ) : (
-            <div className="flex items-center gap-3">
-              <input
-                type="datetime-local"
-                value={date}
-                max={localNow()}
-                autoFocus
-                onChange={(e) => setDate(e.target.value)}
-                aria-label="Fecha y hora"
-                className="field flex-1"
-              />
-              <button
-                type="button"
-                onClick={() => {
+            <button
+              type="button"
+              onClick={() => {
+                if (date === "" && !editingDate) setEditingDate(true);
+                else {
                   setDate("");
                   setEditingDate(false);
-                }}
-                className="link-quiet shrink-0"
-              >
-                Ahora
-              </button>
-            </div>
+                }
+              }}
+              className="chip"
+              aria-pressed={date !== "" || editingDate}
+            >
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.9} strokeLinecap="round" strokeLinejoin="round" className="h-4 w-4" aria-hidden="true">
+                <circle cx="12" cy="12" r="8" />
+                <path d="M12 7.5V12l3 2" />
+              </svg>
+              {date === "" && !editingDate ? "Ahora" : "Otro momento"}
+            </button>
+          </div>
+
+          <Collapse open={noteOpen}>
+            <textarea
+              ref={noteRef}
+              value={description}
+              onChange={(e) => setDescription(e.target.value)}
+              rows={2}
+              placeholder="Qué hiciste, si te apetece contarlo."
+              aria-label="Qué hiciste"
+              className="field mt-3"
+            />
+          </Collapse>
+
+          {(date !== "" || editingDate) && (
+            <input
+              type="datetime-local"
+              value={date}
+              max={localNow()}
+              autoFocus
+              onChange={(e) => setDate(e.target.value)}
+              aria-label="Fecha y hora"
+              className="field mt-3"
+            />
           )}
         </div>
 
         {error && <p className="m-0 text-[14px] text-warn">{error}</p>}
+      </form>
 
+      {/* The one action, where the thumb is: on this screen it takes the
+          bottom bar's place (BottomNav.tsx steps aside here). */}
+      <div className="log-dock">
         <button
           type="submit"
+          form="log-form"
           disabled={sending || categoryId === ""}
-          className="btn btn-accent settle w-full"
+          className="btn btn-accent w-full"
         >
           {sending
             ? "Registrando…"
             : categoryId === ""
               ? "Elige una categoría"
-              : `Registrar · +${XP_BY_INTENSITY[intensity]} XP`}
+              : `Registrar · +${xp} XP`}
         </button>
-      </form>
+      </div>
 
       {closingFocus && selectedFocus && (
         <ConfirmDialog

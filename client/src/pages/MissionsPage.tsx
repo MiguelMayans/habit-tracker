@@ -314,17 +314,17 @@ export function MissionsPage() {
   );
 
   return (
-    <div className="px-5 pt-6 pb-32">
-      {/* The screen's head: a band in the missions' own warm colour, with
-          the day's pulse inside it. */}
+    <div className="px-5 pb-32">
+      {/* The screen's head: the missions' own warm land, edge to edge, with
+          the day's pulse set on it. */}
       <header
-        className="cat-band page-band settle mb-6"
+        className="place-hero place-hero-short"
         style={{ "--accent": "var(--color-cuerpo)" } as React.CSSProperties}
       >
         <PlaceArt slug="missions" />
-        <div className="relative">
-          <h1 className="display m-0 text-[34px] leading-tight">Misiones</h1>
-          <p className="mt-1 mb-0 text-[14px] opacity-85">
+        <div className="relative pt-3">
+          <h1 className="display m-0 text-[42px] leading-[0.95]">Misiones</h1>
+          <p className="mt-2 mb-0 text-[14px] opacity-90">
             {pending.length === 0
               ? "Nada pendiente"
               : pending.length === 1

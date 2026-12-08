@@ -17,7 +17,7 @@ import { LeadPoster } from "../components/WorkCards";
 import { calculateStreak, dateParts, isToday } from "../lib/dates";
 import { daypart, greeting } from "../lib/daypart";
 import { XP_BY_INTENSITY } from "../lib/intensity";
-import { CategoryCard } from "../components/CategoryCard";
+import { PlacePoster } from "../components/PlacePoster";
 import { RhythmStrip } from "../components/RhythmStrip";
 import { SkeletonCards } from "../components/SkeletonCards";
 import { ErrorPanel } from "../components/ErrorPanel";
@@ -130,6 +130,7 @@ export function CategoriesPage() {
           work={{ title: "home", kind: "book", theme: null }}
           theme={SKY_BY_DAYPART[daypart(now)]}
           orbAt={orbAtHour(now)}
+          clouds
           className="poster-art"
         />
 
@@ -209,9 +210,9 @@ export function CategoriesPage() {
       )}
 
       <h2 className="display mt-9 mb-3 text-[22px]">Tu vida, a niveles</h2>
-      <ul className="m-0 grid list-none gap-2.5 p-0">
+      <ul className="place-grid">
         {categories.map((c, i) => (
-          <CategoryCard key={c.id} category={c} index={i} onLogged={load} />
+          <PlacePoster key={c.id} category={c} index={i} onLogged={load} />
         ))}
       </ul>
 

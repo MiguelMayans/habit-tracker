@@ -17,6 +17,7 @@ import { cue } from "../lib/sound";
 import { showToast } from "../lib/toast";
 import { useOnReturn } from "../lib/useOnReturn";
 import { useWorkSession } from "../lib/useWorkSession";
+import { useCountUp } from "../lib/useCountUp";
 import { vtName } from "../lib/viewTransition";
 import { accentOf, themeOf } from "../lib/workArt";
 import {
@@ -74,6 +75,8 @@ export function WorkPage() {
   useOnReturn(load);
 
   const session = useWorkSession(setWork);
+  // The figure counts up to where you are, and on from there with each tick.
+  const shownPercent = useCountUp(work ? (journey(work).percent ?? 0) : 0);
   const [actionError, setActionError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
 
@@ -265,12 +268,21 @@ export function WorkPage() {
               {work.tagline}
             </p>
           )}
-          {(j.total > 0 || work.percent !== null) && (
-            <div className="mt-4 flex items-center gap-3">
-              <Trail work={work} className="flex-1" />
-              <span className="text-[13px] font-semibold tabular-nums">
-                {j.total > 0 ? `${j.done} de ${j.total}` : `${work.percent} %`}
-              </span>
+          {j.percent !== null && (
+            <div className="mt-5 flex items-end gap-3.5">
+              {/* How much of the way is behind, as the one big figure. */}
+              <p className="hero-pct" aria-label={`${j.percent} por ciento completado`}>
+                {shownPercent}
+                <small>%</small>
+              </p>
+              <div className="min-w-0 flex-1 pb-[3px]">
+                <p className="m-0 mb-2 text-[13px] font-semibold tabular-nums opacity-90">
+                  {j.total > 0
+                    ? `${j.done} de ${j.total} ${j.total === 1 ? "hito" : "hitos"}`
+                    : "completado"}
+                </p>
+                <Trail work={work} />
+              </div>
             </div>
           )}
         </div>
