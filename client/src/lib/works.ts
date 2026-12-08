@@ -162,6 +162,7 @@ export function milestonesRequest(work: Pick<Work, "title" | "kind">): string {
     "No quiero completarlo al 100 %: quiero disfrutarlo, con presencia y sin prisa.",
     "Dame sus hitos en orden, los que pida la obra (seis para algo corto, hasta veinte para algo muy largo): el camino principal y algún capricho que de verdad valga la pena.",
     "Sin destripes, y esto es lo más importante: no nombres personajes, lugares, jefes ni giros que aún no conozco, ni de qué va lo que viene. Divide por tramos neutros (capítulos, tomos, episodios, meses, «la mitad») y cuéntame cómo disfrutarlo, no qué pasa.",
+    "Que todos se puedan marcar: nada de «si te apetece» o «si surge» (eso va en la nota o en «Saltar»), y que el último sea un cierre —despedirme, pensarlo un minuto, decidir si sigo—, no otra cosa que consumir. Títulos cortos, de menos de 45 caracteres; el detalle, en la nota.",
     "Responde solo con estas líneas, sin numerar ni comentar:",
     "Frase: cómo vivirlo, en pocas palabras",
     "Título del hito — una nota corta de por qué o cómo >> su nombre de verdad (una línea por hito)",
