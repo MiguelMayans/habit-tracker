@@ -57,6 +57,7 @@ export const MOTIFS: { motif: string; label: string }[] = [
   { motif: "gems", label: "Gemas" },
   { motif: "longship", label: "Drakkar" },
   { motif: "comet", label: "Cometa" },
+  { motif: "diver", label: "Buzo" },
   { motif: "cabin", label: "Cabaña" },
 ];
 

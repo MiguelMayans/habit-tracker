@@ -20,6 +20,7 @@ import { useWorkSession } from "../lib/useWorkSession";
 import { useCountUp } from "../lib/useCountUp";
 import { vtName } from "../lib/viewTransition";
 import { accentOf, themeOf } from "../lib/workArt";
+import { usePlaceTint } from "../lib/placeTint";
 import {
   journey,
   KIND_LABEL,
@@ -47,6 +48,12 @@ const AHEAD = 3;
  * reaching and not a checklist to complete (docs/DESIGN.md). Ticking one
  * earns nothing: XP still comes only from the time spent with it.
  */
+/** "hace 3 días", "hoy", or "el 7 nov": how a finish date reads after "Terminado". */
+function finishedWhen(iso: string): string {
+  const when = shortRelativeDate(iso).toLowerCase();
+  return /^\d/.test(when) ? `el ${when}` : when;
+}
+
 export function WorkPage() {
   const id = Number(useParams().id);
   const navigate = useNavigate();
@@ -55,6 +62,7 @@ export function WorkPage() {
     () => peek<Work[]>("/works")?.find((w) => w.id === id) ?? null,
   );
   const [loaded, setLoaded] = useState(false);
+  usePlaceTint(work ? accentOf(themeOf(work)) : undefined);
   const [error, setError] = useState<string | null>(null);
 
   const load = useCallback(() => {
@@ -231,7 +239,7 @@ export function WorkPage() {
   const folded = hidden?.size ?? 0;
   const status =
     work.status === "done"
-      ? `Terminado${work.finishedAt ? ` · ${shortRelativeDate(work.finishedAt).toLowerCase()}` : ""}`
+      ? `Terminado${work.finishedAt ? ` ${finishedWhen(work.finishedAt)}` : ""}`
       : work.status === "queued"
         ? "Para después"
         : work.lastSessionAt
@@ -258,13 +266,18 @@ export function WorkPage() {
         <div className="relative mt-auto">
           <p className="poster-kicker">
             <WorkKindIcon kind={work.kind} className="h-4 w-4" />
-            {KIND_LABEL[work.kind].one} · {status}
+            <span>{KIND_LABEL[work.kind].one}</span>
+            <span className="opacity-75">{status}</span>
           </p>
-          <h1 className="display m-0 mt-2 text-[38px] leading-[1.02] text-balance">
+          {/* Long titles open out less wide, so they still fit in two lines. */}
+          <h1
+            className="title-card m-0 mt-2 text-[40px] text-balance"
+            style={{ "--stretch": work.title.length > 16 ? "92%" : "112%" } as React.CSSProperties}
+          >
             {work.title}
           </h1>
           {work.tagline && (
-            <p className="display mt-2 mb-0 text-[18px] leading-snug italic opacity-90">
+            <p className="mt-2.5 mb-0 text-[16px] leading-snug font-medium opacity-90">
               {work.tagline}
             </p>
           )}
@@ -449,7 +462,7 @@ export function WorkPage() {
         {work.skipNote && (
           <section className="skip-note mt-9">
             <h2 className="m-0 text-[13px] font-semibold text-ink-soft">Sin culpa</h2>
-            <p className="display mt-2 mb-0 text-[17px] leading-snug font-normal text-ink-soft italic">
+            <p className="mt-2 mb-0 text-[16px] leading-snug text-ink-soft">
               {work.skipNote}
             </p>
           </section>

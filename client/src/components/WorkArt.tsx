@@ -523,6 +523,68 @@ function motif(theme: WorkTheme, id: string): ReactNode {
       );
     }
 
+    // Under the sea: the light coming down from the surface in shafts, and a
+    // diver going down into the blue, the torch ahead and their breath going
+    // up. The scene's sky is the water — lighter above, deep below.
+    case "diver": {
+      const dx = 296;
+      const dy = 150;
+      return (
+        <>
+          <defs>
+            <linearGradient id={`${id}-ray`} x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stopColor={light} stopOpacity="0.3" />
+              <stop offset="1" stopColor={light} stopOpacity="0" />
+            </linearGradient>
+            <linearGradient id={`${id}-beam`} gradientUnits="userSpaceOnUse" x1="-16" y1="0" x2="-172" y2="0">
+              <stop offset="0" stopColor={light} stopOpacity="0.55" />
+              <stop offset="1" stopColor={light} stopOpacity="0" />
+            </linearGradient>
+          </defs>
+          <g className="art-rays" fill={`url(#${id}-ray)`}>
+            <path d="M206 0h18L150 236h-10Z" />
+            <path d="M258 0h30L196 250h-16Z" />
+            <path d="M324 0h14L262 220h-8Z" />
+            <path d="M372 0h24L300 244h-14Z" />
+          </g>
+          {/* The surface, seen from under it. */}
+          <path d={`M-10 14${" q12 -5 24 0".repeat(18)}`} stroke={light} strokeWidth="1.2" fill="none" opacity="0.3" />
+          <g transform={`translate(${dx} ${dy}) rotate(-34) scale(1.12)`}>
+            <path d="M-16 4L-172 -30V58L-16 10Z" fill={`url(#${id}-beam)`} />
+            <g fill={near}>
+              <circle r="7.5" />
+              <rect x="4" y="-7" width="38" height="14" rx="7" />
+              <rect x="10" y="-14.5" width="24" height="8" rx="4" />
+              <path d="M64 -9.5L88 -17L85 -3.5Z" />
+              <path d="M62 4.5L86 9L77 20Z" />
+              <rect x="-21" y="5" width="10" height="5.5" rx="2" />
+            </g>
+            <g stroke={near} strokeWidth="5.4" strokeLinecap="round" fill="none">
+              <path d="M9 3L-11 8" />
+              <path d="M40 -2L66 -6" />
+              <path d="M40 3L64 8" />
+            </g>
+            <circle cx="-20.5" cy="7.7" r="2.2" fill={light} />
+            <rect x="-6.5" y="-4.5" width="5" height="4" rx="1.5" fill={light} opacity="0.7" />
+          </g>
+          {[0, 1, 2, 3].map((i) => (
+            <circle
+              key={i}
+              className="art-bubble"
+              style={{ animationDelay: `${(-i * 1.3).toFixed(1)}s` }}
+              cx={dx + (i % 2 ? 1 : -5)}
+              cy={dy - 18 - i * 16}
+              r={2 + i * 0.6}
+              fill="none"
+              stroke={light}
+              strokeWidth="1.1"
+              opacity={0.8 - i * 0.14}
+            />
+          ))}
+        </>
+      );
+    }
+
     default:
       return null;
   }

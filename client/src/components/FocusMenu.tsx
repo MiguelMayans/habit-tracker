@@ -42,7 +42,7 @@ export function FocusMenu({
   return (
     <DialogFrame titleId="focus-menu-title" title={f.name} onCancel={onCancel}>
       <p className="m-0 -mt-3 mb-6 text-[14px] text-ink-soft">
-        Nivel {f.level} · {f.currentXp} XP
+        Nivel {f.level}, {f.currentXp} XP
       </p>
 
       <div className="grid gap-3">

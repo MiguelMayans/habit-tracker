@@ -14,6 +14,8 @@ import {
 } from "../api/client";
 import { cue } from "../lib/sound";
 import { categoryColorVar } from "../lib/categoryColor";
+import { usePlaceTint } from "../lib/placeTint";
+import { titleFit } from "../lib/titleFit";
 import { orderByLineage } from "../lib/focusLineage";
 import { INTENSITY_HINT, INTENSITY_LABEL, XP_BY_INTENSITY } from "../lib/intensity";
 import { daypart } from "../lib/daypart";
@@ -228,6 +230,8 @@ export function LogActivityPage() {
 
   const selected = categories.find((c) => String(c.id) === categoryId);
   const selectedFocus = focuses.find((f) => String(f.id) === focusId);
+  // The ground takes the colour of the place you are logging in.
+  usePlaceTint(selected ? categoryColorVar(selected.slug) : SKY_BY_DAYPART[daypart(new Date())].colors[5]);
 
   // What this log is about to do, shown before it is sent: the place's sun
   // carries the XP, and its ring closes as far as it would.
@@ -301,13 +305,18 @@ export function LogActivityPage() {
                   ? "Nivel máximo"
                   : levelsUp
                     ? `Con esto subes al nivel ${selected.level + 1}`
-                    : `Nivel ${selected.level} · te quedarán ${selected.xpToNextLevel - xp} XP para el ${selected.level + 1}`}
+                    : `Nivel ${selected.level}: te quedarán ${selected.xpToNextLevel - xp} XP para el ${selected.level + 1}`}
               </>
             ) : (
               "¿Dónde ha sido?"
             )}
           </p>
-          <h1 className="display m-0 mt-2 text-[42px] leading-[0.95]">
+          {/* Choosing a place is arriving there: its name opens out anew. */}
+          <h1
+            key={selected?.id ?? "none"}
+            className="title-card title-fit m-0 mt-2"
+            style={titleFit(selected ? selected.name : "Registrar", 46)}
+          >
             {selected ? selected.name : "Registrar"}
           </h1>
         </div>
@@ -357,7 +366,7 @@ export function LogActivityPage() {
         {categoryId !== "" && (
           <div>
             <span className="field-label">
-              Foco <span className="font-normal text-ink-faint">· opcional</span>
+              Foco <span className="font-normal text-ink-faint">(opcional)</span>
             </span>
             <div className="flex flex-wrap gap-2" role="radiogroup" aria-label="Foco">
               <button
@@ -509,7 +518,7 @@ export function LogActivityPage() {
             ? "Registrando…"
             : categoryId === ""
               ? "Elige una categoría"
-              : `Registrar · +${xp} XP`}
+              : `Registrar (+${xp} XP)`}
         </button>
       </div>
 

@@ -27,6 +27,8 @@ import { StaleNotice } from "../components/StaleNotice";
 import { useOnReturn } from "../lib/useOnReturn";
 import { SectionTitle } from "../components/Layout";
 import { PlaceArt } from "../components/PlaceArt";
+import { usePlaceTint } from "../lib/placeTint";
+import { titleFit } from "../lib/titleFit";
 
 const MENTE = "var(--color-mente)";
 const FILTER_KEY = "lair:filter";
@@ -47,6 +49,7 @@ export function LairPage() {
 
   // Painted from the last answer when there is one, refreshed underneath.
   const [works, setWorks] = useState<Work[]>(() => peek<Work[]>("/works") ?? []);
+  usePlaceTint(MENTE);
   const [loading, setLoading] = useState(() => peek("/works") === undefined);
   const [error, setError] = useState<string | null>(null);
 
@@ -187,7 +190,9 @@ export function LairPage() {
           </button>
         </div>
         <div className="relative mt-auto pt-14">
-          <h1 className="display m-0 text-[42px] leading-[0.95]">Refugio</h1>
+          <h1 className="title-card title-fit m-0" style={titleFit("Refugio", 56)}>
+            Refugio
+          </h1>
           <p className="mt-2 mb-0 text-[14px] opacity-90">
             Lo que juegas, lees y ves. Sin prisa.
           </p>

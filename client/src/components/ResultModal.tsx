@@ -129,7 +129,7 @@ export function ResultModal({
         {!category && (
           <p className="m-0 -mt-3 text-[15px] text-ink-soft">
             +{result.xpGained} XP
-            {mastery && " · el foco alcanza la maestría"}
+            {mastery && ", y el foco alcanza la maestría"}
           </p>
         )}
 

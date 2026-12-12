@@ -76,7 +76,7 @@ export function RhythmStrip({
 
   const open = days.find((d) => d.key === selected);
   const caption = open
-    ? `${shortRelativeDate(open.date.toISOString())} · ${
+    ? `${shortRelativeDate(open.date.toISOString())}: ${
         open.count === 0
           ? "sin actividad"
           : `${open.count} ${open.count === 1 ? "actividad" : "actividades"}, +${open.xp} XP`
@@ -84,27 +84,18 @@ export function RhythmStrip({
     : "";
 
   return (
-    <section className="card-ink relative z-[2] -mt-11 mb-2 px-5 pt-4 pb-4">
-      {/* The light of the hour, caught in the dark card's corner. */}
-      <div
-        className="pointer-events-none absolute -top-16 -right-16 h-40 w-40 rounded-full opacity-25 blur-2xl"
-        style={{ background: "var(--glow)" }}
-        aria-hidden="true"
-      />
-
+    <section className="hud">
       <div className="relative flex items-end justify-between gap-4">
         <p className="m-0">
-          <span className="display block text-[14px] leading-none text-paper/65 italic">Hoy</span>
-          <span className="display mt-1.5 block text-[30px] leading-none">
-            {todayXp > 0 ? (
-              <>
-                +{shownXp}
-                <small className="ml-1 font-sans text-[13px] font-semibold text-paper/65">XP</small>
-              </>
-            ) : (
-              "aún nada"
-            )}
-          </span>
+          <span className="block text-[13px] leading-none font-semibold text-paper/65">Hoy</span>
+          {todayXp > 0 ? (
+            <span className="figure mt-1 block text-[44px] leading-[0.85]">
+              +{shownXp}
+              <small className="ml-1 font-sans text-[14px] font-semibold tracking-normal text-paper/65">XP</small>
+            </span>
+          ) : (
+            <span className="display mt-1.5 block text-[26px] leading-none">aún nada</span>
+          )}
         </p>
         {streak > 0 && (
           <p className="m-0 flex items-end gap-1.5 text-[12.5px] leading-none text-paper/65">
@@ -114,7 +105,7 @@ export function RhythmStrip({
                 d="M12.6 2.5c.4 3-1.6 4.6-3 6.3C8 10.6 7 12.2 7 14.6A5 5 0 0 0 12 19.5a5 5 0 0 0 5-5c0-2.2-1-3.6-1.8-4.6-.3 1.3-1 2.1-1.9 2.4.6-3.6-.2-6.6-.7-9.8Z"
               />
             </svg>
-            <b className="display text-[30px] leading-[0.8] font-medium text-paper">
+            <b className="figure text-[40px] leading-[0.78] text-paper">
               {shownStreak}
             </b>
             <span className="pb-px">{streak === 1 ? "día seguido" : "días seguidos"}</span>

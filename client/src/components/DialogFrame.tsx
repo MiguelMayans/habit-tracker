@@ -102,7 +102,7 @@ export function DialogFrame({
               className="absolute inset-x-0 top-0 z-[2] flex touch-none justify-center pt-3 pb-5 sm:hidden"
               aria-hidden="true"
             >
-              <i className="h-1 w-10 rounded-full bg-[#faf6ee]/70" />
+              <i className="h-1 w-10 rounded-full bg-[#f8f9fc]/70" />
             </div>
           </div>
         ) : (

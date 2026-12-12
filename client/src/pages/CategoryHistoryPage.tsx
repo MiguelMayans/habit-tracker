@@ -10,6 +10,8 @@ import {
   type Focus,
 } from "../api/client";
 import { categoryColorVar } from "../lib/categoryColor";
+import { usePlaceTint } from "../lib/placeTint";
+import { titleFit } from "../lib/titleFit";
 import { shortRelativeDate } from "../lib/dates";
 import { ActivityRow } from "../components/ActivityRow";
 import { ConfirmDialog } from "../components/ConfirmDialog";
@@ -29,6 +31,7 @@ export function CategoryHistoryPage() {
   const validId = Number.isInteger(categoryId);
 
   const [category, setCategory] = useState<Category | null>(null);
+  usePlaceTint(category ? categoryColorVar(category.slug) : undefined);
   const [focuses, setFocuses] = useState<Focus[]>([]);
   const [activities, setActivities] = useState<Activity[]>([]);
   const [loading, setLoading] = useState(true);
@@ -136,7 +139,9 @@ export function CategoryHistoryPage() {
           </Link>
         </div>
         <div className="relative mt-auto pt-12">
-          <h1 className="display m-0 text-[42px] leading-[0.95]">Historial</h1>
+          <h1 className="title-card title-fit m-0" style={titleFit("Historial", 52)}>
+            Historial
+          </h1>
           <p className="mt-2 mb-0 text-[14px] opacity-90">
             {activities.length} {activities.length === 1 ? "actividad" : "actividades"} en total
           </p>
@@ -194,8 +199,8 @@ export function CategoryHistoryPage() {
               : activityToUndo.description}
           </p>
           <p className="mt-1 mb-0 text-[13px] text-ink-soft">
-            +{XP_BY_INTENSITY[activityToUndo.intensity]} XP ·{" "}
-            {shortRelativeDate(activityToUndo.date)}
+            +{XP_BY_INTENSITY[activityToUndo.intensity]} XP,{" "}
+            {shortRelativeDate(activityToUndo.date).toLowerCase()}
           </p>
           <p className="mt-3 mb-0 text-[15px] leading-relaxed text-ink-soft">
             Se resta esa XP al foco (si lo tenía) y a la categoría, y el nivel

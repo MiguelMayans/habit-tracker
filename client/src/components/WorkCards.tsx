@@ -116,14 +116,15 @@ export function LeadPoster({
 
       <p className="poster-kicker">
         <WorkKindIcon kind={w.kind} className="h-4 w-4" />
-        {KIND_LABEL[w.kind].one} · {last}
+        <span>{KIND_LABEL[w.kind].one}</span>
+        <span className="opacity-75">{last}</span>
         <Percent work={w} />
       </p>
 
       <div className="relative mt-auto">
         <h3 className="display m-0 text-[27px] leading-[1.05] text-balance">{w.title}</h3>
         {w.tagline && (
-          <p className="display mt-1 mb-0 text-[15px] leading-snug italic opacity-85">
+          <p className="mt-1.5 mb-0 text-[14.5px] leading-snug font-medium opacity-90">
             {w.tagline}
           </p>
         )}
@@ -132,7 +133,7 @@ export function LeadPoster({
           <div className="min-w-0 flex-1">
             {j.next ? (
               <p className="m-0 mb-2 text-[13px] leading-snug">
-                <span className="opacity-70">Siguiente · </span>
+                <span className="block text-[11.5px] font-bold opacity-70">Siguiente</span>
                 <span className="font-semibold">{j.next.title}</span>
               </p>
             ) : j.total > 0 ? (
@@ -160,8 +161,8 @@ export function SmallPoster({ work: w, onSession }: { work: Work; onSession: () 
       <PosterLink work={w} />
 
       <p className="poster-kicker">
-        <WorkKindIcon kind={w.kind} className="h-4 w-4" />
-        {KIND_LABEL[w.kind].one}
+        <WorkKindIcon kind={w.kind} className="h-4 w-4 shrink-0" />
+        <span className="min-w-0 truncate">{KIND_LABEL[w.kind].one}</span>
         <Percent work={w} />
       </p>
 
@@ -171,9 +172,11 @@ export function SmallPoster({ work: w, onSession }: { work: Work; onSession: () 
           {j.next?.title ?? w.progress ?? w.tagline ?? ""}
         </p>
         <Trail work={w} />
-        <div className="mt-2.5 flex items-center justify-between gap-2">
+        {/* On a narrow phone half a row cannot hold both: the button drops
+            to its own line, still at the right. */}
+        <div className="mt-2.5 flex flex-wrap items-center justify-between gap-x-2 gap-y-1.5">
           <span className="text-[12px] font-semibold whitespace-nowrap tabular-nums opacity-85">{text}</span>
-          <SessionButton work={w} onSession={onSession} className="relative" />
+          <SessionButton work={w} onSession={onSession} className="relative ml-auto" />
         </div>
       </div>
     </li>
@@ -204,7 +207,7 @@ export function QueuedWorkRow({
           <span className="display line-clamp-2 text-[18px] leading-tight">{w.title}</span>
           <span className="mt-0.5 block truncate text-[13px] text-ink-soft">
             {KIND_LABEL[w.kind].one}
-            {count > 0 && ` · ${count} hitos`}
+            {count > 0 && `, ${count} hitos`}
           </span>
         </span>
       </Link>

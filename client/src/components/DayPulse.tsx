@@ -88,7 +88,7 @@ export function DayPulse({
         )}
       </span>
       <div>
-        <p className="display m-0 text-[15px] leading-none italic opacity-80">Hoy</p>
+        <p className="m-0 text-[13px] leading-none font-semibold opacity-75">Hoy</p>
         <p className="display mt-1 mb-0 text-[21px] leading-snug">{line}</p>
       </div>
     </section>

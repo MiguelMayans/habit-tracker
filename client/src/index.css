@@ -1,30 +1,33 @@
 @import "tailwindcss";
 
 /* ------------------------------------------------------------------ *
- * Calm.
+ * Arriving somewhere (12 Dec 2026).
  *
- * The app used to speak Persona: pure black, hard shadows, skewed panels,
- * rays, slams. It was fun to build and too loud to live with — the one thing
- * this app is for is a few quiet seconds a day, and it was shouting. The
- * Persona look is archived intact in the `v1.1-persona` tag.
+ * Every screen opens like reaching a new area in a game: its landscape edge
+ * to edge, and the name of the place set large across it, widening as you
+ * arrive. Around that, everything stays quiet: a cool haze for ground, tinted
+ * by the place you are in; indigo ink; one variable face that goes from
+ * condensed (figures) to wide (the names of places) and a very legible one
+ * for reading. What you touch answers with a spring; nothing follows the
+ * scroll.
  *
- * Now: a flat, very light sand under cream paper; warm charcoal ink, never
- * pure black; hairlines instead of shadows; one rounded modern sans in
- * sentence case; colour only as small accents; motion as short, soft fades.
- * See docs/DESIGN.md, "Dirección visual".
+ * Before: cream paper, a soft serif and a terracotta button (Nov–Dec 2026),
+ * which is the look every generated app has now; before that, Persona
+ * (tag v1.1-persona). See docs/DESIGN.md, "Dirección visual".
  * ------------------------------------------------------------------ */
 
 @theme {
-  /* Surfaces. */
-  --color-sand: #f2ebe0;
-  --color-paper: #faf6ee;
-  --color-line: #e4d9c9;
-  --color-mist: #eae1d3;
+  /* Surfaces: the ground (a cool haze, tinted by the place: --place), the
+     paper raised on it, its lines. */
+  --color-sand: #e9ecf3;
+  --color-paper: #f8f9fc;
+  --color-line: #d3d8e6;
+  --color-mist: #dde1ec;
 
-  /* Ink: warm charcoal, and two softer steps for secondary text. */
-  --color-ink: #241e1b;
-  --color-ink-soft: #6c645a;
-  --color-ink-faint: #a59c90;
+  /* Ink: deep indigo, and two softer steps for secondary text. */
+  --color-ink: #1b1d33;
+  --color-ink-soft: #565a76;
+  --color-ink-faint: #8f93ad;
 
   /* Category colours — vermilion, violet, raspberry, saffron, emerald:
      full-blooded, because each one now fills its own poster on the home
@@ -40,43 +43,53 @@
      terracotta as Cuerpo, which is the warmest thing in the palette. */
   --color-warn: #b8462f;
 
-  --font-sans: "Figtree", ui-sans-serif, system-ui, sans-serif;
-  /* For the few words that set the tone — the greeting, screen titles, the
-     day's figure: a soft serif, so the app has a voice and not only a grid. */
-  --font-serif: "Fraunces", ui-serif, Georgia, serif;
+  /* Reading: made to be read at a glance, with shapes of its own. */
+  --font-sans: "Atkinson Hyperlegible Next", ui-sans-serif, system-ui, sans-serif;
+  /* The voice: one variable face, wide for the names of places and
+     condensed for figures (font-stretch 50–150 %). */
+  --font-display: "Anybody", ui-sans-serif, system-ui, sans-serif;
+
+  /* Springs (CSS linear()): what you touch gives and comes back with a
+     little overshoot, instead of easing in and out like a slide. */
+  --ease-spring: linear(0, 0.034 2%, 0.13 4.5%, 0.4 10%, 0.69 16%, 0.89 22%, 1.01 28%, 1.07 34%, 1.085 39%, 1.075 45%, 1.04 54%, 1.01 64%, 0.995 75%, 1);
+  --ease-pop: linear(0, 0.06 3%, 0.25 8%, 0.6 15%, 0.95 22%, 1.15 29%, 1.2 34%, 1.17 40%, 1.06 50%, 0.98 60%, 0.96 67%, 0.985 78%, 1.005 88%, 1);
 }
 
 html {
-  background: var(--color-sand);
+  /* The place you are in tints the ground (lib/placeTint.ts sets --place on
+     each screen): Cuerpo's is warm, the Refuge's violet, the home's the
+     colour of the hour. Going from one to another, the ground changes with
+     you. */
+  --place: #4b4f8a;
+  background-color: color-mix(in oklab, var(--place) 6%, var(--color-sand));
+  transition: background-color 0.7s ease;
   /* Reserve the scrollbar's room even on short screens: otherwise, on a
      desktop, the page narrows when it appears and everything centred —
      the bottom bar included — jumps sideways between screens. */
   scrollbar-gutter: stable;
 
-  /* The light of the hour (data-daypart, set in App.tsx): warm peach in
-     the morning, honey in the afternoon, lavender at dusk, a cool grey at
-     night. Only ever a tint on the sand. */
-  --glow: #f4d8bd;
-  --glow-2: #dfe6d6;
+  /* The light of the hour, at night (data-daypart, set in App.tsx). */
+  --glow: #14505a;
+  --glow-2: #342c78;
 }
 
-/* ---- Night (lib/theme.ts): the app's own look, and the default ----
+/* ---- Night (lib/theme.ts), one tap away on the home ----
  *
- * A deep aubergine night with two slow pools of coloured light behind
- * everything, so the posters and the bands of colour glow instead of sitting
- * on cream. Every surface and every line is drawn from these tokens, so
- * swapping them is the whole theme; whatever sits on a colour of its own
- * (a poster, a band, a lit button) keeps cream words through a local reset,
- * below. The sand-and-paper look stays one tap away, on the home.
+ * A deep indigo night, its stars printed on it and the light of the hour
+ * along the horizon. Every surface and every line is drawn from these
+ * tokens, so swapping them is the whole theme; whatever sits on a colour of
+ * its own (a poster, a band, a lit button) keeps light words through a local
+ * reset, below.
  */
 html[data-theme="dark"] {
-  --color-sand: #11142e;
-  --color-paper: #1a1e42;
-  --color-line: #2d3262;
-  --color-mist: #232853;
-  --color-ink: #f5f0e8;
-  --color-ink-soft: #bcbad6;
-  --color-ink-faint: #8886ae;
+  --color-sand: #0f1126;
+  --color-paper: #191c3a;
+  --color-line: #2b2f57;
+  --color-mist: #22264a;
+  --color-ink: #eef0fa;
+  --color-ink-soft: #b5b9d6;
+  --color-ink-faint: #8085a8;
+  background-color: color-mix(in oklab, var(--place) 12%, var(--color-sand));
   --color-warn: #ff8f6b;
   /* The light along the horizon, and the one high up. */
   --glow: #14505a;
@@ -183,7 +196,8 @@ html[data-theme="dark"] .night-sky {
 .home-hero,
 .place-hero,
 .place-head,
-.card-ink,
+.hud,
+.stratum,
 .btn-accent,
 .pick-on,
 .nav-log,
@@ -191,36 +205,12 @@ html[data-theme="dark"] .night-sky {
 .mission-check,
 .icon-pick[aria-checked="true"],
 .kind-pick[aria-checked="true"] {
-  --color-paper: #faf6ee;
-  --color-ink: #241e1b;
-}
-
-html[data-theme="dark"] .card-ink {
-  background: linear-gradient(140deg, #2c2640, #1f1b2e);
-  box-shadow:
-    0 1px 0 rgb(255 255 255 / 0.08) inset,
-    0 18px 36px -20px rgb(0 0 0 / 0.8);
+  --color-paper: #f8f9fc;
+  --color-ink: #1b1d33;
 }
 
 html[data-theme="dark"] .card {
-  box-shadow:
-    0 1px 0 rgb(255 255 255 / 0.06) inset,
-    0 14px 30px -18px rgb(0 0 0 / 0.7);
-}
-
-html:not([data-theme="dark"])[data-daypart="afternoon"] {
-  --glow: #f2dfae;
-  --glow-2: #e6d9c8;
-}
-
-html:not([data-theme="dark"])[data-daypart="evening"] {
-  --glow: #e7d5e2;
-  --glow-2: #ead8c6;
-}
-
-html:not([data-theme="dark"])[data-daypart="night"] {
-  --glow: #d9dce6;
-  --glow-2: #e3dbe3;
+  box-shadow: 0 1px 0 rgb(255 255 255 / 0.05) inset;
 }
 
 /* No background on body: the sand lives on html, so the light below
@@ -233,30 +223,20 @@ body {
   -webkit-tap-highlight-color: transparent;
 }
 
-/* Two soft pools of light behind everything, fixed so they stay put while
-   the content scrolls over them. Flat sand alone read as a blank page. */
+/* The place's light along the horizon, still: the haze gathers more of its
+   colour towards the foot of the screen, behind the bar. */
 body::before {
   content: "";
   position: fixed;
   inset: 0;
   z-index: -1;
   pointer-events: none;
-  background:
-    radial-gradient(80% 55% at 92% -6%, var(--glow), transparent 72%),
-    radial-gradient(75% 50% at -15% 104%, var(--glow-2), transparent 72%);
-  transition: background 1s ease;
-  /* The light is never quite still: it drifts, slower than you can follow. */
-  animation: drift 38s ease-in-out infinite alternate;
+  background: radial-gradient(140% 46% at 50% 108%, color-mix(in oklab, var(--place) 22%, transparent), transparent 72%);
+  transition: background 0.7s ease;
 }
 
-@keyframes drift {
-  to {
-    transform: translate3d(-4%, 3%, 0) scale(1.14);
-  }
-}
-
-/* Paper grain: a still print texture over the light, so the flat colours
-   read as ink on paper rather than pixels. */
+/* A fine grain, at night only: on the indigo it keeps the dark from
+   banding. By day the haze is clean. */
 body::after {
   content: "";
   position: fixed;
@@ -264,7 +244,7 @@ body::after {
   z-index: -1;
   pointer-events: none;
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.18 0 0 0 0 0.16 0 0 0 0 0.14 0 0 0 0.55 0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E");
-  opacity: 0.09;
+  opacity: 0;
 }
 
 #root {
@@ -285,12 +265,63 @@ label {
   outline-offset: 2px;
 }
 
-/* Titles in the serif: soft, a touch tight, never bold. */
+/* The voice: Anybody, heavy and a little wide. Names of places go wider
+   still (.title-card), figures narrower (.figure). Never in italics. */
 .display {
-  font-family: var(--font-serif);
-  font-weight: 500;
-  font-variation-settings: "SOFT" 100;
-  letter-spacing: -0.015em;
+  font-family: var(--font-display);
+  font-weight: 780;
+  font-stretch: 106%;
+  letter-spacing: -0.02em;
+}
+
+/* Figures (levels, percentages, the day): the same voice, condensed, so a
+   big number stays a block and not a sprawl. */
+.figure {
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-stretch: 74%;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.01em;
+}
+
+/* The name of the place you have just reached, like a new area in a game:
+   it arrives narrow and faint and opens out to its width, with a spring.
+   Once per arrival: the screen's one moment. A long name opens out less
+   (--stretch), so it still fits. */
+/* Half a row is narrow: there the words run condensed, so a long one
+   ("Remastered") still fits on its line. */
+.poster-small .display {
+  font-stretch: 88%;
+  overflow-wrap: break-word;
+}
+
+.title-card {
+  font-family: var(--font-display);
+  font-weight: 860;
+  font-stretch: var(--stretch, 118%);
+  letter-spacing: -0.025em;
+  line-height: 0.92;
+  overflow-wrap: break-word;
+  animation: title-open 0.9s var(--ease-spring) backwards;
+}
+
+/* A one-word title card that never leaves its place: as large as asked
+   (--size), and smaller only when its container — the head, or the column
+   beside the day's figure — is too narrow for the word (--em, the word's
+   width in em; lib/titleFit.ts). */
+.title-fit {
+  font-size: min(var(--size), 100cqi / var(--em));
+}
+
+@keyframes title-open {
+  from {
+    opacity: 0;
+    font-stretch: 58%;
+    letter-spacing: 0.04em;
+  }
+  35% {
+    opacity: 1;
+  }
 }
 
 /* The pieces live in the components layer, so a Tailwind utility on the
@@ -303,19 +334,16 @@ label {
   .card {
     background: var(--color-paper);
     border: 1px solid var(--color-line);
-    border-radius: 20px;
-    box-shadow:
-      0 1px 2px rgb(46 42 37 / 0.04),
-      0 10px 28px -16px rgb(46 42 37 / 0.14);
+    border-radius: 18px;
   }
 
   /* Something that can be tapped gives a little under the finger. */
   .press {
-    transition: transform 0.18s cubic-bezier(0.2, 0.7, 0.2, 1);
+    transition: transform 0.55s var(--ease-spring);
   }
 
   .press:active {
-    transform: scale(0.985);
+    transform: scale(0.97);
   }
 
   /* A tinted circle holding an icon, in the colour passed as --accent. */
@@ -357,12 +385,12 @@ label {
     font-weight: 600;
     transition:
       opacity 0.15s ease,
-      transform 0.15s ease,
+      transform 0.55s var(--ease-spring),
       background-color 0.15s ease;
   }
 
   .btn:not(:disabled):active {
-    transform: scale(0.98);
+    transform: scale(0.95);
   }
 
   .btn:disabled {
@@ -530,7 +558,7 @@ label {
   .field:focus {
     outline: none;
     border-color: var(--color-ink-faint);
-    box-shadow: 0 0 0 4px rgb(46 42 37 / 0.06);
+    box-shadow: 0 0 0 4px rgb(27 29 51 / 0.06);
   }
 
   /* Grows with what you write, instead of a tiny box and a resize handle. */
@@ -588,16 +616,28 @@ label {
 
   /* ---- The bottom bar ---- */
 
+  /* Flush with the foot of the screen, solid paper: its top edge is the
+     horizon the sun of the current place rises on (.nav-sun). */
   .bottom-nav {
     position: fixed;
-    bottom: max(14px, env(safe-area-inset-bottom));
-    left: 50%;
+    right: 0;
+    bottom: 0;
+    left: 0;
     z-index: 40;
-    display: flex;
+    padding-bottom: env(safe-area-inset-bottom);
+    border-top: 1px solid var(--color-line);
+    background: var(--color-paper);
+  }
+
+  .nav-bar {
+    position: relative;
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr 1.4fr;
     align-items: center;
-    gap: 10px;
-    width: min(calc(100% - 32px), 400px);
-    translate: -50% 0;
+    gap: 4px;
+    max-width: 448px;
+    margin: 0 auto;
+    padding: 7px 12px 8px;
   }
 
   /* Day or night (ThemeToggle.tsx): the sun turns in as the moon leaves, and
@@ -611,25 +651,6 @@ label {
       opacity: 0;
       transform: rotate(-90deg) scale(0.4);
     }
-  }
-
-  /* The three places, on frosted glass: what scrolls beneath shows through,
-     blurred. */
-  .nav-pill {
-    position: relative;
-    display: grid;
-    flex: 1;
-    grid-template-columns: repeat(3, 1fr);
-    gap: 2px;
-    padding: 5px;
-    border-radius: 999px;
-    border: 1px solid var(--color-line);
-    background: color-mix(in srgb, var(--color-paper) 62%, transparent);
-    -webkit-backdrop-filter: blur(18px) saturate(1.4);
-    backdrop-filter: blur(18px) saturate(1.4);
-    box-shadow:
-      0 1px 0 rgb(255 255 255 / 0.6) inset,
-      0 10px 30px -10px rgb(46 42 37 / 0.18);
   }
 
   /* Dialogs live inside <main>, whose stacking context caps their z-index:
@@ -657,67 +678,91 @@ label {
     position: relative;
     display: grid;
     justify-items: center;
-    gap: 2px;
-    padding: 6px 4px;
-    border-radius: 999px;
+    gap: 3px;
+    padding: 5px 0 3px;
     color: var(--color-ink-faint);
-    font-size: 11px;
-    font-weight: 600;
+    font-size: 11.5px;
+    font-weight: 700;
     transition:
-      color 0.25s ease,
-      background-color 0.25s ease,
-      transform 0.25s cubic-bezier(0.34, 1.5, 0.64, 1);
+      color 0.3s ease,
+      transform 0.55s var(--ease-spring);
   }
 
   .nav-tab:active {
-    transform: scale(0.94);
+    transform: scale(0.9);
   }
 
   .nav-tab[aria-current="page"] {
-    color: var(--color-paper);
+    color: var(--color-ink);
   }
 
   .nav-tab[aria-current="page"] > :first-child {
-    animation: pop 0.4s cubic-bezier(0.34, 1.5, 0.64, 1);
+    animation: pop 0.5s var(--ease-pop);
   }
 
-  /* Where you are: one ink pill that slides from tab to tab with a little
-     overshoot, instead of a highlight that blinks from one to the next. */
-  .nav-glider {
+  /* Where you are: the top half of a sun, standing on the bar's edge over
+     the current tab, in the colour of the place, with its glow. It slides
+     along the horizon to the next tab with a little overshoot. */
+  .nav-sun {
     position: absolute;
-    top: 5px;
-    bottom: 5px;
-    left: 5px;
-    width: calc((100% - 14px) / 3);
-    border-radius: 999px;
-    background: var(--color-ink);
-    box-shadow: 0 6px 14px -8px rgb(36 30 27 / 0.7);
-    translate: calc(var(--place) * (100% + 2px)) 0;
-    transition: translate 0.45s cubic-bezier(0.34, 1.35, 0.64, 1);
+    top: -14px;
+    left: calc(12px + var(--tab) * ((100% - 36px) / 4.4 + 4px) + (100% - 36px) / 8.8);
+    width: 28px;
+    height: 14px;
+    margin-left: -14px;
+    overflow: hidden;
+    filter: drop-shadow(0 0 7px color-mix(in oklab, var(--place) 75%, transparent));
+    transition: left 0.75s var(--ease-pop);
   }
 
-  .nav-log {
-    display: grid;
-    flex-shrink: 0;
-    place-items: center;
-    width: 60px;
-    height: 60px;
+  .nav-sun::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 28px;
+    height: 28px;
     border-radius: 999px;
-    background:
-      radial-gradient(90% 90% at 28% 22%, #f08a5a, transparent 62%),
-      linear-gradient(140deg, var(--color-cuerpo), #9c3423);
+    background: var(--place);
+    transition: background-color 0.7s ease;
+    animation: sun-rise 0.8s var(--ease-spring) backwards;
+  }
+
+  @keyframes sun-rise {
+    from {
+      transform: translateY(14px);
+    }
+  }
+
+  /* The main action, wide, in the colour of the place you are in. */
+  .nav-log {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    height: 46px;
+    border-radius: 15px;
+    background: color-mix(in oklab, var(--place) 86%, black);
     color: var(--color-paper);
-    box-shadow:
-      0 1px 0 rgb(255 255 255 / 0.35) inset,
-      0 14px 26px -10px rgb(156 52 35 / 0.75);
+    font-size: 14px;
+    font-weight: 700;
     transition:
-      transform 0.3s cubic-bezier(0.34, 1.5, 0.64, 1),
+      transform 0.55s var(--ease-spring),
+      background-color 0.7s ease,
       opacity 0.2s ease;
   }
 
-  /* Pressed, the plus turns as it gives. */
+  .nav-log > svg {
+    transition: transform 0.6s var(--ease-pop);
+  }
+
+  /* Pressed, it gives and the plus turns. */
   .nav-log:active {
-    transform: scale(0.9) rotate(90deg);
+    transform: scale(0.94);
+  }
+
+  .nav-log:active > svg {
+    transform: rotate(90deg);
   }
 
   .nav-log[aria-current="page"] {
@@ -825,6 +870,121 @@ label {
     display: none;
   }
 
+  /* The app's name on the home: small, wide and heavy, like a studio's mark
+     on a title screen. */
+  .brand {
+    font-family: var(--font-display);
+    font-size: 15px;
+    font-weight: 820;
+    font-stretch: 128%;
+    letter-spacing: -0.01em;
+    opacity: 0.92;
+  }
+
+  /* Today, as the ground under the home's sky: a dark band edge to edge
+     straight under the scene, like the strip along the foot of a game's
+     screen, with the day's figure and the rhythm of the last month. */
+  .hud {
+    position: relative;
+    margin: 0 -20px 6px;
+    padding: 14px 20px 15px;
+    background: #15172b;
+    color: var(--color-paper);
+  }
+
+  html[data-theme="dark"] .hud {
+    background: #1c1f42;
+  }
+
+  /* "Your life, in levels" as layers of land (PlaceStratum.tsx): each place a
+     band in its colour, lit a little from above, cut along the top by its own
+     skyline, which overlaps the band above it — five strata, one landscape. */
+  .strata {
+    margin: 0 -20px;
+    padding: 0;
+    list-style: none;
+  }
+
+  .stratum {
+    --band: color-mix(in oklab, var(--accent) 74%, black);
+    --band-top: color-mix(in oklab, var(--accent) 88%, black);
+    position: relative;
+  }
+
+  /* The skyline overlaps the band above deeper than its lowest valley, so
+     nothing of the page shows through between two layers. */
+  .stratum + .stratum {
+    margin-top: -24px;
+  }
+
+  /* Only the drawn land catches a tap: through the sky between two peaks
+     you are still touching the band above. */
+  .stratum-edge {
+    display: block;
+    width: 100%;
+    height: 30px;
+    margin-bottom: -1px;
+    fill: var(--band-top);
+    pointer-events: none;
+  }
+
+  .stratum-edge > path {
+    pointer-events: visiblePainted;
+  }
+
+  .stratum-body {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-height: 96px;
+    padding: 4px 20px 26px;
+    background: linear-gradient(180deg, var(--band-top), var(--band) 80%);
+    color: var(--color-paper);
+    text-shadow: 0 1px 8px color-mix(in oklab, var(--accent) 30%, black);
+  }
+
+  .stratum-body > :not(a) {
+    pointer-events: none;
+  }
+
+  .stratum-body button {
+    pointer-events: auto;
+  }
+
+  .stratum-name {
+    font-family: var(--font-display);
+    font-size: 31px;
+    font-weight: 830;
+    font-stretch: 116%;
+    line-height: 0.95;
+    letter-spacing: -0.025em;
+  }
+
+  .stratum-meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 3px 9px;
+    margin: 8px 0 0;
+    font-size: 13px;
+    font-weight: 600;
+    line-height: 1.3;
+  }
+
+  /* On opening the app they rise into place one after another, from the
+     top layer down, with a spring. */
+  @keyframes stratum-rise {
+    from {
+      opacity: 0;
+      transform: translateY(44px);
+    }
+  }
+
+  .stratum.settle {
+    animation: stratum-rise 0.85s calc(var(--delay, 0s)) var(--ease-spring) backwards;
+  }
+
   /* The home's head (CategoriesPage.tsx): the sky of the hour, edge to
      edge, with the date and the greeting set on it. */
   .home-hero {
@@ -833,12 +993,12 @@ label {
     flex-direction: column;
     min-height: 384px;
     margin: 0 -20px;
-    padding: max(18px, env(safe-area-inset-top)) 20px 72px;
+    padding: max(18px, env(safe-area-inset-top)) 20px 26px;
     overflow: hidden;
-    border-radius: 0 0 34px 34px;
+    container-type: inline-size;
     color: var(--color-paper);
     background: var(--color-ink);
-    text-shadow: 0 1px 12px rgb(20 16 14 / 0.5);
+    text-shadow: 0 1px 12px rgb(12 13 30 / 0.5);
   }
 
   .home-hero::after {
@@ -848,10 +1008,10 @@ label {
     pointer-events: none;
     background: linear-gradient(
       180deg,
-      rgb(20 16 14 / 0.2),
+      rgb(12 13 30 / 0.2),
       transparent 22%,
       transparent 45%,
-      rgb(20 16 14 / 0.5)
+      rgb(12 13 30 / 0.5)
     );
   }
 
@@ -907,7 +1067,7 @@ label {
     border-radius: 999px;
     background: var(--color-paper);
     border: 2px solid var(--color-ink);
-    box-shadow: 0 2px 8px rgb(46 42 37 / 0.2);
+    box-shadow: 0 2px 8px rgb(27 29 51 / 0.2);
   }
 
   .range::-moz-range-thumb {
@@ -933,7 +1093,7 @@ label {
     background: var(--color-ink);
     box-shadow:
       0 1px 0 rgb(255 255 255 / 0.18) inset,
-      0 22px 36px -22px rgb(43 37 33 / 0.75);
+      0 22px 36px -22px rgb(27 29 51 / 0.75);
     transition: transform 0.2s cubic-bezier(0.2, 0.7, 0.2, 1);
   }
 
@@ -1034,6 +1194,36 @@ label {
     animation: art-shoot 13s linear infinite;
   }
 
+  /* Under the sea (motif «diver»): the diver's breath goes up, a bubble at a
+     time, and the light from the surface comes and goes. */
+  @keyframes art-rise {
+    0% {
+      opacity: 0;
+      transform: translateY(10px);
+    }
+    20% {
+      opacity: 0.8;
+    }
+    100% {
+      opacity: 0;
+      transform: translateY(-34px);
+    }
+  }
+
+  .art-alive .art-bubble {
+    animation: art-rise 5.2s ease-out infinite;
+  }
+
+  @keyframes art-rays {
+    50% {
+      opacity: 0.5;
+    }
+  }
+
+  .art-alive .art-rays {
+    animation: art-rays 8s ease-in-out infinite;
+  }
+
   /* The scrim: nothing at the top, ink at the foot. */
   .poster::after,
   .work-hero::after {
@@ -1043,11 +1233,11 @@ label {
     pointer-events: none;
     background: linear-gradient(
       180deg,
-      rgb(20 16 14 / 0.22),
+      rgb(12 13 30 / 0.22),
       transparent 24%,
       transparent 38%,
-      rgb(20 16 14 / 0.42) 68%,
-      rgb(20 16 14 / 0.72)
+      rgb(12 13 30 / 0.42) 68%,
+      rgb(12 13 30 / 0.72)
     );
   }
 
@@ -1055,7 +1245,7 @@ label {
      and the scene stays a scene. */
   .poster,
   .work-hero {
-    text-shadow: 0 1px 10px rgb(20 16 14 / 0.55);
+    text-shadow: 0 1px 10px rgb(12 13 30 / 0.55);
   }
 
   /* What sits on a poster rides above the scrim; the link that makes the
@@ -1095,6 +1285,10 @@ label {
     border-radius: 22px;
   }
 
+  .poster-small .poster-pct {
+    font-size: 19px;
+  }
+
   /* An odd one out at the end takes the whole row instead of leaving a hole. */
   .poster-small:last-child:nth-child(odd) {
     grid-column: span 2;
@@ -1111,16 +1305,17 @@ label {
     font-size: 12px;
     font-weight: 600;
     letter-spacing: 0.02em;
-    text-shadow: 0 1px 8px rgb(20 16 14 / 0.5);
+    text-shadow: 0 1px 8px rgb(12 13 30 / 0.5);
   }
 
   /* How much of the way is behind, in the poster's far corner
-     (WorkCards.tsx): a figure in the serif, its sign small beside it. */
+     (WorkCards.tsx): a condensed figure, its sign small beside it. */
   .poster-pct {
     margin-left: auto;
-    font-family: var(--font-serif);
-    font-size: 19px;
-    font-weight: 500;
+    font-family: var(--font-display);
+    font-size: 22px;
+    font-weight: 820;
+    font-stretch: 76%;
     line-height: 1;
     letter-spacing: 0;
     font-variant-numeric: tabular-nums;
@@ -1136,9 +1331,10 @@ label {
   /* The same figure on the work's own screen, large: the one number there. */
   .hero-pct {
     margin: 0;
-    font-family: var(--font-serif);
-    font-size: 52px;
-    font-weight: 400;
+    font-family: var(--font-display);
+    font-size: 64px;
+    font-weight: 840;
+    font-stretch: 72%;
     line-height: 0.8;
     font-variant-numeric: tabular-nums;
   }
@@ -1151,8 +1347,8 @@ label {
     min-height: 34px;
     padding: 0 13px;
     border-radius: 999px;
-    border: 1px solid rgb(251 248 242 / 0.34);
-    background: rgb(251 248 242 / 0.18);
+    border: 1px solid rgb(248 249 252 / 0.34);
+    background: rgb(248 249 252 / 0.18);
     color: var(--color-paper);
     font-size: 13px;
     font-weight: 600;
@@ -1166,7 +1362,7 @@ label {
 
   .glass-chip:active {
     transform: scale(0.94);
-    background: rgb(251 248 242 / 0.32);
+    background: rgb(248 249 252 / 0.32);
   }
 
   /* How far along: one segment per milestone, lit as they are reached. */
@@ -1180,7 +1376,7 @@ label {
     height: 4px;
     min-width: 2px;
     border-radius: 999px;
-    background: rgb(251 248 242 / 0.28);
+    background: rgb(248 249 252 / 0.28);
     transition: background-color 0.4s ease;
   }
 
@@ -1195,7 +1391,7 @@ label {
 
   @keyframes trail-in {
     from {
-      background: rgb(251 248 242 / 0.28);
+      background: rgb(248 249 252 / 0.28);
       transform: scaleX(0.2);
     }
   }
@@ -1228,7 +1424,7 @@ label {
     height: 58px;
     overflow: hidden;
     border-radius: 16px;
-    box-shadow: 0 10px 18px -12px rgb(43 37 33 / 0.7);
+    box-shadow: 0 10px 18px -12px rgb(27 29 51 / 0.7);
   }
 
   /* Finished things: a wall of small square posters. */
@@ -1252,8 +1448,8 @@ label {
     transform: scale(0.96);
   }
 
-  /* A work's own screen: its scene edge to edge across the top, rounded
-     only at the foot, where the page begins. */
+  /* A work's own screen: its scene edge to edge across the top, square: the
+     head is the world, not a card. */
   .work-hero {
     position: relative;
     display: flex;
@@ -1261,10 +1457,9 @@ label {
     min-height: 430px;
     padding: max(16px, env(safe-area-inset-top)) 20px 24px;
     overflow: hidden;
-    border-radius: 0 0 32px 32px;
+    container-type: inline-size;
     color: var(--color-paper);
     background: var(--color-ink);
-    box-shadow: 0 26px 40px -30px rgb(43 37 33 / 0.8);
   }
 
   /* The work's colour on its own screen. At night it is lifted towards
@@ -1388,9 +1583,10 @@ label {
     display: block;
     margin-bottom: 2px;
     color: var(--accent);
-    font-family: var(--font-serif);
-    font-size: 15px;
-    font-style: italic;
+    font-family: var(--font-display);
+    font-size: 14px;
+    font-weight: 760;
+    font-stretch: 112%;
     line-height: 1.1;
   }
 
@@ -1405,7 +1601,7 @@ label {
 
   .trail-next + .trail-title {
     padding-top: 0;
-    font-family: var(--font-serif);
+    font-family: var(--font-display);
     font-variation-settings: "SOFT" 100;
     font-size: 21px;
     line-height: 1.15;
@@ -1468,7 +1664,7 @@ label {
     width: 34px;
     height: 34px;
     border-radius: 999px;
-    box-shadow: 0 0 0 1px rgb(46 42 37 / 0.12);
+    box-shadow: 0 0 0 1px rgb(27 29 51 / 0.12);
     transition: box-shadow 0.15s ease;
   }
 
@@ -1627,7 +1823,7 @@ label {
 
   .composer:focus-within {
     border-color: var(--color-ink-faint);
-    box-shadow: 0 0 0 5px rgb(46 42 37 / 0.05);
+    box-shadow: 0 0 0 5px rgb(27 29 51 / 0.05);
   }
 
   /* A smaller chip, for rows of filters that should not eat the screen. */
@@ -1720,7 +1916,7 @@ label {
   }
 
   .day-bar[data-today="true"] > i {
-    box-shadow: 0 0 0 1.5px rgb(251 248 242 / 0.8);
+    box-shadow: 0 0 0 1.5px rgb(248 249 252 / 0.8);
   }
 
   .day-bar[aria-pressed="true"] > i {
@@ -1765,7 +1961,7 @@ label {
   /* A toast (Toaster.tsx): one dark line just above the bottom bar. */
   .toast {
     position: fixed;
-    bottom: calc(max(14px, env(safe-area-inset-bottom)) + 76px);
+    bottom: calc(env(safe-area-inset-bottom) + 74px);
     left: 50%;
     z-index: 45;
     display: flex;
@@ -1778,7 +1974,7 @@ label {
     background: var(--color-ink);
     color: var(--color-paper);
     font-size: 14px;
-    box-shadow: 0 12px 28px -12px rgb(43 37 33 / 0.6);
+    box-shadow: 0 12px 28px -12px rgb(27 29 51 / 0.6);
     translate: -50% 0;
     animation: sheet-in 0.28s cubic-bezier(0.2, 0.7, 0.2, 1);
   }
@@ -1793,7 +1989,7 @@ label {
   }
 
   .toast-action:active {
-    background: rgb(251 248 242 / 0.1);
+    background: rgb(248 249 252 / 0.1);
   }
 
   /* Autumn leaves (AutumnLeaves.tsx): each drifts down from above the
@@ -1877,16 +2073,6 @@ label {
 
   .sun-in {
     animation: sun-in 0.9s cubic-bezier(0.2, 0.7, 0.2, 1) backwards;
-  }
-
-  /* The ink card: the one dark surface, the anchor of the home. */
-  .card-ink {
-    position: relative;
-    overflow: hidden;
-    border-radius: 24px;
-    background: var(--color-ink);
-    color: var(--color-paper);
-    box-shadow: 0 18px 36px -20px rgb(46 42 37 / 0.6);
   }
 
   /* Bars fill from empty when they arrive. */
@@ -1974,69 +2160,9 @@ label {
     }
   }
 
-  /* ---- Places (PlacePoster.tsx, LevelSun.tsx, PlaceHead.tsx) ---- */
+  /* ---- Places (PlaceStratum.tsx, LevelSun.tsx, PlaceHead.tsx) ---- */
 
-  /* The five places of the home, as a wall of posters: two to a row, with
-     the middle one — Corazón, the sea — across the whole width. Mountains
-     and a forest above it, dunes and a city below. */
-  .place-grid {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 12px;
-    margin: 0;
-    padding: 0;
-    list-style: none;
-  }
-
-  .place {
-    min-height: 188px;
-    padding: 12px 12px 13px 14px;
-    background: color-mix(in oklab, var(--accent) 70%, black);
-    box-shadow:
-      0 1px 0 rgb(255 255 255 / 0.22) inset,
-      0 22px 30px -22px color-mix(in oklab, var(--accent) 70%, black);
-    text-shadow: 0 1px 10px color-mix(in oklab, var(--accent) 30%, black);
-    transition: transform 0.25s cubic-bezier(0.34, 1.5, 0.64, 1);
-  }
-
-  .place-grid > :nth-child(3):nth-last-child(3) {
-    grid-column: span 2;
-    min-height: 152px;
-  }
-
-  /* The shade under the words is the place's own colour, not ink. */
-  .place::after {
-    background: linear-gradient(
-      180deg,
-      transparent 30%,
-      color-mix(in oklab, var(--accent) 36%, black)
-    );
-    opacity: 0.8;
-  }
-
-  .place-name {
-    font-size: 24px;
-    line-height: 1;
-  }
-
-  .place-grid > :nth-child(3):nth-last-child(3) .place-name {
-    font-size: 30px;
-  }
-
-  /* Whose place it is: its mark, on glass. */
-  .place-icon {
-    display: grid;
-    place-items: center;
-    width: 34px;
-    height: 34px;
-    border-radius: 999px;
-    border: 1px solid rgb(251 248 242 / 0.32);
-    background: rgb(251 248 242 / 0.16);
-    -webkit-backdrop-filter: blur(8px);
-    backdrop-filter: blur(8px);
-  }
-
-  /* Logging here without leaving the home. */
+  /* Logging in a place without leaving the home (PlaceStratum.tsx). */
   .place-add {
     position: relative;
     display: grid;
@@ -2045,9 +2171,9 @@ label {
     width: 40px;
     height: 40px;
     border-radius: 999px;
-    border: 1px solid rgb(251 248 242 / 0.42);
-    background: rgb(251 248 242 / 0.22);
-    color: #faf6ee;
+    border: 1px solid rgb(248 249 252 / 0.42);
+    background: rgb(248 249 252 / 0.22);
+    color: #f8f9fc;
     -webkit-backdrop-filter: blur(10px) saturate(1.3);
     backdrop-filter: blur(10px) saturate(1.3);
     transition:
@@ -2064,8 +2190,8 @@ label {
 
   .place-add:active {
     transform: scale(0.86) rotate(90deg);
-    background: var(--orb, #faf6ee);
-    color: var(--orb-ink, #241e1b);
+    background: var(--orb, #f8f9fc);
+    color: var(--orb-ink, #1b1d33);
   }
 
   /* The level, written in the place's sun, with the ring of the level's
@@ -2099,9 +2225,10 @@ label {
     border-radius: 999px;
     color: var(--orb-ink, var(--color-ink));
     background: var(--orb, var(--color-paper));
-    font-family: var(--font-serif);
-    font-size: calc(var(--sun) * 0.56);
-    font-weight: 500;
+    font-family: var(--font-display);
+    font-size: calc(var(--sun) * 0.6);
+    font-weight: 830;
+    font-stretch: 78%;
     font-variant-numeric: tabular-nums;
     line-height: 1;
     text-shadow: none;
@@ -2135,10 +2262,9 @@ label {
     margin: 0 -20px 26px;
     padding: max(16px, env(safe-area-inset-top)) 20px 24px;
     overflow: hidden;
-    border-radius: 0 0 32px 32px;
-    color: #faf6ee;
+    container-type: inline-size;
+    color: #f8f9fc;
     background: color-mix(in oklab, var(--accent) 70%, black);
-    box-shadow: 0 26px 40px -30px color-mix(in oklab, var(--accent) 60%, black);
     text-shadow: 0 1px 12px color-mix(in oklab, var(--accent) 30%, black);
   }
 
@@ -2210,15 +2336,16 @@ label {
   }
 
   .focus-mark > b {
-    font-family: var(--font-serif);
+    font-family: var(--font-display);
     font-size: 19px;
-    font-weight: 500;
+    font-weight: 800;
+    font-stretch: 80%;
     line-height: 1;
   }
 
   .focus-mark[data-done="true"] {
     background: var(--accent);
-    color: #faf6ee;
+    color: #f8f9fc;
   }
 
   .focus-mark[data-new="true"] {
@@ -2327,7 +2454,7 @@ label {
     height: 54px;
     overflow: hidden;
     border-radius: 999px;
-    color: #faf6ee;
+    color: #f8f9fc;
     background: color-mix(in oklab, var(--accent) 70%, black);
     box-shadow: 0 10px 16px -10px color-mix(in oklab, var(--accent) 70%, black);
     transition:
@@ -2384,7 +2511,7 @@ label {
   .chip-accent[aria-checked="true"] {
     border-color: var(--accent);
     background: var(--accent);
-    color: #faf6ee;
+    color: #f8f9fc;
   }
 
   .sparks-lg {
@@ -2404,26 +2531,30 @@ label {
     scroll-margin-block: 104px;
   }
 
-  /* The one action of the screen, docked where the bottom bar usually is. */
+  /* The one action of the screen, in the bottom bar's place and with its
+     look: flush with the foot, solid paper, the horizon line on top. */
   .log-dock {
     position: fixed;
-    bottom: max(14px, env(safe-area-inset-bottom));
-    left: 50%;
+    right: 0;
+    bottom: 0;
+    left: 0;
     z-index: 40;
-    width: min(calc(100% - 32px), 400px);
-    translate: -50% 0;
-    animation: dock-in 0.5s 0.1s cubic-bezier(0.2, 0.8, 0.2, 1) backwards;
+    padding: 9px max(16px, calc((100% - 424px) / 2)) max(10px, env(safe-area-inset-bottom));
+    border-top: 1px solid var(--color-line);
+    background: var(--color-paper);
+    animation: dock-in 0.7s 0.1s var(--ease-spring) backwards;
   }
 
   @keyframes dock-in {
     from {
-      opacity: 0;
-      transform: translateY(24px);
+      transform: translateY(100%);
     }
   }
 
   .log-dock > .btn {
-    min-height: 58px;
+    width: 100%;
+    min-height: 54px;
+    border-radius: 15px;
     font-size: 17px;
   }
 
@@ -2457,7 +2588,7 @@ label {
     min-height: 150px;
     padding: 36px 24px 18px;
     overflow: hidden;
-    color: #faf6ee;
+    color: #f8f9fc;
     background: color-mix(in oklab, var(--accent) 70%, black);
     text-shadow: 0 1px 10px color-mix(in oklab, var(--accent) 30%, black);
   }
@@ -2480,7 +2611,7 @@ label {
     z-index: 1;
   }
 
-  /* What you can log in a place, row by row (PlacePoster.tsx). */
+  /* What you can log in a place, row by row (QuickLogSheet in PlaceStratum.tsx). */
   .quick-rows {
     display: grid;
     margin: 0;
@@ -2522,11 +2653,11 @@ label {
     transform: scale(0.94);
     border-color: transparent;
     background: var(--accent, var(--color-ink));
-    color: #faf6ee;
+    color: #f8f9fc;
   }
 
   .quick-int:not(:disabled):active .sparks > i {
-    background: #faf6ee;
+    background: #f8f9fc;
   }
 
   .quick-int:disabled {

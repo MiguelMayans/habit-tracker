@@ -36,6 +36,8 @@ import { PlaceArt } from "../components/PlaceArt";
 import { LevelSun } from "../components/LevelSun";
 import { CategoryIcon } from "../components/CategoryIcon";
 import { placeVars } from "../lib/workArt";
+import { usePlaceTint } from "../lib/placeTint";
+import { titleFit } from "../lib/titleFit";
 import { vtName } from "../lib/viewTransition";
 
 /** How many activities are listed before cutting off. */
@@ -143,10 +145,10 @@ function FocusTile({
             </span>
             <span className="mt-0.5 block truncate text-[13px] text-ink-soft">
               {f.atMaxLevel
-                ? "Maestría · crear un foco hijo"
+                ? "Maestría: ya puedes crear un foco hijo"
                 : f.frozen
-                  ? "Terminado · crear un foco hijo"
-                  : `${f.currentXp} XP · faltan ${f.xpToNextLevel} para el nivel ${f.level + 1}`}
+                  ? "Terminado. Toca para crear un foco hijo"
+                  : `${f.currentXp} XP, faltan ${f.xpToNextLevel} para el nivel ${f.level + 1}`}
             </span>
           </span>
         </button>
@@ -190,6 +192,7 @@ export function CategoryDetailPage() {
   const [category, setCategory] = useState<Category | null>(
     () => peekCategory(categoryId) ?? null,
   );
+  usePlaceTint(category ? categoryColorVar(category.slug) : undefined);
   const [focuses, setFocuses] = useState<Focus[]>(
     () => peek<Focus[]>(`/categories/${categoryId}/focuses`) ?? [],
   );
@@ -518,7 +521,9 @@ export function CategoryDetailPage() {
               ? "Nivel máximo"
               : `Faltan ${category.xpToNextLevel} XP para el nivel ${category.level + 1}`}
           </p>
-          <h1 className="display m-0 mt-2 text-[46px] leading-[0.95]">{category.name}</h1>
+          <h1 className="title-card title-fit m-0 mt-2" style={titleFit(category.name, 52)}>
+            {category.name}
+          </h1>
           <p className="mt-2.5 mb-0 text-[14px] opacity-90">
             {category.currentXp} XP en total
           </p>
@@ -834,8 +839,8 @@ export function CategoryDetailPage() {
               : activityToUndo.description}
           </p>
           <p className="mt-1 mb-0 text-[13px] text-ink-soft">
-            +{XP_BY_INTENSITY[activityToUndo.intensity]} XP ·{" "}
-            {shortRelativeDate(activityToUndo.date)}
+            +{XP_BY_INTENSITY[activityToUndo.intensity]} XP,{" "}
+            {shortRelativeDate(activityToUndo.date).toLowerCase()}
           </p>
           <p className="mt-3 mb-0 text-[15px] leading-relaxed text-ink-soft">
             Se resta esa XP al foco (si lo tenía) y a la categoría, y el nivel

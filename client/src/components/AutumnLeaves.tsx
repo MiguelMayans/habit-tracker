@@ -12,7 +12,7 @@ function Leaf({ color }: { color: string }) {
       <path
         d="M7.5 19.5c1.8-4.6 3.4-8.8 4.5-13.6"
         fill="none"
-        stroke="rgb(46 42 37 / 0.25)"
+        stroke="rgb(27 29 51 / 0.25)"
         strokeWidth="1"
         strokeLinecap="round"
       />

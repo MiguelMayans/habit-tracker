@@ -36,6 +36,8 @@ import { ErrorPanel } from "../components/ErrorPanel";
 import { StaleNotice } from "../components/StaleNotice";
 import { useOnReturn } from "../lib/useOnReturn";
 import { Collapse } from "../components/Collapse";
+import { usePlaceTint } from "../lib/placeTint";
+import { titleFit } from "../lib/titleFit";
 
 /** How long the tick shows before the row travels down to "done". */
 const COMPLETE_MS = 650;
@@ -69,6 +71,7 @@ function byDueThenCreated(a: Mission, b: Mission): number {
 export function MissionsPage() {
   // Painted from the last answer when there is one, refreshed underneath.
   const [missions, setMissions] = useState<Mission[]>(() => peek<Mission[]>("/missions") ?? []);
+  usePlaceTint("var(--color-cuerpo)");
   const [categories, setCategories] = useState<Category[]>(
     () => peek<Category[]>("/categories") ?? [],
   );
@@ -215,7 +218,7 @@ export function MissionsPage() {
       } else {
         showToast({
           message: res.activity
-            ? `Hecha · +${res.activity.xpGained} XP`
+            ? `Hecha, +${res.activity.xpGained} XP`
             : "Hecha",
           action: {
             label: "Deshacer",
@@ -323,14 +326,16 @@ export function MissionsPage() {
       >
         <PlaceArt slug="missions" />
         <div className="relative pt-3">
-          <h1 className="display m-0 text-[42px] leading-[0.95]">Misiones</h1>
+          <h1 className="title-card title-fit m-0" style={titleFit("Misiones", 56)}>
+            Misiones
+          </h1>
           <p className="mt-2 mb-0 text-[14px] opacity-90">
             {pending.length === 0
               ? "Nada pendiente"
               : pending.length === 1
                 ? "1 pendiente"
                 : `${pending.length} pendientes`}
-            {atStake > 0 && ` · +${atStake} XP si las cumples`}
+            {atStake > 0 && `, +${atStake} XP si las cumples`}
           </p>
           <DayPulse missions={missions} justCleared={justCleared} />
         </div>
@@ -344,7 +349,7 @@ export function MissionsPage() {
         <div className="composer">
           <input
             ref={inputRef}
-            className="display min-w-0 flex-1 bg-transparent py-2 text-[18px] placeholder:text-ink-faint placeholder:italic focus:outline-none"
+            className="min-w-0 flex-1 bg-transparent py-2 text-[17px] font-semibold placeholder:font-normal placeholder:text-ink-faint focus:outline-none"
             value={title}
             onChange={(e) => setTitle(e.target.value)}
             placeholder="¿Qué tienes pendiente?"

@@ -1,7 +1,7 @@
 export type Theme = "dark" | "light";
 
 const KEY = "theme";
-const CHROME: Record<Theme, string> = { dark: "#11142e", light: "#f2ebe0" };
+const CHROME: Record<Theme, string> = { dark: "#0f1126", light: "#e9ecf3" };
 
 /** Day unless night was chosen on this device; the bottom bar switches. */
 export function getTheme(): Theme {

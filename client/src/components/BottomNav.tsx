@@ -7,13 +7,17 @@ import { HomeGlyph, LairGlyph } from "./WorkIcons";
 import { vtName } from "../lib/viewTransition";
 
 /**
- * The floating bar along the bottom, on every screen: a glass pill with the
- * three places — missions, home in the middle, refuge — and, apart from it, the round
- * button to log, the main action. Home used to be missing from the bar: from
- * the missions or the refuge the only way back was the phone's own gesture.
+ * The bar along the bottom, on every screen: the three places — missions,
+ * home in the middle, refuge — and the wide button to log, the main action.
+ * Its top edge is a horizon, and where you are a small sun is rising on it,
+ * in the colour of the place; going somewhere else, it slides along the
+ * horizon to its new tab. The log button wears the same colour.
  *
- * Logging carries context along, as the old floating button did: from inside
- * a category, the form opens with it already chosen.
+ * Before (until 12 Dec 2026): a glass pill floating over the page and a
+ * round terracotta button apart from it, the stock look of a generated app.
+ *
+ * Logging carries context along: from inside a category, the form opens with
+ * it already chosen.
  */
 export function BottomNav() {
   const { pathname } = useLocation();
@@ -60,10 +64,10 @@ export function BottomNav() {
 
   return (
     <nav className="bottom-nav" aria-label="Principal" style={vtName("nav")}>
-      <div className="nav-pill">
-        {/* The mark of where you are: one pill that slides between the three. */}
+      <div className="nav-bar">
+        {/* The mark of where you are: a sun rising on the bar's horizon. */}
         {place !== -1 && (
-          <i className="nav-glider" style={{ "--place": place } as React.CSSProperties} aria-hidden="true" />
+          <i className="nav-sun" style={{ "--tab": place } as React.CSSProperties} aria-hidden="true" />
         )}
         <Link to="/missions" className="nav-tab" aria-current={current("/missions")}>
           <span className="relative">
@@ -86,26 +90,22 @@ export function BottomNav() {
           <LairGlyph className="h-[22px] w-[22px]" />
           Refugio
         </Link>
-      </div>
 
-      <Link
-        to={logTarget}
-        className="nav-log"
-        aria-current={current("/log-activity")}
-        aria-label="Registrar"
-      >
-        <svg
-          viewBox="0 0 24 24"
-          fill="none"
-          stroke="currentColor"
-          strokeWidth={2.2}
-          strokeLinecap="round"
-          className="h-6 w-6"
-          aria-hidden="true"
-        >
-          <path d="M12 5v14M5 12h14" />
-        </svg>
-      </Link>
+        <Link to={logTarget} className="nav-log" aria-current={current("/log-activity")}>
+          <svg
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth={2.4}
+            strokeLinecap="round"
+            className="h-5 w-5"
+            aria-hidden="true"
+          >
+            <path d="M12 5v14M5 12h14" />
+          </svg>
+          Registrar
+        </Link>
+      </div>
     </nav>
   );
 }

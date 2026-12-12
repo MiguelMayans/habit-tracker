@@ -17,7 +17,7 @@ import { LeadPoster } from "../components/WorkCards";
 import { calculateStreak, dateParts, isToday } from "../lib/dates";
 import { daypart, greeting } from "../lib/daypart";
 import { XP_BY_INTENSITY } from "../lib/intensity";
-import { PlacePoster } from "../components/PlacePoster";
+import { PlaceStratum } from "../components/PlaceStratum";
 import { RhythmStrip } from "../components/RhythmStrip";
 import { SkeletonCards } from "../components/SkeletonCards";
 import { ErrorPanel } from "../components/ErrorPanel";
@@ -28,6 +28,8 @@ import { SKY_BY_DAYPART, orbAtHour } from "../lib/workArt";
 import { StaleNotice } from "../components/StaleNotice";
 import { useOnReturn } from "../lib/useOnReturn";
 import { AutumnLeaves } from "../components/AutumnLeaves";
+import { usePlaceTint } from "../lib/placeTint";
+import { titleFit } from "../lib/titleFit";
 
 // Enough for a streak of months: a streak breaks the moment a day is missing,
 // so fetching more would only serve unrealistically long ones.
@@ -83,6 +85,9 @@ export function CategoriesPage() {
     load();
   }
 
+  // The home's colour is the hour's: the same one its sky is painted in.
+  usePlaceTint(SKY_BY_DAYPART[daypart(new Date())].colors[5]);
+
   const session = useWorkSession((w) =>
     setWorks((prev) => prev.map((x) => (x.id === w.id ? w : x))),
   );
@@ -135,9 +140,7 @@ export function CategoriesPage() {
         />
 
         <div className="relative flex items-center justify-between gap-4">
-          <p className="display m-0 text-[17px] tracking-wide italic opacity-90">
-            Mike&apos;s Life
-          </p>
+          <p className="brand m-0">Mike&apos;s Life</p>
           <span className="flex gap-2">
             <ThemeToggle />
             <SoundToggle />
@@ -145,18 +148,20 @@ export function CategoriesPage() {
         </div>
 
         <div className="relative mt-auto">
-          <p className="m-0 flex items-center gap-3.5" aria-label={`${date.weekday}, ${date.day} de ${date.month}`}>
-            <span className="display text-[68px] leading-[0.8] font-normal" aria-hidden="true">
+          {/* Today is the place you arrive at: its name, large. */}
+          <p className="m-0 flex items-end gap-3" aria-label={`${date.weekday}, ${date.day} de ${date.month}`}>
+            <span className="figure text-[104px] leading-[0.74]" aria-hidden="true">
               {date.day}
             </span>
-            <span className="grid gap-1 border-l border-paper/40 pl-3.5" aria-hidden="true">
-              <span className="text-[15px] leading-none font-semibold">{date.weekday}</span>
-              <span className="display text-[17px] leading-none italic opacity-85">
-                {date.month}
+            {/* The column takes what the figure leaves, and the weekday fits in it. */}
+            <span className="@container grid min-w-0 flex-1 gap-1.5 pb-0.5" aria-hidden="true">
+              <span className="title-card title-fit" style={titleFit(date.weekday, 40)}>
+                {date.weekday}
               </span>
+              <span className="text-[15px] leading-none font-semibold opacity-90">de {date.month}</span>
             </span>
           </p>
-          <h1 className="display mt-5 mb-0 text-[31px] leading-[1.1] text-balance">
+          <h1 className="display mt-5 mb-0 text-[26px] leading-[1.1] text-balance">
             {greeting(now)}
           </h1>
         </div>
@@ -209,10 +214,12 @@ export function CategoriesPage() {
         </section>
       )}
 
-      <h2 className="display mt-9 mb-3 text-[22px]">Tu vida, a niveles</h2>
-      <ul className="place-grid">
+      {/* Levels as layers of land: five strata, each place's own skyline
+          cut into the one above. */}
+      <h2 className="display mt-10 mb-1 text-[24px]">Tu vida, a niveles</h2>
+      <ul className="strata">
         {categories.map((c, i) => (
-          <PlacePoster key={c.id} category={c} index={i} onLogged={load} />
+          <PlaceStratum key={c.id} category={c} index={i} onLogged={load} />
         ))}
       </ul>
 

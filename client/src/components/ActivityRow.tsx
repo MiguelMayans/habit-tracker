@@ -34,13 +34,15 @@ export function ActivityRow({
       : (focusName ?? INTENSITY_LABEL[activity.intensity]);
   // The intensity goes in the detail line unless it is already the title.
   const titleIsIntensity = activity.description === "" && focusName === null;
-  const detail = [
+  const lead = [
     activity.description !== "" ? focusName : null,
     titleIsIntensity ? null : INTENSITY_LABEL[activity.intensity],
-    showDate ? shortRelativeDate(activity.date) : null,
-  ]
+  ].filter((part): part is string => Boolean(part));
+  const date = showDate ? shortRelativeDate(activity.date) : null;
+  // After a comma the date reads in lower case: "Impulso, hace 3 días".
+  const detail = [...lead, date && (lead.length > 0 ? date.toLowerCase() : date)]
     .filter(Boolean)
-    .join(" · ");
+    .join(", ");
 
   return (
     <li className={canUndo ? "long-pressable" : undefined} {...(canUndo ? press : undefined)}>
