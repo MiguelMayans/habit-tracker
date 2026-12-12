@@ -480,3 +480,32 @@ export async function logWorkSession(
   rememberWork(res.work);
   return res;
 }
+
+/** A session of the training programme that is done (lib/training.ts). */
+export type TrainingDone = {
+  session: number;
+  activityId: number | null;
+  doneAt: string;
+};
+
+export function getTraining(): Promise<TrainingDone[]> {
+  return request<TrainingDone[]>("/training");
+}
+
+/** Ticks a session and logs it in Cuerpo, under `title`. */
+export function completeTrainingSession(
+  session: number,
+  title: string,
+): Promise<{ session: TrainingDone; activity: RegisterActivityResult }> {
+  return request(`/training/${session}/complete`, {
+    method: "POST",
+    body: JSON.stringify({ title }),
+  });
+}
+
+/** Unticks it, undoing its activity: only for one done today. */
+export function reopenTrainingSession(
+  session: number,
+): Promise<{ session: number; undo: UndoActivityResult | null }> {
+  return request(`/training/${session}/reopen`, { method: "POST" });
+}

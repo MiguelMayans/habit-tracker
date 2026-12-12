@@ -8,6 +8,8 @@ import { LogActivityPage } from "./pages/LogActivityPage";
 import { MissionsPage } from "./pages/MissionsPage";
 import { LairPage } from "./pages/LairPage";
 import { WorkPage } from "./pages/WorkPage";
+import { TrainingPage } from "./pages/TrainingPage";
+import { TrainingSessionPage } from "./pages/TrainingSessionPage";
 import { BottomNav } from "./components/BottomNav";
 import { ScreenTransition } from "./components/ScreenTransition";
 import { UnlockScreen } from "./components/UnlockScreen";
@@ -63,6 +65,8 @@ function App() {
                 <Route path="/missions" element={<MissionsPage />} />
                 <Route path="/lair" element={<LairPage />} />
                 <Route path="/lair/:id" element={<WorkPage />} />
+                <Route path="/training" element={<TrainingPage />} />
+                <Route path="/training/:n" element={<TrainingSessionPage />} />
                 <Route
                   path="*"
                   element={

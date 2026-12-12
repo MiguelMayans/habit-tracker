@@ -1,0 +1,262 @@
+import { useCallback, useEffect, useState } from "react";
+import { Link, useParams } from "react-router-dom";
+import {
+  completeTrainingSession,
+  getCategories,
+  getTraining,
+  reopenTrainingSession,
+  type Category,
+  type RegisterActivityResult,
+  type TrainingDone,
+} from "../api/client";
+import { PlaceArt } from "../components/PlaceArt";
+import { ResultModal } from "../components/ResultModal";
+import { ErrorPanel } from "../components/ErrorPanel";
+import { SkeletonCards } from "../components/SkeletonCards";
+import { isToday, shortRelativeDate } from "../lib/dates";
+import { XP_BY_INTENSITY } from "../lib/intensity";
+import { usePlaceTint } from "../lib/placeTint";
+import { cue } from "../lib/sound";
+import { showToast } from "../lib/toast";
+import { SESSIONS, TOTAL_SESSIONS, intensityOf, stretchOf, videoUrl } from "../lib/training";
+import { Sparks } from "./TrainingPage";
+
+const ACCENT = "#2a7fb8";
+
+/** The test's numbers, kept on this phone: session 30 shows session 1's. */
+const TEST_KEY = (n: number) => `training-test-${n}`;
+
+/**
+ * One session of the programme: what it is for, and its blocks as lists of
+ * exercises — each with its dose, the one cue that matters and a link to see
+ * it done. Ticking exercises off as you go lives only on screen (it is a
+ * help, not a record); what counts is "La he hecho" at the foot, which logs
+ * the session in Cuerpo.
+ */
+export function TrainingSessionPage() {
+  usePlaceTint(ACCENT);
+  const n = Number(useParams().n);
+  const session = SESSIONS.find((s) => s.n === n);
+
+  const [done, setDone] = useState<TrainingDone[] | null>(null);
+  const [cuerpo, setCuerpo] = useState<Category | undefined>(undefined);
+  const [error, setError] = useState<string | null>(null);
+  const [busy, setBusy] = useState(false);
+  const [actionError, setActionError] = useState<string | null>(null);
+  const [result, setResult] = useState<RegisterActivityResult | null>(null);
+  const [ticked, setTicked] = useState<Set<string>>(new Set());
+  const [notes, setNotes] = useState(() => localStorage.getItem(TEST_KEY(n)) ?? "");
+
+  const load = useCallback(() => {
+    Promise.all([getTraining(), getCategories()])
+      .then(([d, cats]) => {
+        setDone(d);
+        setCuerpo(cats.find((c) => c.slug === "cuerpo"));
+        setError(null);
+      })
+      .catch((e: Error) => setError(e.message));
+  }, []);
+
+  useEffect(() => {
+    load();
+  }, [load]);
+
+  if (!session) {
+    return (
+      <div className="px-5 pt-16 pb-32">
+        <h1 className="display m-0 text-[34px]">No hay sesión {String(n)}</h1>
+        <Link to="/training" className="mt-4 inline-block font-semibold underline">
+          Volver al programa
+        </Link>
+      </div>
+    );
+  }
+
+  const mine = done?.find((d) => d.session === n) ?? null;
+  const xp = XP_BY_INTENSITY[intensityOf(n)];
+  const stretch = stretchOf(n);
+  const firstTest = n === TOTAL_SESSIONS ? localStorage.getItem(TEST_KEY(1)) : null;
+  const title = `Sesión ${n}: ${session.title}`;
+
+  async function complete() {
+    setBusy(true);
+    setActionError(null);
+    try {
+      const res = await completeTrainingSession(n, title);
+      cue("done");
+      setDone((prev) => [...(prev ?? []), res.session]);
+      if (res.activity.category.leveledUp) {
+        setResult(res.activity);
+      } else {
+        showToast({
+          message: `Sesión hecha, +${res.activity.xpGained} XP en Cuerpo`,
+          action: { label: "Deshacer", run: reopen },
+        });
+      }
+    } catch (e) {
+      setActionError((e as Error).message);
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function reopen() {
+    await reopenTrainingSession(n);
+    setDone((prev) => (prev ?? []).filter((d) => d.session !== n));
+  }
+
+  const toggle = (key: string) =>
+    setTicked((prev) => {
+      const next = new Set(prev);
+      if (next.has(key)) next.delete(key);
+      else next.add(key);
+      return next;
+    });
+
+  return (
+    <div className="px-5 pb-32" style={{ "--accent": ACCENT } as React.CSSProperties}>
+      <header className="place-hero place-hero-short">
+        <PlaceArt slug="training" alive />
+        <div className="relative flex">
+          <Link to="/training" className="glass-chip">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.2} strokeLinecap="round" strokeLinejoin="round" className="-ml-1 h-4 w-4" aria-hidden="true">
+              <path d="m15 6-6 6 6 6" />
+            </svg>
+            Deporte
+          </Link>
+        </div>
+        <div className="relative mt-auto pt-10">
+          <p className="m-0 flex flex-wrap gap-x-2.5 text-[13px] font-semibold">
+            <span>
+              Sesión {n} de {TOTAL_SESSIONS}
+            </span>
+            <span className="opacity-75">{stretch.name}</span>
+          </p>
+          <h1 className="title-card m-0 mt-2 text-[38px] text-balance" style={{ "--stretch": session.title.length > 18 ? "92%" : "110%" } as React.CSSProperties}>
+            {session.title}
+          </h1>
+          <p className="mt-2.5 mb-0 text-[15.5px] leading-snug font-medium opacity-90">{session.why}</p>
+          <p className="mt-3 mb-0 flex items-center gap-2 text-[13px] font-semibold">
+            <span className="text-[var(--orb,#fff4d6)]">
+              <Sparks n={n} />
+            </span>
+            {session.minutes} min, +{xp} XP en Cuerpo
+          </p>
+        </div>
+      </header>
+
+      {error && !done && <ErrorPanel message={error} onRetry={load} />}
+      {!done && !error && <SkeletonCards n={3} />}
+
+      {done && (
+        <>
+          {session.blocks.map((block, bi) => (
+            <section key={block.title + bi} className="mb-8 settle" style={{ "--delay": `${bi * 0.06}s` } as React.CSSProperties}>
+              <h2 className="display m-0 text-[22px]">{block.title}</h2>
+              {block.how && <p className="mt-1 mb-0 text-[14px] font-semibold text-[var(--accent)]">{block.how}</p>}
+              <ul className="m-0 mt-2 list-none p-0">
+                {block.items.map((ex, i) => {
+                  const key = `${bi}-${i}`;
+                  const on = ticked.has(key);
+                  return (
+                    <li key={key} className="ex-line" data-on={on}>
+                      <button type="button" className="ex-check" aria-pressed={on} aria-label={`${ex.name}: ${on ? "hecho" : "marcar"}`} onClick={() => toggle(key)}>
+                        <svg viewBox="0 0 24 24" className="h-4 w-4" aria-hidden="true">
+                          <path d="m6 12.5 4 4 8-9" fill="none" stroke="currentColor" strokeWidth={2.8} strokeLinecap="round" strokeLinejoin="round" />
+                        </svg>
+                      </button>
+                      <div className="min-w-0 flex-1">
+                        <p className="m-0 flex flex-wrap items-baseline gap-x-2">
+                          <span className="text-[16.5px] font-semibold">{ex.name}</span>
+                          <span className="text-[14px] font-bold text-[var(--accent)]">{ex.dose}</span>
+                        </p>
+                        <p className="mt-0.5 mb-0 text-[14px] leading-snug text-ink-soft">{ex.cue}</p>
+                        <a href={videoUrl(ex.video)} target="_blank" rel="noreferrer" className="ex-video">
+                          <svg viewBox="0 0 24 24" className="h-3.5 w-3.5" aria-hidden="true">
+                            <path d="M8 5.5v13l10.5-6.5Z" fill="currentColor" />
+                          </svg>
+                          Ver cómo se hace
+                        </a>
+                      </div>
+                    </li>
+                  );
+                })}
+              </ul>
+            </section>
+          ))}
+
+          {session.test && (
+            <section className="mb-8">
+              <h2 className="display m-0 text-[22px]">Tus números</h2>
+              {firstTest && (
+                <p className="mt-1 mb-0 text-[14px] leading-snug text-ink-soft">
+                  El primer día: <b className="text-ink">{firstTest}</b>
+                </p>
+              )}
+              <textarea
+                className="card mt-3 w-full resize-none p-3.5 text-[16px] leading-snug focus:outline-none"
+                rows={3}
+                placeholder="Flexiones, sentadillas en 1 min, segundos de plancha…"
+                value={notes}
+                onChange={(e) => {
+                  setNotes(e.target.value);
+                  localStorage.setItem(TEST_KEY(n), e.target.value);
+                }}
+              />
+              <p className="mt-1 mb-0 text-[12.5px] text-ink-faint">Se guardan en este móvil.</p>
+            </section>
+          )}
+
+          {mine ? (
+            <div className="train-done">
+              <svg viewBox="0 0 24 24" className="h-6 w-6 shrink-0" aria-hidden="true">
+                <path d="m5.5 12.5 4 4 9-10" fill="none" stroke="currentColor" strokeWidth={2.6} strokeLinecap="round" strokeLinejoin="round" />
+              </svg>
+              <span className="flex-1">
+                <b className="block text-[16px]">Hecha {shortRelativeDate(mine.doneAt).toLowerCase().replace(/^(\d)/, "el $1")}</b>
+                {n < TOTAL_SESSIONS && (
+                  <Link to={`/training/${n + 1}`} className="text-[14px] font-semibold underline">
+                    Siguiente: {SESSIONS[n].title}
+                  </Link>
+                )}
+              </span>
+              {isToday(mine.doneAt) && (
+                <button
+                  type="button"
+                  className="chip shrink-0"
+                  disabled={busy}
+                  onClick={async () => {
+                    setBusy(true);
+                    try {
+                      await reopen();
+                    } catch (e) {
+                      setActionError((e as Error).message);
+                    } finally {
+                      setBusy(false);
+                    }
+                  }}
+                >
+                  Desmarcar
+                </button>
+              )}
+            </div>
+          ) : (
+            <button type="button" className="btn btn-accent w-full" style={{ minHeight: 56, fontSize: 17 }} disabled={busy} onClick={complete}>
+              {busy ? "Guardando…" : `La he hecho (+${xp} XP)`}
+            </button>
+          )}
+          {actionError && <p className="mt-2 mb-0 text-[14px] text-warn">{actionError}</p>}
+        </>
+      )}
+
+      {result && (
+        <ResultModal
+          result={result}
+          category={cuerpo}
+          onClose={() => setResult(null)}
+          onUndo={reopen}
+        />
+      )}
+    </div>
+  );
+}

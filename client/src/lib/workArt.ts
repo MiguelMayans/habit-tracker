@@ -158,6 +158,10 @@ const PLACES: Record<string, WorkTheme> = {
   disciplina: { colors: ["#b56f12", "#e8a93c", "#96560f", "#4a2909", "#fff0c4", "#cf8a1f"], land: "dunes", orb: "none", stars: false },
   ingenio: { colors: ["#17604f", "#3fa47e", "#1a5446", "#0a2823", "#e2ffe9", "#2f8f6f"], land: "city", orb: "none", stars: true },
   missions: { colors: ["#8f3a2e", "#dd7a4a", "#7a3128", "#3a1512", "#ffe6b8", "#c8553a"], land: "dunes", orb: "none", stars: false },
+  // Training: a morning in the hills, sky blue going gold, with its sun up —
+  // the one colour no category has, so going out to move feels like going
+  // somewhere else.
+  training: { colors: ["#3a7fc0", "#ffcf96", "#4d86ad", "#173b5c", "#fff4d6", "#2a7fb8"], land: "hills", orb: "sun", stars: false },
   // The Refuge: a cabin in the woods at night, its window lit. The one place
   // with a moon of its own, since no level is written in its sky.
   refuge: { colors: ["#1b1a40", "#5a4690", "#352c6a", "#131129", "#ffd9a0", "#7a4fa3"], land: "pines", orb: "moon", stars: true, motif: "cabin" },

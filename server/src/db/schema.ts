@@ -139,3 +139,19 @@ export const works = sqliteTable("works", {
     .notNull()
     .default(sql`(unixepoch())`),
 });
+
+/**
+ * The training programme (client/src/lib/training.ts): thirty sessions to get
+ * back into moving, written by hand in the client. A row means that session
+ * is done; there is no row for one still ahead.
+ *
+ * - `session` is its number, 1..30: the programme is fixed and in order.
+ * - Completing a session logs an activity in Cuerpo (docs/DESIGN.md);
+ *   `activityId` is that activity, so unticking it the same day can undo it.
+ *   Not a foreign key, for the same reason as `missions.activityId`.
+ */
+export const trainingSessions = sqliteTable("training_sessions", {
+  session: integer("session").primaryKey(),
+  activityId: integer("activity_id"),
+  doneAt: integer("done_at", { mode: "timestamp" }).notNull(),
+});

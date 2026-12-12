@@ -150,3 +150,18 @@ export function HomeGlyph({ className }: { className?: string }) {
     </Svg>
   );
 }
+
+/**
+ * Sport in the nav: a dumbbell, the plainest sign of training there is —
+ * two plates on each side of the bar, legible at 20 px.
+ */
+export function TrainingGlyph({ className }: { className?: string }) {
+  return (
+    <Svg className={className} strokeWidth={1.8}>
+      <path d="M8.5 12h7" />
+      <rect x="4.5" y="7" width="4" height="10" rx="1.2" />
+      <rect x="15.5" y="7" width="4" height="10" rx="1.2" />
+      <path d="M2.5 10v4M21.5 10v4" />
+    </Svg>
+  );
+}

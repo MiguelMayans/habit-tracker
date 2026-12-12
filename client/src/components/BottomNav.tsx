@@ -3,12 +3,12 @@ import { Link, useLocation } from "react-router-dom";
 import { getMissions } from "../api/client";
 import { MISSIONS_CHANGED, urgentCount } from "../lib/missions";
 import { MissionsGlyph } from "./MissionIcons";
-import { HomeGlyph, LairGlyph } from "./WorkIcons";
+import { HomeGlyph, LairGlyph, TrainingGlyph } from "./WorkIcons";
 import { vtName } from "../lib/viewTransition";
 
 /**
- * The bar along the bottom, on every screen: the three places — missions,
- * home in the middle, refuge — and the wide button to log, the main action.
+ * The bar along the bottom, on every screen: the four places — missions,
+ * home, refuge and sport — and the wide button to log, the main action.
  * Its top edge is a horizon, and where you are a small sun is rising on it,
  * in the colour of the place; going somewhere else, it slides along the
  * horizon to its new tab. The log button wears the same colour.
@@ -52,11 +52,11 @@ export function BottomNav() {
 
   // A work's own screen is still the Refuge.
   const current = (path: string) =>
-    pathname === path || (path === "/lair" && pathname.startsWith("/lair/"))
+    pathname === path || (path !== "/" && pathname.startsWith(`${path}/`))
       ? ("page" as const)
       : undefined;
 
-  const place = ["/missions", "/", "/lair"].findIndex((path) => current(path));
+  const place = ["/missions", "/", "/lair", "/training"].findIndex((path) => current(path));
 
   // Logging is one job with one button: there the bar steps aside and that
   // button takes its place (LogActivityPage.tsx, `.log-dock`).
@@ -91,7 +91,12 @@ export function BottomNav() {
           Refugio
         </Link>
 
-        <Link to={logTarget} className="nav-log" aria-current={current("/log-activity")}>
+        <Link to="/training" className="nav-tab" aria-current={current("/training")}>
+          <TrainingGlyph className="h-[22px] w-[22px]" />
+          Deporte
+        </Link>
+
+        <Link to={logTarget} className="nav-log" aria-current={current("/log-activity")} aria-label="Registrar">
           <svg
             viewBox="0 0 24 24"
             fill="none"
@@ -103,7 +108,7 @@ export function BottomNav() {
           >
             <path d="M12 5v14M5 12h14" />
           </svg>
-          Registrar
+          <span className="nav-log-label" aria-hidden="true">Registrar</span>
         </Link>
       </div>
     </nav>
