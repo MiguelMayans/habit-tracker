@@ -20,21 +20,23 @@ import { XP_BY_INTENSITY } from "../lib/intensity";
 import { usePlaceTint } from "../lib/placeTint";
 import { cue } from "../lib/sound";
 import { showToast } from "../lib/toast";
-import { SESSIONS, TOTAL_SESSIONS, intensityOf, stretchOf, videoUrl } from "../lib/training";
+import { SESSIONS, TOTAL_SESSIONS, gearOf, intensityOf, stretchOf, videoUrl } from "../lib/training";
 import { blockPlan, exercisePlan, planSeconds, restPlan, sessionPlan, spell, timerLabel, timingOf, type Plan } from "../lib/trainingTimer";
 import { Sparks } from "./TrainingPage";
 
 const ACCENT = "#2a7fb8";
 
-/** The test's numbers, kept on this phone: session 30 shows session 1's. */
+/** The test's numbers, kept on this phone: the last session shows the first's. */
 const TEST_KEY = (n: number) => `training-test-${n}`;
 
 /**
  * A session half done, kept on this phone until it is logged: what is ticked
  * off and the step the guided one was on. Leaving to change the music, or
- * Android closing the app, must not cost you your place.
+ * Android closing the app, must not cost you your place. It counts exercises
+ * and steps by position: when the programme is rewritten, the number in the
+ * key goes up, so an old place never lands on another exercise.
  */
-const PROGRESS_KEY = (n: number) => `training-progress-${n}`;
+const PROGRESS_KEY = (n: number) => `training-progress-v2-${n}`;
 
 function readProgress(n: number): { ticked: string[]; step: number | null } {
   try {
@@ -129,6 +131,7 @@ function SessionScreen({ n }: { n: number }) {
   const mine = done?.find((d) => d.session === n) ?? null;
   const xp = XP_BY_INTENSITY[intensityOf(n)];
   const stretch = stretchOf(n);
+  const gear = gearOf(session);
   const firstTest = n === TOTAL_SESSIONS ? localStorage.getItem(TEST_KEY(1)) : null;
   const title = `Sesión ${n}: ${session.title}`;
 
@@ -240,6 +243,17 @@ function SessionScreen({ n }: { n: number }) {
               </button>
             )}
           </div>
+
+          {gear.length > 0 && (
+            <div className="mb-8">
+              <p className="m-0 text-[16px] font-semibold">Ten a mano: {gear.join(" y ")}</p>
+              {gear.includes("mancuernas") && (
+                <p className="mt-1 mb-0 text-[14px] leading-snug text-ink-soft">
+                  {session.mount ?? "Las mancuernas, como las dejaste: hoy no hay que tocar los discos."}
+                </p>
+              )}
+            </div>
+          )}
 
           {session.blocks.map((block, bi) => {
             const whole = blockPlan(block, `block-${bi}`, (i) => `${bi}-${i}`);

@@ -141,7 +141,7 @@ export const works = sqliteTable("works", {
 });
 
 /**
- * The training programme (client/src/lib/training.ts): thirty sessions to get
+ * The training programme (client/src/lib/training.ts): thirty-five sessions to get
  * back into moving, written by hand in the client. A row means that session
  * is done; there is no row for one still ahead.
  *

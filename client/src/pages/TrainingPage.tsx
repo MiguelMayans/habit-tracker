@@ -63,7 +63,7 @@ export function TrainingPage() {
             Deporte
           </h1>
           <p className="mt-2 mb-0 max-w-[30ch] text-[15px] leading-snug opacity-90">
-            Treinta sesiones para volver a moverte. Tres a la semana es un ritmo estupendo; si un día no, otro.
+            Treinta y cinco sesiones para volver a moverte y ponerte fuerte. Tres a la semana es un ritmo estupendo; si un día no, otro.
           </p>
         </div>
       </header>
@@ -113,7 +113,7 @@ export function TrainingPage() {
               <PlaceArt slug="training" className="opacity-60" />
               <span className="display relative block text-[26px]">Programa completo</span>
               <span className="relative mt-2 block text-[15px] opacity-90">
-                Treinta sesiones. Repite las que más te gustaron, o vuelve a empezar desde la primera y compara.
+                Treinta y cinco sesiones. Para seguir ganando fuerza, repite el tramo Fuerza con más peso.
               </span>
             </section>
           )}

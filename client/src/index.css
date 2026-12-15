@@ -985,10 +985,10 @@ label {
 
   /* ---- Sport (TrainingPage.tsx, TrainingSessionPage.tsx) ---- */
 
-  /* Thirty segments, one per session, lit as they are done. */
+  /* Thirty-five segments, one per session, lit as they are done. */
   .train-meter {
     display: grid;
-    grid-template-columns: repeat(30, 1fr);
+    grid-template-columns: repeat(35, 1fr);
     gap: 3px;
   }
 
@@ -1002,8 +1002,8 @@ label {
     background: var(--accent);
   }
 
-  /* Every sixth, the end of a stretch: a little taller. */
-  .train-meter > i:nth-child(6n) {
+  /* Every seventh, the end of a stretch: a little taller. */
+  .train-meter > i:nth-child(7n) {
     height: 14px;
     margin-top: -2px;
   }

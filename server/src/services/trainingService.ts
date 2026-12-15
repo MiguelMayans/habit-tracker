@@ -13,7 +13,7 @@ import {
 } from "./activitiesService.js";
 
 /** How many sessions the programme has (client/src/lib/training.ts). */
-export const TRAINING_SESSIONS = 30;
+export const TRAINING_SESSIONS = 35;
 
 export type TrainingSession = typeof trainingSessions.$inferSelect;
 
@@ -26,13 +26,13 @@ export class TrainingValidationError extends Error {
 }
 
 /**
- * What a session is worth, by its stretch of the programme: the first twelve
- * are a Chispa (getting the body used to it again), the next twelve an
- * Impulso, the last six All-Out. The effort grows, and so does what it earns.
+ * What a session is worth, by its stretch of the programme: the first fourteen
+ * are a Chispa (getting the body used to it again), the next fourteen an
+ * Impulso, the last seven All-Out. The effort grows, and so does what it earns.
  */
 export function intensityOf(session: number): Intensity {
-  if (session <= 12) return "chispa";
-  if (session <= 24) return "impulso";
+  if (session <= 14) return "chispa";
+  if (session <= 28) return "impulso";
   return "all_out";
 }
 
