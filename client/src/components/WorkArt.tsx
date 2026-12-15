@@ -585,6 +585,60 @@ function motif(theme: WorkTheme, id: string): ReactNode {
       );
     }
 
+    // A mirror ball hung from the sky over the rooftops: the only sun in town,
+    // throwing its beams and a few flecks of light around.
+    case "disco": {
+      const cy = 112;
+      const rad = 46;
+      // Rows of mirrors, narrower towards the poles and the sides. Which ones
+      // catch the light goes by position, so it never changes.
+      const tiles = [-60, -40, -20, 0, 20, 40, 60].flatMap((lat, row) => {
+        const y = Math.sin((lat * Math.PI) / 180) * rad;
+        const ring = Math.cos((lat * Math.PI) / 180) * rad;
+        return [-75, -50, -25, 0, 25, 50].map((lon, col) => {
+          const x1 = Math.sin((lon * Math.PI) / 180) * ring;
+          const x2 = Math.sin(((lon + 25) * Math.PI) / 180) * ring;
+          const lit = (row * 5 + col * 3) % 7;
+          const shade = lit === 0 ? 0.95 : lit < 3 ? 0.5 : 0.16;
+          return { key: `${row}-${col}`, x: x1 + 1, y: y - 6, w: Math.max(x2 - x1 - 2, 1), shade: col < 3 ? shade : shade * 0.6 };
+        });
+      });
+      return (
+        <>
+          <defs>
+            <linearGradient id={`${id}-spot`} gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="0" y2="190">
+              <stop offset="0" stopColor={light} stopOpacity="0.42" />
+              <stop offset="1" stopColor={light} stopOpacity="0" />
+            </linearGradient>
+            <clipPath id={`${id}-ball`}>
+              <circle r={rad - 1.5} />
+            </clipPath>
+          </defs>
+          <g transform={`translate(${x} ${cy})`}>
+            <g className="art-rays" fill={`url(#${id}-spot)`}>
+              <path d="M-6 0L-176 150L-128 182Z" />
+              <path d="M-4 0L-66 190L-24 190Z" />
+              <path d="M4 0L44 190L92 180Z" />
+            </g>
+            <circle r={rad * 2.1} fill={`url(#${id}-halo)`} opacity="0.42" />
+            <path d={`M0 ${-cy}V${-rad}`} stroke={near} strokeWidth="2.4" />
+            <rect x="-7" y={-rad - 7} width="14" height="9" rx="2" fill={near} />
+            <circle r={rad} fill={near} />
+            <g fill={light} clipPath={`url(#${id}-ball)`}>
+              {tiles.map((t) => (
+                <rect key={t.key} x={t.x} y={t.y} width={t.w} height="12" rx="1.5" opacity={t.shade} />
+              ))}
+            </g>
+          </g>
+          <g fill={light}>
+            {[[176, 92], [214, 46], [232, 150], [372, 60], [384, 146], [150, 152]].map(([fx, fy], i) => (
+              <ellipse key={fx} className="art-twinkle" style={{ animationDelay: `${-i * 0.9}s` }} cx={fx} cy={fy} rx="4.5" ry="3" opacity="0.5" transform={`rotate(-24 ${fx} ${fy})`} />
+            ))}
+          </g>
+        </>
+      );
+    }
+
     default:
       return null;
   }
