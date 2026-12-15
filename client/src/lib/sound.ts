@@ -118,3 +118,62 @@ export function cue(name: SoundName) {
   if (c.state === "suspended") void c.resume();
   SOUNDS[name](c, c.currentTime + 0.01);
 }
+
+// ---- The training clock (TimerDock.tsx) ----
+
+/** `tick`, the last three seconds; `go`, start; `stop`, rest; `end`, over. */
+export type Beep = { at: number; sound: "tick" | "go" | "stop" | "end" };
+
+const BEEPS: Record<Beep["sound"], [delay: number, freq: number, seconds: number][]> = {
+  tick: [[0, 988, 0.11]],
+  go: [[0, 1480, 0.5]],
+  stop: [[0, 988, 0.16], [0.2, 740, 0.4]],
+  end: [[0, 988, 0.16], [0.2, 1245, 0.16], [0.4, 1480, 0.7]],
+};
+
+/**
+ * Beeps for a countdown, `at` seconds from now. They sound whether or not the
+ * app's sounds are on: whoever starts a clock is asking to hear it, from the
+ * floor and without looking. Hence, too, a brighter wave and more volume than
+ * the cues above.
+ *
+ * All of them are handed to the audio clock at once instead of being fired
+ * from a JS timer, which browsers slow down as soon as the app is not on
+ * screen. Returns how to silence the ones still to come.
+ */
+export function scheduleBeeps(beeps: Beep[]): () => void {
+  const c = context();
+  if (!c) return () => {};
+  const out = c.createGain();
+  out.gain.value = 0.8;
+  out.connect(c.destination);
+
+  let cancelled = false;
+  const asked = performance.now();
+  void c.resume().then(() => {
+    if (cancelled) return;
+    // Waking the audio up takes a moment: take it off, to stay on the second.
+    const zero = c.currentTime - (performance.now() - asked) / 1000;
+    for (const { at, sound } of beeps) {
+      for (const [delay, freq, seconds] of BEEPS[sound]) {
+        const t = Math.max(zero + at + delay, c.currentTime);
+        const osc = c.createOscillator();
+        const g = c.createGain();
+        osc.type = "triangle";
+        osc.frequency.value = freq;
+        g.gain.setValueAtTime(0.0001, t);
+        g.gain.exponentialRampToValueAtTime(0.9, t + 0.012);
+        g.gain.setValueAtTime(0.9, t + seconds * 0.6);
+        g.gain.exponentialRampToValueAtTime(0.0001, t + seconds);
+        osc.connect(g).connect(out);
+        osc.start(t);
+        osc.stop(t + seconds + 0.02);
+      }
+    }
+  });
+
+  return () => {
+    cancelled = true;
+    out.disconnect();
+  };
+}

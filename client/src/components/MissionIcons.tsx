@@ -70,7 +70,7 @@ export function MissionKindIcon({
 export function MissionsGlyph({ className }: { className?: string }) {
   return (
     <Svg className={className} strokeWidth={1.8}>
-      <path d="m3.5 6.5 1.6 1.6 3-3.2" />
+      <path className="glyph-draw" pathLength={1} d="m3.5 6.5 1.6 1.6 3-3.2" />
       <path d="M11 7h9.5M11 12h9.5M11 17h9.5" />
       <circle cx="5.5" cy="12" r="1.1" fill="currentColor" stroke="none" />
       <circle cx="5.5" cy="17" r="1.1" fill="currentColor" stroke="none" />

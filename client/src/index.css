@@ -616,8 +616,9 @@ label {
 
   /* ---- The bottom bar ---- */
 
-  /* Flush with the foot of the screen, solid paper: its top edge is the
-     horizon the sun of the current place rises on (.nav-sun). */
+  /* A strip of land in the colour of the place, flush with the foot of the
+     screen: its top edge is two lines of hills (.nav-ridge) and the sun of
+     where you are comes up between them (.nav-sun). */
   .bottom-nav {
     position: fixed;
     right: 0;
@@ -625,14 +626,40 @@ label {
     left: 0;
     z-index: 40;
     padding-bottom: env(safe-area-inset-bottom);
-    border-top: 1px solid var(--color-line);
-    background: var(--color-paper);
+    background: var(--ground);
+    transition: background-color 0.7s ease;
+  }
+
+  .bottom-nav,
+  .log-dock,
+  .timer-dock {
+    --ground: color-mix(in oklab, var(--place) 52%, #12142b);
+    --sun: #ffc94d;
+    color: #f8f9fc;
+  }
+
+  html[data-theme="dark"] :is(.bottom-nav, .log-dock, .timer-dock) {
+    --ground: color-mix(in oklab, var(--place) 38%, #12142b);
+    --sun: #e4e7ff;
+  }
+
+  /* The hills move sideways far beyond the screen. */
+  .bottom-nav {
+    overflow-x: clip;
+    overflow-y: visible;
   }
 
   .nav-bar {
+    container-type: inline-size;
+    /* The middle of the current tab: four equal columns and the button's
+       (--log of them), 4px apart. Measured by what is inside, from the bar's
+       content box, which leaves its 12px of padding out. */
+    --log: 1.7;
+    --col: calc((100cqi - 16px) / (4 + var(--log)));
+    --mid: calc(12px + var(--tab) * (var(--col) + 4px) + var(--col) / 2);
     position: relative;
     display: grid;
-    grid-template-columns: repeat(4, 1fr) 1.45fr;
+    grid-template-columns: repeat(4, minmax(0, 1fr)) minmax(0, 1.7fr);
     align-items: center;
     gap: 4px;
     max-width: 448px;
@@ -674,67 +701,130 @@ label {
     overflow: hidden;
   }
 
+  .nav-ridge {
+    position: absolute;
+    top: -33px;
+    left: -1200px;
+    width: 2400px;
+    max-width: none;
+    height: 70px;
+    pointer-events: none;
+    transform: translateX(var(--mid));
+    transition: transform 0.75s var(--ease-spring);
+  }
+
+  .nav-ridge > path {
+    fill: var(--ground);
+    transition: fill 0.7s ease;
+  }
+
+  /* The far hills, lighter, get there a little later. */
+  .nav-far {
+    transition-duration: 1.15s;
+  }
+
+  .nav-far > path {
+    fill: color-mix(in oklab, var(--place) 78%, #12142b);
+  }
+
   .nav-tab {
     position: relative;
     display: grid;
     justify-items: center;
     gap: 3px;
-    padding: 5px 0 3px;
-    color: var(--color-ink-faint);
+    padding: 6px 0 4px;
+    color: rgb(248 249 252 / 0.78);
     font-size: 11.5px;
     font-weight: 700;
+    transition: color 0.3s ease;
+  }
+
+  .nav-icon {
+    position: relative;
     transition:
-      color 0.3s ease,
-      transform 0.55s var(--ease-spring);
+      transform 0.6s var(--ease-pop),
+      color 0.3s ease;
   }
 
-  .nav-tab:active {
-    transform: scale(0.9);
+  .nav-name {
+    transition: transform 0.6s var(--ease-spring);
   }
 
-  .nav-tab[aria-current="page"] {
-    color: var(--color-ink);
+  .nav-tab:active .nav-icon {
+    transform: scale(0.82);
   }
 
-  .nav-tab[aria-current="page"] > :first-child {
-    animation: pop 0.5s var(--ease-pop);
+  .nav-tab:focus-visible {
+    outline: 2px solid var(--sun);
+    outline-offset: 2px;
+    border-radius: 12px;
   }
 
-  /* Where you are: the top half of a sun, standing on the bar's edge over
-     the current tab, in the colour of the place, with its glow. It slides
-     along the horizon to the next tab with a little overshoot. */
+  /* Where you are: the icon goes up into the sun, and the name takes the
+     middle of the land it leaves. */
+  .nav-tab[aria-current] {
+    color: #f8f9fc;
+  }
+
+  .nav-tab[aria-current] .nav-icon {
+    color: #1b1d33;
+    transform: translateY(-36px);
+  }
+
+  .nav-tab[aria-current] .nav-name {
+    transform: translateY(-8px) scale(1.1);
+  }
+
+  /* The sun (at night, the moon): behind the near hills and in front of the
+     far ones. It rolls to the next tab with a little overshoot. */
   .nav-sun {
     position: absolute;
-    top: -14px;
-    left: calc(12px + var(--tab) * ((100% - 40px) / 5.45 + 4px) + (100% - 40px) / 10.9);
-    width: 28px;
-    height: 14px;
-    margin-left: -14px;
-    overflow: hidden;
-    filter: drop-shadow(0 0 7px color-mix(in oklab, var(--place) 75%, transparent));
-    transition: left 0.75s var(--ease-pop);
-  }
-
-  .nav-sun::before {
-    content: "";
-    position: absolute;
-    top: 0;
-    left: 0;
-    width: 28px;
-    height: 28px;
+    top: -33px;
+    left: -23px;
+    width: 46px;
+    height: 46px;
     border-radius: 999px;
-    background: var(--place);
-    transition: background-color 0.7s ease;
+    background: var(--sun);
+    box-shadow: 0 0 0 5px color-mix(in oklab, var(--sun) 28%, transparent);
+    pointer-events: none;
+    transform: translateX(var(--mid));
+    transition:
+      transform 0.75s var(--ease-pop),
+      background-color 0.5s ease;
     animation: sun-rise 0.8s var(--ease-spring) backwards;
   }
 
   @keyframes sun-rise {
     from {
-      transform: translateY(14px);
+      translate: 0 46px;
     }
   }
 
-  /* The main action, wide, in the colour of the place you are in. */
+  /* On arrival, each icon does its own thing: the mission gets its tick, the
+     chimney smokes, the mug steams and the dumbbell goes up. */
+  .nav-tab[aria-current] .glyph-draw {
+    stroke-dasharray: 1;
+    animation: glyph-draw 0.7s 0.25s ease-out backwards;
+  }
+
+  @keyframes glyph-draw {
+    from {
+      stroke-dashoffset: 1;
+    }
+  }
+
+  .nav-tab[aria-current] .glyph-lift {
+    transform-origin: 12px 12px;
+    animation: glyph-lift 0.9s 0.2s var(--ease-spring) backwards;
+  }
+
+  @keyframes glyph-lift {
+    from {
+      transform: translateY(5px) rotate(-28deg);
+    }
+  }
+
+  /* The main action, wide: the one light thing on the land. */
   .nav-log {
     display: inline-flex;
     align-items: center;
@@ -744,13 +834,13 @@ label {
     height: 46px;
     padding: 0 8px;
     border-radius: 15px;
-    background: color-mix(in oklab, var(--place) 86%, black);
-    color: var(--color-paper);
+    position: relative;
+    background: #f8f9fc;
+    color: #1b1d33;
     font-size: 14px;
     font-weight: 700;
     transition:
       transform 0.55s var(--ease-spring),
-      background-color 0.7s ease,
       opacity 0.2s ease;
   }
 
@@ -764,6 +854,11 @@ label {
   @media (max-width: 349px) {
     .nav-log-label {
       display: none;
+    }
+
+    .nav-bar {
+      --log: 1;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
     }
   }
 
@@ -1018,8 +1113,8 @@ label {
     display: inline-flex;
     align-items: center;
     gap: 5px;
-    margin-top: 6px;
-    padding: 4px 10px 4px 8px;
+    min-height: 36px;
+    padding: 0 12px 0 9px;
     border-radius: 999px;
     background: color-mix(in oklab, var(--accent) 12%, transparent);
     color: color-mix(in oklab, var(--accent) 85%, var(--color-ink));
@@ -1030,6 +1125,165 @@ label {
   html[data-theme="dark"] .ex-video {
     background: color-mix(in oklab, var(--accent) 26%, transparent);
     color: color-mix(in oklab, var(--accent) 45%, white);
+  }
+
+  /* Start the clock of an exercise: the solid one of the pair. */
+  .ex-timer {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    min-height: 36px;
+    padding: 0 13px 0 10px;
+    border-radius: 999px;
+    background: color-mix(in oklab, var(--accent) 88%, black);
+    color: #f8f9fc;
+    font-size: 13.5px;
+    font-weight: 700;
+    transition: transform 0.55s var(--ease-spring);
+  }
+
+  .ex-timer:active {
+    transform: scale(0.94);
+  }
+
+  .ex-timer[data-running="true"] {
+    box-shadow: 0 0 0 4px color-mix(in oklab, var(--accent) 30%, transparent);
+  }
+
+  /* ---- The training clock (TimerDock.tsx) ---- */
+
+  /* It takes the bar's place and its sun: here it crosses the horizon from
+     left to right as the time goes by. Blue, you work; dark, you rest. */
+  body:has(.timer-dock) .bottom-nav {
+    display: none;
+  }
+
+  .timer-dock {
+    position: fixed;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    z-index: 42;
+    padding-bottom: env(safe-area-inset-bottom);
+    background: #15172b;
+    transition: background-color 0.45s ease;
+    animation: dock-in 0.6s var(--ease-spring) backwards;
+  }
+
+  /* Cover for the spring's overshoot, which lifts the dock off the floor. */
+  .timer-dock::after {
+    content: "";
+    position: absolute;
+    top: 100%;
+    right: 0;
+    left: 0;
+    height: 40px;
+    background: inherit;
+  }
+
+  .timer-dock[data-kind="work"] {
+    background: #1d6494;
+  }
+
+  .timer-dock[data-kind="over"] {
+    background: #1f6b52;
+  }
+
+  .timer-sky {
+    position: absolute;
+    right: 0;
+    bottom: 100%;
+    left: 0;
+    height: 26px;
+    overflow: hidden;
+    pointer-events: none;
+  }
+
+  .timer-sun {
+    position: absolute;
+    top: 4px;
+    left: calc(var(--run) * (100% - 44px));
+    width: 44px;
+    height: 44px;
+    border-radius: 999px;
+    background: var(--sun);
+  }
+
+  /* The way it has come, lit along the horizon. */
+  .timer-dock::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: calc(22px + var(--run) * (100% - 44px));
+    height: 5px;
+    background: var(--sun);
+  }
+
+  .timer-body {
+    max-width: 448px;
+    margin: 0 auto;
+    padding: 18px 20px 16px;
+  }
+
+  .timer-label {
+    display: block;
+    font-family: var(--font-display);
+    font-size: 21px;
+    font-weight: 780;
+    line-height: 1.12;
+  }
+
+  .timer-figure {
+    font-family: var(--font-display);
+    font-size: 104px;
+    font-weight: 850;
+    font-stretch: 72%;
+    font-variant-numeric: tabular-nums;
+    line-height: 0.95;
+    letter-spacing: -0.02em;
+  }
+
+  /* The last three seconds, along with the beeps. */
+  .timer-dock[data-last="true"] .timer-figure {
+    color: var(--sun);
+  }
+
+  .timer-main {
+    display: grid;
+    flex: none;
+    place-items: center;
+    width: 64px;
+    height: 64px;
+    border-radius: 999px;
+    background: #f8f9fc;
+    color: #1b1d33;
+    transition: transform 0.55s var(--ease-spring);
+  }
+
+  .timer-side {
+    flex: none;
+    min-height: 48px;
+    padding: 0 14px;
+    border-radius: 15px;
+    background: rgb(248 249 252 / 0.16);
+    font-size: 15px;
+    font-weight: 700;
+    transition: transform 0.55s var(--ease-spring);
+  }
+
+  .timer-main:active,
+  .timer-side:active {
+    transform: scale(0.92);
+  }
+
+  .timer-close {
+    display: grid;
+    flex: none;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    margin: -8px -10px 0 0;
   }
 
   .train-done {
@@ -2137,7 +2391,7 @@ label {
   /* A toast (Toaster.tsx): one dark line just above the bottom bar. */
   .toast {
     position: fixed;
-    bottom: calc(env(safe-area-inset-bottom) + 74px);
+    bottom: calc(env(safe-area-inset-bottom) + 106px);
     left: 50%;
     z-index: 45;
     display: flex;
@@ -2716,8 +2970,8 @@ label {
     left: 0;
     z-index: 40;
     padding: 9px max(16px, calc((100% - 424px) / 2)) max(10px, env(safe-area-inset-bottom));
-    border-top: 1px solid var(--color-line);
-    background: var(--color-paper);
+    background: var(--ground);
+    transition: background-color 0.7s ease;
     animation: dock-in 0.7s 0.1s var(--ease-spring) backwards;
   }
 
@@ -2731,6 +2985,9 @@ label {
     width: 100%;
     min-height: 54px;
     border-radius: 15px;
+    background: #f8f9fc;
+    box-shadow: none;
+    color: #1b1d33;
     font-size: 17px;
   }
 
@@ -2738,9 +2995,8 @@ label {
      through a faded button. */
   .log-dock > .btn:disabled {
     opacity: 1;
-    background: var(--color-mist);
-    box-shadow: 0 0 0 1px var(--color-line) inset;
-    color: var(--color-ink-soft);
+    background: rgb(248 249 252 / 0.16);
+    color: rgb(248 249 252 / 0.85);
   }
 
   /* A sheet that opens with a picture (DialogFrame.tsx, `head`). */
@@ -2898,9 +3154,15 @@ html[data-nav="theme"]::view-transition-new(root) {
   animation-timing-function: cubic-bezier(0.25, 0.8, 0.25, 1);
 }
 
-/* The bottom bar is the same on every screen: it does not move. */
-::view-transition-group(nav) {
+/* The bottom bar is the same on every screen: it does not move, and only the
+   live one is shown. Cross-fading it with the old picture left two suns. */
+::view-transition-group(nav),
+::view-transition-new(nav) {
   animation: none;
+}
+
+::view-transition-old(nav) {
+  display: none;
 }
 
 /* Rows that travel (a mission, a work) keep their text at its real size:

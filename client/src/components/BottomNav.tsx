@@ -7,14 +7,34 @@ import { HomeGlyph, LairGlyph, TrainingGlyph } from "./WorkIcons";
 import { vtName } from "../lib/viewTransition";
 
 /**
+ * The land along the bar's top edge, centred on the sun: it dips where the
+ * sun comes up and swells into a hill on each side of it. Drawn far wider
+ * than the screen, because it moves along with the sun.
+ */
+function ridge(base: number, hill: number, away: number, spread: number, roll: number) {
+  const points: string[] = [];
+  for (let x = 0; x <= 2400; x += 6) {
+    const d = Math.abs(x - 1200);
+    const y = base - hill * Math.exp(-(((d - away) / spread) ** 2)) + roll * Math.sin(x / 43);
+    points.push(`${x} ${y.toFixed(1)}`);
+  }
+  return `M0 70L${points.join("L")}L2400 70Z`;
+}
+
+const FAR = ridge(26, 15, 58, 34, 2.5);
+const NEAR = ridge(33, 6, 40, 24, 1.5);
+
+/**
  * The bar along the bottom, on every screen: the four places — missions,
  * home, refuge and sport — and the wide button to log, the main action.
- * Its top edge is a horizon, and where you are a small sun is rising on it,
- * in the colour of the place; going somewhere else, it slides along the
- * horizon to its new tab. The log button wears the same colour.
  *
- * Before (until 12 Dec 2026): a glass pill floating over the page and a
- * round terracotta button apart from it, the stock look of a generated app.
+ * It is a strip of land in the colour of the place you are in, and where you
+ * are the sun comes up between two hills with the icon inside it (at night,
+ * the moon). Going somewhere else, the sun rolls to its new tab and the land
+ * goes with it, the far hills a little behind the near ones.
+ *
+ * Before: a glass pill with a round button apart (until 12 Dec 2026), and a
+ * flat paper bar with half a sun on its edge (until 15 Dec).
  *
  * Logging carries context along: from inside a category, the form opens with
  * it already chosen.
@@ -50,11 +70,13 @@ export function BottomNav() {
     ? `/log-activity?category=${inCategory[1]}`
     : "/log-activity";
 
-  // A work's own screen is still the Refuge.
+  // A work's own screen is still the Refuge, and a category's is the home.
   const current = (path: string) =>
-    pathname === path || (path !== "/" && pathname.startsWith(`${path}/`))
+    pathname === path
       ? ("page" as const)
-      : undefined;
+      : pathname.startsWith(path === "/" ? "/categories/" : `${path}/`)
+        ? ("true" as const)
+        : undefined;
 
   const place = ["/missions", "/", "/lair", "/training"].findIndex((path) => current(path));
 
@@ -64,13 +86,16 @@ export function BottomNav() {
 
   return (
     <nav className="bottom-nav" aria-label="Principal" style={vtName("nav")}>
-      <div className="nav-bar">
-        {/* The mark of where you are: a sun rising on the bar's horizon. */}
-        {place !== -1 && (
-          <i className="nav-sun" style={{ "--tab": place } as React.CSSProperties} aria-hidden="true" />
-        )}
+      <div className="nav-bar" style={{ "--tab": Math.max(place, 0) } as React.CSSProperties}>
+        <svg className="nav-ridge nav-far" viewBox="0 0 2400 70" aria-hidden="true">
+          <path d={FAR} />
+        </svg>
+        {place !== -1 && <i className="nav-sun" aria-hidden="true" />}
+        <svg className="nav-ridge nav-near" viewBox="0 0 2400 70" aria-hidden="true">
+          <path d={NEAR} />
+        </svg>
         <Link to="/missions" className="nav-tab" aria-current={current("/missions")}>
-          <span className="relative">
+          <span className="nav-icon">
             <MissionsGlyph className="h-[22px] w-[22px]" />
             {urgent > 0 && (
               <span className="nav-badge" aria-label={`${urgent} para hoy`}>
@@ -78,22 +103,28 @@ export function BottomNav() {
               </span>
             )}
           </span>
-          Misiones
+          <span className="nav-name">Misiones</span>
         </Link>
 
         <Link to="/" className="nav-tab" aria-current={current("/")}>
-          <HomeGlyph className="h-[22px] w-[22px]" />
-          Inicio
+          <span className="nav-icon">
+            <HomeGlyph className="h-[22px] w-[22px]" />
+          </span>
+          <span className="nav-name">Inicio</span>
         </Link>
 
         <Link to="/lair" className="nav-tab" aria-current={current("/lair")}>
-          <LairGlyph className="h-[22px] w-[22px]" />
-          Refugio
+          <span className="nav-icon">
+            <LairGlyph className="h-[22px] w-[22px]" />
+          </span>
+          <span className="nav-name">Refugio</span>
         </Link>
 
         <Link to="/training" className="nav-tab" aria-current={current("/training")}>
-          <TrainingGlyph className="h-[22px] w-[22px]" />
-          Deporte
+          <span className="nav-icon">
+            <TrainingGlyph className="h-[22px] w-[22px]" />
+          </span>
+          <span className="nav-name">Deporte</span>
         </Link>
 
         <Link to={logTarget} className="nav-log" aria-current={current("/log-activity")} aria-label="Registrar">
@@ -103,7 +134,7 @@ export function BottomNav() {
             stroke="currentColor"
             strokeWidth={2.4}
             strokeLinecap="round"
-            className="h-5 w-5"
+            className="h-[18px] w-[18px]"
             aria-hidden="true"
           >
             <path d="M12 5v14M5 12h14" />

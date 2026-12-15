@@ -129,7 +129,8 @@ export function LairGlyph({ className }: { className?: string }) {
     <Svg className={className} strokeWidth={1.8}>
       <path d="M4.5 10h12v5.5a4.5 4.5 0 0 1-4.5 4.5H9a4.5 4.5 0 0 1-4.5-4.5Z" />
       <path d="M16.5 11.5h1.2a2.3 2.3 0 0 1 0 4.6h-1.5" />
-      <path d="M8.5 3.5c-.8 1 .8 1.8 0 3M12.5 3.5c-.8 1 .8 1.8 0 3" />
+      <path className="glyph-draw" pathLength={1} d="M8.5 6.5c.8-1.2-.8-2 0-3" />
+      <path className="glyph-draw" pathLength={1} d="M12.5 6.5c.8-1.2-.8-2 0-3" />
     </Svg>
   );
 }
@@ -144,7 +145,7 @@ export function HomeGlyph({ className }: { className?: string }) {
       <path d="M3.5 11.2 12 4.5l8.5 6.7" />
       <path d="M5.5 9.7V20h13V9.7" />
       <path d="M15.8 6.5V4h2.2v4.2" />
-      <path d="M16.6 2.4c.5-.6 1.5-.6 2 0s1.5.6 2 0" />
+      <path className="glyph-draw" pathLength={1} d="M16.6 2.4c.5-.6 1.5-.6 2 0s1.5.6 2 0" />
       <path d="M10.2 20v-3.4a1.8 1.8 0 0 1 3.6 0V20" />
       <circle cx="12" cy="11.8" r="1.4" />
     </Svg>
@@ -158,10 +159,12 @@ export function HomeGlyph({ className }: { className?: string }) {
 export function TrainingGlyph({ className }: { className?: string }) {
   return (
     <Svg className={className} strokeWidth={1.8}>
+      <g className="glyph-lift">
       <path d="M8.5 12h7" />
       <rect x="4.5" y="7" width="4" height="10" rx="1.2" />
       <rect x="15.5" y="7" width="4" height="10" rx="1.2" />
       <path d="M2.5 10v4M21.5 10v4" />
+      </g>
     </Svg>
   );
 }

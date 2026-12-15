@@ -12,6 +12,7 @@ import {
 import { PlaceArt } from "../components/PlaceArt";
 import { ResultModal } from "../components/ResultModal";
 import { ErrorPanel } from "../components/ErrorPanel";
+import { TimerDock } from "../components/TimerDock";
 import { SkeletonCards } from "../components/SkeletonCards";
 import { isToday, shortRelativeDate } from "../lib/dates";
 import { XP_BY_INTENSITY } from "../lib/intensity";
@@ -19,6 +20,7 @@ import { usePlaceTint } from "../lib/placeTint";
 import { cue } from "../lib/sound";
 import { showToast } from "../lib/toast";
 import { SESSIONS, TOTAL_SESSIONS, intensityOf, stretchOf, videoUrl } from "../lib/training";
+import { blockPlan, exercisePlan, planSeconds, restPlan, spell, timerLabel, timingOf, type Plan } from "../lib/trainingTimer";
 import { Sparks } from "./TrainingPage";
 
 const ACCENT = "#2a7fb8";
@@ -26,11 +28,21 @@ const ACCENT = "#2a7fb8";
 /** The test's numbers, kept on this phone: session 30 shows session 1's. */
 const TEST_KEY = (n: number) => `training-test-${n}`;
 
+function ClockGlyph() {
+  return (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.4} strokeLinecap="round" strokeLinejoin="round" className="h-4 w-4" aria-hidden="true">
+      <circle cx="12" cy="13.5" r="7.5" />
+      <path d="M12 9.5v4l2.5 1.5M9.5 2.5h5" />
+    </svg>
+  );
+}
+
 /**
  * One session of the programme: what it is for, and its blocks as lists of
  * exercises — each with its dose, the one cue that matters and a link to see
  * it done. Ticking exercises off as you go lives only on screen (it is a
- * help, not a record); what counts is "La he hecho" at the foot, which logs
+ * help, not a record); whatever goes by time has its clock (TimerDock.tsx),
+ * which ticks it off by itself; what counts is "La he hecho" at the foot, which logs
  * the session in Cuerpo.
  */
 export function TrainingSessionPage() {
@@ -46,6 +58,11 @@ export function TrainingSessionPage() {
   const [result, setResult] = useState<RegisterActivityResult | null>(null);
   const [ticked, setTicked] = useState<Set<string>>(new Set());
   const [notes, setNotes] = useState(() => localStorage.getItem(TEST_KEY(n)) ?? "");
+
+  /** The clock running, if any. `run` tells one start from the next. */
+  const [timer, setTimer] = useState<{ plan: Plan; run: number } | null>(null);
+  const start = (plan: Plan) => setTimer((t) => ({ plan, run: (t?.run ?? 0) + 1 }));
+  const tickOff = useCallback((key: string) => setTicked((prev) => new Set(prev).add(key)), []);
 
   const load = useCallback(() => {
     Promise.all([getTraining(), getCategories()])
@@ -105,6 +122,11 @@ export function TrainingSessionPage() {
     setDone((prev) => (prev ?? []).filter((d) => d.session !== n));
   }
 
+  function saveNotes(text: string) {
+    setNotes(text);
+    localStorage.setItem(TEST_KEY(n), text);
+  }
+
   const toggle = (key: string) =>
     setTicked((prev) => {
       const next = new Set(prev);
@@ -114,7 +136,7 @@ export function TrainingSessionPage() {
     });
 
   return (
-    <div className="px-5 pb-32" style={{ "--accent": ACCENT } as React.CSSProperties}>
+    <div className={`px-5 ${timer ? "pb-72" : "pb-32"}`} style={{ "--accent": ACCENT } as React.CSSProperties}>
       <header className="place-hero place-hero-short">
         <PlaceArt slug="training" alive />
         <div className="relative flex">
@@ -150,14 +172,25 @@ export function TrainingSessionPage() {
 
       {done && (
         <>
-          {session.blocks.map((block, bi) => (
+          {session.blocks.map((block, bi) => {
+            const whole = blockPlan(block, `block-${bi}`, (i) => `${bi}-${i}`);
+            const rest = whole ? null : restPlan(block, `rest-${bi}`);
+            return (
             <section key={block.title + bi} className="mb-8 settle" style={{ "--delay": `${bi * 0.06}s` } as React.CSSProperties}>
               <h2 className="display m-0 text-[22px]">{block.title}</h2>
               {block.how && <p className="mt-1 mb-0 text-[14px] font-semibold text-[var(--accent)]">{block.how}</p>}
+              {whole && (
+                <button type="button" className="btn btn-accent mt-3 w-full" onClick={() => start(whole)}>
+                  <ClockGlyph />
+                  Empezar todo, {Math.round(planSeconds(whole) / 60)} min
+                </button>
+              )}
               <ul className="m-0 mt-2 list-none p-0">
                 {block.items.map((ex, i) => {
                   const key = `${bi}-${i}`;
                   const on = ticked.has(key);
+                  const timing = timingOf(ex);
+                  const plan = exercisePlan(ex, key);
                   return (
                     <li key={key} className="ex-line" data-on={on}>
                       <button type="button" className="ex-check" aria-pressed={on} aria-label={`${ex.name}: ${on ? "hecho" : "marcar"}`} onClick={() => toggle(key)}>
@@ -171,19 +204,34 @@ export function TrainingSessionPage() {
                           <span className="text-[14px] font-bold text-[var(--accent)]">{ex.dose}</span>
                         </p>
                         <p className="mt-0.5 mb-0 text-[14px] leading-snug text-ink-soft">{ex.cue}</p>
-                        <a href={videoUrl(ex.video)} target="_blank" rel="noreferrer" className="ex-video">
+                        <div className="mt-2 flex flex-wrap gap-2">
+                        {timing && plan && (
+                          <button type="button" className="ex-timer" data-running={timer?.plan.id === key} aria-label={`${timerLabel(timing)}: ${ex.name}`} onClick={() => start(plan)}>
+                            <ClockGlyph />
+                            {timerLabel(timing)}
+                          </button>
+                        )}
+                        <a href={videoUrl(ex.video)} target="_blank" rel="noreferrer" className="ex-video" aria-label={`Ver vídeos: ${ex.name}`}>
                           <svg viewBox="0 0 24 24" className="h-3.5 w-3.5" aria-hidden="true">
                             <path d="M8 5.5v13l10.5-6.5Z" fill="currentColor" />
                           </svg>
-                          Ver cómo se hace
+                          Ver vídeos
                         </a>
+                        </div>
                       </div>
                     </li>
                   );
                 })}
               </ul>
+              {rest && (
+                <button type="button" className="ex-timer mt-3" data-running={timer?.plan.id === rest.id} onClick={() => start(rest)}>
+                  <ClockGlyph />
+                  Descansar {spell(rest.steps[0].seconds)}
+                </button>
+              )}
             </section>
-          ))}
+            );
+          })}
 
           {session.test && (
             <section className="mb-8">
@@ -199,8 +247,7 @@ export function TrainingSessionPage() {
                 placeholder="Flexiones, sentadillas en 1 min, segundos de plancha…"
                 value={notes}
                 onChange={(e) => {
-                  setNotes(e.target.value);
-                  localStorage.setItem(TEST_KEY(n), e.target.value);
+                  saveNotes(e.target.value);
                 }}
               />
               <p className="mt-1 mb-0 text-[12.5px] text-ink-faint">Se guardan en este móvil.</p>
@@ -247,6 +294,17 @@ export function TrainingSessionPage() {
           )}
           {actionError && <p className="mt-2 mb-0 text-[14px] text-warn">{actionError}</p>}
         </>
+      )}
+
+      {timer && (
+        <TimerDock
+          key={timer.run}
+          plan={timer.plan}
+          onTick={tickOff}
+          onClose={() => setTimer(null)}
+          // The test's plank: its seconds go straight to "Tus números".
+          onMeasured={(label, seconds) => saveNotes(`${notes.trim()}${notes.trim() ? "\n" : ""}${label}: ${seconds} s`)}
+        />
       )}
 
       {result && (
