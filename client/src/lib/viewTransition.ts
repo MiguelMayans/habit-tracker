@@ -18,11 +18,12 @@ export function withViewTransition(
   update: () => void,
   /**
    * What kind of change this is, for index.css: a new screen (`page`, the
-   * page cross-fades) or something moving inside the same screen (`list`,
+   * page cross-fades; `tab`, the same but between places where nothing
+   * travels) or something moving inside the same screen (`list`,
    * the page stays put and only the named elements travel) or the change of
    * theme (`theme`, the new one opens out from the switch).
    */
-  kind: "page" | "list" | "theme" = "list",
+  kind: "page" | "tab" | "list" | "theme" = "list",
 ) {
   if (!("startViewTransition" in document) || reducedMotion()) {
     update();

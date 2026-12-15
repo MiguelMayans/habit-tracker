@@ -68,7 +68,7 @@ export function TimerDock({
         if (s.seconds === Infinity) return;
         const next = plan.steps[i + 1];
         for (const left of [3, 2, 1]) beeps.push({ at: ends[i] - left, sound: "tick" });
-        beeps.push({ at: ends[i], sound: !next ? "end" : next.kind === "work" ? "go" : "stop" });
+        beeps.push({ at: ends[i], sound: next?.kind === "work" ? "go" : "stop" });
       });
       silence = scheduleBeeps(beeps.filter((b) => b.at >= from).map((b) => ({ ...b, at: b.at - from })));
     };

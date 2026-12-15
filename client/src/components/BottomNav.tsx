@@ -87,13 +87,21 @@ export function BottomNav() {
   return (
     <nav className="bottom-nav" aria-label="Principal" style={vtName("nav")}>
       <div className="nav-bar" style={{ "--tab": Math.max(place, 0) } as React.CSSProperties}>
-        <svg className="nav-ridge nav-far" viewBox="0 0 2400 70" aria-hidden="true">
-          <path d={FAR} />
-        </svg>
-        {place !== -1 && <i className="nav-sun" aria-hidden="true" />}
-        <svg className="nav-ridge nav-near" viewBox="0 0 2400 70" aria-hidden="true">
-          <path d={NEAR} />
-        </svg>
+        <span className="nav-track nav-track-far" aria-hidden="true">
+          <svg className="nav-ridge nav-far" viewBox="0 0 2400 70">
+            <path d={FAR} />
+          </svg>
+        </span>
+        {place !== -1 && (
+          <span className="nav-track nav-track-sun" aria-hidden="true">
+            <i className="nav-sun" />
+          </span>
+        )}
+        <span className="nav-track" aria-hidden="true">
+          <svg className="nav-ridge" viewBox="0 0 2400 70">
+            <path d={NEAR} />
+          </svg>
+        </span>
         <Link to="/missions" className="nav-tab" aria-current={current("/missions")}>
           <span className="nav-icon">
             <MissionsGlyph className="h-[22px] w-[22px]" />

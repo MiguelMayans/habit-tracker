@@ -121,14 +121,13 @@ export function cue(name: SoundName) {
 
 // ---- The training clock (TimerDock.tsx) ----
 
-/** `tick`, the last three seconds; `go`, start; `stop`, rest; `end`, over. */
-export type Beep = { at: number; sound: "tick" | "go" | "stop" | "end" };
+/** `tick`, the last three seconds; `go`, start; `stop`, time is up: one plain note. */
+export type Beep = { at: number; sound: "tick" | "go" | "stop" };
 
 const BEEPS: Record<Beep["sound"], [delay: number, freq: number, seconds: number][]> = {
   tick: [[0, 988, 0.11]],
   go: [[0, 1480, 0.5]],
-  stop: [[0, 988, 0.16], [0.2, 740, 0.4]],
-  end: [[0, 988, 0.16], [0.2, 1245, 0.16], [0.4, 1480, 0.7]],
+  stop: [[0, 988, 0.45]],
 };
 
 /**

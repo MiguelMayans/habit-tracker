@@ -650,13 +650,8 @@ label {
   }
 
   .nav-bar {
-    container-type: inline-size;
-    /* The middle of the current tab: four equal columns and the button's
-       (--log of them), 4px apart. Measured by what is inside, from the bar's
-       content box, which leaves its 12px of padding out. */
+    /* The button's column, next to the four equal ones of the tabs. */
     --log: 1.7;
-    --col: calc((100cqi - 16px) / (4 + var(--log)));
-    --mid: calc(12px + var(--tab) * (var(--col) + 4px) + var(--col) / 2);
     position: relative;
     display: grid;
     grid-template-columns: repeat(4, minmax(0, 1fr)) minmax(0, 1.7fr);
@@ -701,16 +696,28 @@ label {
     overflow: hidden;
   }
 
+  /* As wide as one tab and standing on the current one: the sun and the
+     hills hang from the middle of theirs. It moves by whole widths of its
+     own (%), which the compositor can do alone; measured from the bar
+     (container units) it made the whole page recalculate on every frame. */
+  .nav-track {
+    position: absolute;
+    top: 0;
+    left: 12px;
+    width: calc((100% - 40px) / (4 + var(--log)));
+    height: 0;
+    pointer-events: none;
+    transform: translateX(calc(var(--tab) * (100% + 4px)));
+    transition: transform 0.75s var(--ease-spring);
+  }
+
   .nav-ridge {
     position: absolute;
     top: -33px;
-    left: -1200px;
+    left: calc(50% - 1200px);
     width: 2400px;
     max-width: none;
     height: 70px;
-    pointer-events: none;
-    transform: translateX(var(--mid));
-    transition: transform 0.75s var(--ease-spring);
   }
 
   .nav-ridge > path {
@@ -719,8 +726,12 @@ label {
   }
 
   /* The far hills, lighter, get there a little later. */
-  .nav-far {
+  .nav-track-far {
     transition-duration: 1.15s;
+  }
+
+  .nav-track-sun {
+    transition-timing-function: var(--ease-pop);
   }
 
   .nav-far > path {
@@ -780,17 +791,13 @@ label {
   .nav-sun {
     position: absolute;
     top: -33px;
-    left: -23px;
+    left: calc(50% - 23px);
     width: 46px;
     height: 46px;
     border-radius: 999px;
     background: var(--sun);
     box-shadow: 0 0 0 5px color-mix(in oklab, var(--sun) 28%, transparent);
-    pointer-events: none;
-    transform: translateX(var(--mid));
-    transition:
-      transform 0.75s var(--ease-pop),
-      background-color 0.5s ease;
+    transition: background-color 0.5s ease;
     animation: sun-rise 0.8s var(--ease-spring) backwards;
   }
 
@@ -3122,6 +3129,13 @@ html[data-nav="list"]::view-transition-new(root) {
   animation: none;
 }
 
+/* From one tab to another nothing travels but the bar: without their names,
+   the categories, works and missions go in the page's own picture instead of
+   the browser taking (and blending) one of each. That was the hitch. */
+html[data-nav="tab"] main * {
+  view-transition-name: none !important;
+}
+
 /* Changing theme: the new one opens out in a circle from the switch, over
    the old one, which stays still underneath. Nothing travels on its own
    meanwhile — a poster cross-fading apart from the page would give the
@@ -3152,6 +3166,12 @@ html[data-nav="theme"]::view-transition-new(root) {
 ::view-transition-group(*) {
   animation-duration: 0.48s;
   animation-timing-function: cubic-bezier(0.25, 0.8, 0.25, 1);
+}
+
+/* Between tabs it is over as soon as the page has faded: the browser takes
+   no taps until the last group ends, even one with nowhere to go. */
+html[data-nav="tab"]::view-transition-group(*) {
+  animation-duration: 0.22s;
 }
 
 /* The bottom bar is the same on every screen: it does not move, and only the

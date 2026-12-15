@@ -17,6 +17,9 @@ function scrollFor(from: string, to: string): number {
   return up ? (left.get(to) ?? 0) : 0;
 }
 
+/** Inside a category or a work: the only screens something travels to. */
+const isInside = (path: string) => /^\/(categories|lair)\/./.test(path);
+
 /**
  * The screen change, as a View Transition: the page cross-fades, short, and
  * whatever exists on both screens under the same `view-transition-name`
@@ -51,7 +54,7 @@ export function ScreenTransition({
       // Scrolled under the transition, so the "after" picture is already in
       // its place.
       window.scrollTo(0, scrollFor(shown.pathname, location.pathname));
-    }, "page");
+    }, isInside(shown.pathname) || isInside(location.pathname) ? "page" : "tab");
   }, [location, shown]);
 
   // Without the API the scroll reset still has to happen.
