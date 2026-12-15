@@ -2,6 +2,7 @@ import express from "express";
 import cors from "cors";
 import { pinoHttp } from "pino-http";
 import { logger } from "./lib/logger.js";
+import { allowedOrigin } from "./lib/origins.js";
 import { requireApiKey } from "./middleware/requireApiKey.js";
 import { healthRouter } from "./routes/health.js";
 import { categoriesRouter } from "./routes/categories.js";
@@ -19,13 +20,15 @@ import { trainingRouter } from "./routes/training.js";
  * function wraps it, where there is no port to open — the platform listens.
  */
 export const app = express();
+app.disable("x-powered-by");
 
 app.use(pinoHttp({ logger }));
 
 // In production the client and the API share a domain, so there is no CORS to
 // resolve. This is for development, where Vite serves on :5173 and the server
-// on :3000, and the browser treats them as different origins.
-app.use(cors({ origin: process.env.CORS_ORIGIN?.split(",") ?? true }));
+// on :3000, and the browser treats them as different origins. Only pages served
+// from this same computer are let in (lib/origins.ts), not any website.
+app.use(cors({ origin: allowedOrigin }));
 
 app.use(express.json());
 // /health stays open: it is how you check a deploy, and it reveals nothing

@@ -17,5 +17,8 @@ const pretty = process.env.LOG_PRETTY === "1";
 
 export const logger = pino({
   level: pretty ? "debug" : "info",
+  // pino-http logs every request with its headers, and the key travels in one
+  // of them: until 15 Dec 2026 it was written in clear in the platform's logs.
+  redact: ['req.headers["x-api-key"]', "req.headers.authorization", "req.headers.cookie"],
   transport: pretty ? { target: "pino-pretty" } : undefined,
 });

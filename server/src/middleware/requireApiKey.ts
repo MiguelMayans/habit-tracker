@@ -1,6 +1,7 @@
 import { timingSafeEqual } from "node:crypto";
 import type { NextFunction, Request, Response } from "express";
 import { logger } from "../lib/logger.js";
+import { isAllowedOrigin } from "../lib/origins.js";
 
 /**
  * Every route but /health requires the `X-Api-Key` header to match the
@@ -24,7 +25,16 @@ export function requireApiKey(req: Request, res: Response, next: NextFunction) {
   const expected = process.env.API_KEY;
 
   if (!expected) {
-    if (req.app.locals.allowWithoutKey) return next();
+    if (req.app.locals.allowWithoutKey) {
+      // Open does not mean open to the web: without this, any page visited
+      // while developing could post here, and the local API writes to the real
+      // database. CORS alone hides the answer but lets the request through.
+      const origin = req.get("origin");
+      if (origin && !isAllowedOrigin(origin)) {
+        return res.status(403).json({ message: "Origen no permitido." });
+      }
+      return next();
+    }
     logger.error("API_KEY is not set: refusing every request");
     return res
       .status(503)

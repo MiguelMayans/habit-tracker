@@ -16,6 +16,7 @@ if (!process.env.API_KEY) {
   logger.warn("API_KEY not set: the local API accepts requests without a key");
 }
 
-app.listen(PORT, () => {
+// Only for this computer: not for whoever is on the same Wi-Fi.
+app.listen(Number(PORT), "127.0.0.1", () => {
   logger.info(`Server running on http://localhost:${PORT}`);
 });
