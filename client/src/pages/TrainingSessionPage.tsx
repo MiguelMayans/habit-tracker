@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import {
   completeTrainingSession,
@@ -12,6 +12,7 @@ import {
 import { PlaceArt } from "../components/PlaceArt";
 import { ResultModal } from "../components/ResultModal";
 import { ErrorPanel } from "../components/ErrorPanel";
+import { GuidedSession } from "../components/GuidedSession";
 import { TimerDock } from "../components/TimerDock";
 import { SkeletonCards } from "../components/SkeletonCards";
 import { isToday, shortRelativeDate } from "../lib/dates";
@@ -20,13 +21,29 @@ import { usePlaceTint } from "../lib/placeTint";
 import { cue } from "../lib/sound";
 import { showToast } from "../lib/toast";
 import { SESSIONS, TOTAL_SESSIONS, intensityOf, stretchOf, videoUrl } from "../lib/training";
-import { blockPlan, exercisePlan, planSeconds, restPlan, spell, timerLabel, timingOf, type Plan } from "../lib/trainingTimer";
+import { blockPlan, exercisePlan, planSeconds, restPlan, sessionPlan, spell, timerLabel, timingOf, type Plan } from "../lib/trainingTimer";
 import { Sparks } from "./TrainingPage";
 
 const ACCENT = "#2a7fb8";
 
 /** The test's numbers, kept on this phone: session 30 shows session 1's. */
 const TEST_KEY = (n: number) => `training-test-${n}`;
+
+/**
+ * A session half done, kept on this phone until it is logged: what is ticked
+ * off and the step the guided one was on. Leaving to change the music, or
+ * Android closing the app, must not cost you your place.
+ */
+const PROGRESS_KEY = (n: number) => `training-progress-${n}`;
+
+function readProgress(n: number): { ticked: string[]; step: number | null } {
+  try {
+    const saved = JSON.parse(localStorage.getItem(PROGRESS_KEY(n)) ?? "");
+    return { ticked: saved.ticked ?? [], step: saved.step ?? null };
+  } catch {
+    return { ticked: [], step: null };
+  }
+}
 
 function ClockGlyph() {
   return (
@@ -40,14 +57,20 @@ function ClockGlyph() {
 /**
  * One session of the programme: what it is for, and its blocks as lists of
  * exercises — each with its dose, the one cue that matters and a link to see
- * it done. Ticking exercises off as you go lives only on screen (it is a
- * help, not a record); whatever goes by time has its clock (TimerDock.tsx),
+ * it done. "Empezar sesión" takes you through all of it (GuidedSession.tsx).
+ * Ticking exercises off as you go stays on this phone (it is a help, not a
+ * record); whatever goes by time has its clock (TimerDock.tsx),
  * which ticks it off by itself; what counts is "La he hecho" at the foot, which logs
  * the session in Cuerpo.
  */
 export function TrainingSessionPage() {
-  usePlaceTint(ACCENT);
   const n = Number(useParams().n);
+  // Each session with its own state: going on to the next starts clean.
+  return <SessionScreen key={n} n={n} />;
+}
+
+function SessionScreen({ n }: { n: number }) {
+  usePlaceTint(ACCENT);
   const session = SESSIONS.find((s) => s.n === n);
 
   const [done, setDone] = useState<TrainingDone[] | null>(null);
@@ -56,7 +79,11 @@ export function TrainingSessionPage() {
   const [busy, setBusy] = useState(false);
   const [actionError, setActionError] = useState<string | null>(null);
   const [result, setResult] = useState<RegisterActivityResult | null>(null);
-  const [ticked, setTicked] = useState<Set<string>>(new Set());
+  const [ticked, setTicked] = useState<Set<string>>(() => new Set(readProgress(n).ticked));
+  /** Where the guided session was left, if it was. */
+  const [step, setStep] = useState<number | null>(() => readProgress(n).step);
+  const [guided, setGuided] = useState<{ startAt: number } | null>(null);
+  const plan = useMemo(() => (session ? sessionPlan(session) : null), [session]);
   const [notes, setNotes] = useState(() => localStorage.getItem(TEST_KEY(n)) ?? "");
 
   /** The clock running, if any. `run` tells one start from the next. */
@@ -78,7 +105,17 @@ export function TrainingSessionPage() {
     load();
   }, [load]);
 
-  if (!session) {
+  const logged = done?.some((d) => d.session === n) ?? false;
+  useEffect(() => {
+    try {
+      if (logged || (ticked.size === 0 && step === null)) localStorage.removeItem(PROGRESS_KEY(n));
+      else localStorage.setItem(PROGRESS_KEY(n), JSON.stringify({ ticked: [...ticked], step }));
+    } catch {
+      // Without storage it lasts as long as the screen. Fine.
+    }
+  }, [n, logged, ticked, step]);
+
+  if (!session || !plan) {
     return (
       <div className="px-5 pt-16 pb-32">
         <h1 className="display m-0 text-[34px]">No hay sesión {String(n)}</h1>
@@ -127,6 +164,20 @@ export function TrainingSessionPage() {
     localStorage.setItem(TEST_KEY(n), text);
   }
 
+  /** A number of the test, on its own line; measured again, it replaces it. */
+  function noteNumber(label: string, value: string) {
+    if (!session?.test) return;
+    const others = notes.split("\n").filter((l) => l.trim() && !l.startsWith(`${label}: `));
+    saveNotes([...others, `${label}: ${value}`].join("\n"));
+  }
+
+  function startGuided(from: number) {
+    setTimer(null);
+    // Back into something timed: with its five seconds to get ready.
+    const ready = from > 0 && plan?.steps[from].kind === "work" && plan.steps[from - 1].kind === "ready";
+    setGuided({ startAt: ready ? from - 1 : from });
+  }
+
   const toggle = (key: string) =>
     setTicked((prev) => {
       const next = new Set(prev);
@@ -172,6 +223,24 @@ export function TrainingSessionPage() {
 
       {done && (
         <>
+          <div className="mb-8">
+            <button type="button" className="btn btn-accent w-full" style={{ minHeight: 56, fontSize: 17 }} onClick={() => startGuided(step ?? 0)}>
+              {step ? "Seguir por donde ibas" : mine ? "Repetir la sesión" : "Empezar sesión"}
+            </button>
+            {(!!step || ticked.size > 0) && !mine && (
+              <button
+                type="button"
+                className="mt-1 min-h-[44px] w-full text-[14px] font-semibold text-ink-soft underline"
+                onClick={() => {
+                  setStep(null);
+                  setTicked(new Set());
+                }}
+              >
+                Borrar lo hecho y empezar de cero
+              </button>
+            )}
+          </div>
+
           {session.blocks.map((block, bi) => {
             const whole = blockPlan(block, `block-${bi}`, (i) => `${bi}-${i}`);
             const rest = whole ? null : restPlan(block, `rest-${bi}`);
@@ -303,7 +372,29 @@ export function TrainingSessionPage() {
           onTick={tickOff}
           onClose={() => setTimer(null)}
           // The test's plank: its seconds go straight to "Tus números".
-          onMeasured={(label, seconds) => saveNotes(`${notes.trim()}${notes.trim() ? "\n" : ""}${label}: ${seconds} s`)}
+          onMeasured={(label, seconds) => noteNumber(label, `${seconds} s`)}
+        />
+      )}
+
+      {guided && (
+        <GuidedSession
+          plan={plan}
+          startAt={guided.startAt}
+          onTick={tickOff}
+          onStep={setStep}
+          onNumber={noteNumber}
+          onClose={() => setGuided(null)}
+          finish={
+            mine
+              ? undefined
+              : {
+                  label: `La he hecho (+${xp} XP)`,
+                  run: () => {
+                    setGuided(null);
+                    void complete();
+                  },
+                }
+          }
         />
       )}
 

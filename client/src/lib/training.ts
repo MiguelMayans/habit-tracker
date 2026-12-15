@@ -27,6 +27,8 @@ export type Block = {
   /** How to go through it: "2 vueltas, 45 s de descanso entre vueltas". */
   how?: string;
   items: Exercise[];
+  /** Up to this many and back down: n of the first exercise, twice of the second. */
+  ladder?: number;
 };
 
 export type Session = {
@@ -273,7 +275,7 @@ export const SESSIONS: Session[] = [
   {
     n: 25, title: "Escalera", minutes: 32,
     why: "De 1 a 6 y vuelta a 1: una flexión y dos sentadillas, dos y cuatro… Ver bajar los números engancha.",
-    blocks: [warmUp(true), { title: "Escalera", how: "Sube de 1 a 6 y baja a 1, descansando lo justo", items: [E.flexion("1, 2, 3… 6… 1 por escalón"), E.sentadilla("El doble que flexiones en cada escalón")] }, { title: "Remate", items: [E.plancha("1 min, en dos trozos si hace falta")] }, coolDown()],
+    blocks: [warmUp(true), { title: "Escalera", ladder: 6, how: "Sube de 1 a 6 y baja a 1, descansando lo justo", items: [E.flexion("1, 2, 3… 6… 1 por escalón"), E.sentadilla("El doble que flexiones en cada escalón")] }, { title: "Remate", items: [E.plancha("1 min, en dos trozos si hace falta")] }, coolDown()],
   },
   {
     n: 26, title: "Primeros burpees", minutes: 32,

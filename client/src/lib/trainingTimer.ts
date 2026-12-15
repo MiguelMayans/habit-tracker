@@ -1,4 +1,4 @@
-import type { Block, Exercise } from "./training";
+import type { Block, Exercise, Session } from "./training";
 
 /**
  * The session's clock, worked out from the same text that is read on screen:
@@ -9,14 +9,22 @@ import type { Block, Exercise } from "./training";
  */
 
 export type Step = {
-  kind: "ready" | "work" | "rest";
+  /** `reps` goes by count: it lasts until you say it is done. */
+  kind: "ready" | "work" | "rest" | "reps";
   label: string;
   /** The small line under the label: "Vuelta 2 de 3", "Primera pierna". */
   hint?: string;
-  /** Infinity is a stopwatch: it counts up until it is stopped. */
+  /** Infinity waits for you: a stopwatch, or an exercise by reps. */
   seconds: number;
   /** The exercise this step finishes, to tick it off. */
   ticks?: string;
+  /** For the guided session, which has room for them. */
+  block?: string;
+  dose?: string;
+  cue?: string;
+  video?: string;
+  /** The test: a number to write down under this name. */
+  ask?: string;
 };
 
 export type Plan = { id: string; steps: Step[] };
@@ -83,31 +91,91 @@ export function restPlan(block: Block, id: string): Plan | null {
   return seconds ? { id, steps: [{ kind: "rest", label: "Descanso", seconds }] } : null;
 }
 
-/**
- * A block that goes by the clock from start to end (the intervals): every
- * round chained, with its rests. Null for the rest of them, where there are
- * reps in between and only you know when you have finished.
- */
-export function blockPlan(block: Block, id: string, keyOf: (i: number) => string): Plan | null {
-  const rounds = Number(block.how?.match(/(\d+) (vueltas|veces)/)?.[1] ?? 1);
-  const times = block.items.map(timingOf);
-  if (rounds < 2 || !times.every((t) => t && t.seconds !== Infinity && !t.sides)) return null;
+const roundsOf = (block: Block) => Number(block.how?.match(/(\d+) (vueltas|veces)/)?.[1] ?? 1);
 
-  const rest = restOf(block);
-  const steps: Step[] = [{ kind: "ready", label: "Prepárate", seconds: READY }];
+/** Intervals: every exercise by the clock, so the block runs on its own. */
+function isChained(block: Block): boolean {
+  const times = block.items.map(timingOf);
+  return roundsOf(block) > 1 && times.every((t) => t && t.seconds !== Infinity && !t.sides);
+}
+
+/** One exercise, by time or by reps. */
+function exerciseSteps(ex: Exercise, key: string): Step[] {
+  const timed = exercisePlan(ex, key)?.steps;
+  const steps = timed ?? [{ kind: "reps" as const, label: ex.name, dose: ex.dose, seconds: Infinity, ticks: key }];
+  return steps.map((s) => ({ ...s, cue: ex.cue, video: ex.video }));
+}
+
+/** Up to the top and back: 1 and 2, 2 and 4… */
+function ladderSteps(block: Block, top: number, keyOf: (i: number) => string): Step[] {
+  const rungs = Array.from({ length: top * 2 - 1 }, (_, i) => top - Math.abs(top - 1 - i));
+  return rungs.flatMap((n, r) =>
+    block.items.map((ex, i) => ({
+      kind: "reps" as const,
+      label: ex.name,
+      hint: `Escalón ${r + 1} de ${rungs.length}`,
+      dose: String(n * (i + 1)),
+      cue: ex.cue,
+      video: ex.video,
+      seconds: Infinity,
+      ticks: r === rungs.length - 1 ? keyOf(i) : undefined,
+    })),
+  );
+}
+
+/**
+ * A whole block, round after round. Intervals rest between exercises (or not
+ * at all) and roll into the next; the rest of them pause between rounds and
+ * give you time to get into position before anything timed.
+ */
+function blockSteps(block: Block, keyOf: (i: number) => string): Step[] {
+  if (block.ladder) return ladderSteps(block, block.ladder, keyOf);
+  const rounds = roundsOf(block);
+  const chained = isChained(block);
+  const seconds = restOf(block);
+  const steps: Step[] = [];
+
   for (let r = 1; r <= rounds; r++) {
     block.items.forEach((ex, i) => {
-      if (rest && steps.length > 1) steps.push({ kind: "rest", label: "Descanso", seconds: rest });
-      steps.push({
-        kind: "work",
-        label: ex.name,
-        hint: `Vuelta ${r} de ${rounds}`,
-        seconds: times[i]!.seconds,
-        ticks: r === rounds ? keyOf(i) : undefined,
-      });
+      if (seconds && steps.length > 0 && (chained || i === 0)) steps.push({ kind: "rest", label: "Descanso", seconds });
+      const before = steps[steps.length - 1];
+      for (const [k, s] of exerciseSteps(ex, keyOf(i)).entries()) {
+        // Already resting, or rolling: no need to get ready.
+        if (k === 0 && s.kind === "ready" && before && (chained || before.kind === "rest")) continue;
+        const round = rounds > 1 ? `Vuelta ${r} de ${rounds}` : undefined;
+        steps.push({
+          ...s,
+          hint: s.kind === "ready" ? undefined : round && s.hint ? `${round}, ${s.hint.toLowerCase()}` : (round ?? s.hint),
+          ticks: r === rounds ? s.ticks : undefined,
+        });
+      }
     });
   }
-  return { id, steps };
+  return steps;
+}
+
+/**
+ * The intervals, on their own clock from start to end. Null for the other
+ * blocks, where there are reps in between.
+ */
+export function blockPlan(block: Block, id: string, keyOf: (i: number) => string): Plan | null {
+  return isChained(block) ? { id, steps: blockSteps(block, keyOf) } : null;
+}
+
+/** The whole session, one thing at a time (GuidedSession.tsx). */
+export function sessionPlan(session: Session): Plan {
+  const steps = session.blocks.flatMap((block, b) =>
+    blockSteps(block, (i) => `${b}-${i}`).flatMap((s): Step[] => {
+      const step = { ...s, block: block.title };
+      // The test is for its numbers. The stopwatch writes its own down; after
+      // a timed count, or on the reps themselves, it asks.
+      if (!session.test || block.title !== "La prueba" || (s.kind !== "work" && s.kind !== "reps")) return [step];
+      if (s.kind === "reps") return [{ ...step, ask: s.label }];
+      if (s.seconds === Infinity) return [step];
+      return [step, { kind: "reps", label: s.label, block: block.title, dose: "¿Cuántas han salido?", seconds: Infinity, ask: s.label }];
+    }),
+  );
+  return { id: "session", steps };
 }
 
 export function planSeconds(plan: Plan): number {

@@ -1293,6 +1293,200 @@ label {
     margin: -8px -10px 0 0;
   }
 
+  /* ---- The guided session (GuidedSession.tsx) ---- */
+
+  /* The same land as the clock, filling the screen: a strip of sky the sun
+     crosses along the session, and the ground with one thing on it. */
+  .guided {
+    --sun: #ffc94d;
+    --earth: #15172b;
+    --sky: #34386a;
+    position: fixed;
+    inset: 0;
+    z-index: 60;
+    display: flex;
+    flex-direction: column;
+    background: var(--earth);
+    color: #f8f9fc;
+    outline: none;
+    transition: background-color 0.45s ease;
+  }
+
+  html[data-theme="dark"] .guided {
+    --sun: #e4e7ff;
+  }
+
+  .guided:is([data-kind="work"], [data-kind="reps"]) {
+    --earth: #1d6494;
+    --sky: #6fb0d8;
+  }
+
+  html[data-theme="dark"] .guided:is([data-kind="work"], [data-kind="reps"]) {
+    --earth: #174f76;
+    --sky: #20365f;
+  }
+
+  .guided[data-kind="over"] {
+    --earth: #1f6b52;
+    --sky: #7dc0a6;
+  }
+
+  .guided-sky {
+    position: relative;
+    flex: none;
+    height: calc(env(safe-area-inset-top) + 92px);
+    overflow: hidden;
+    background: var(--sky);
+    transition: background-color 0.45s ease;
+  }
+
+  .guided-sky > .timer-sun {
+    top: auto;
+    bottom: -22px;
+  }
+
+  .guided-top {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    max-width: 448px;
+    margin: 0 auto;
+    padding: calc(env(safe-area-inset-top) + 8px) 10px 0 20px;
+    font-size: 15px;
+    font-weight: 700;
+  }
+
+  .guided-top > .timer-close {
+    margin: 0;
+  }
+
+  /* On the light sky of the day, dark words. */
+  html:not([data-theme="dark"]) .guided:is([data-kind="work"], [data-kind="reps"], [data-kind="over"]) .guided-top {
+    color: #1b1d33;
+  }
+
+  .guided-ground {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    width: 100%;
+    min-height: 0;
+    max-width: 448px;
+    margin: 0 auto;
+    padding: 22px 20px calc(env(safe-area-inset-bottom) + 12px);
+    overflow-y: auto;
+  }
+
+  .guided-label {
+    margin: 2px 0 0;
+    font-family: var(--font-display);
+    font-size: 32px;
+    font-weight: 820;
+    line-height: 1.05;
+    text-wrap: balance;
+  }
+
+  .guided-figure {
+    display: block;
+    margin: auto 0;
+    font-family: var(--font-display);
+    font-size: min(48vw, 27vh, 210px);
+    font-weight: 850;
+    font-stretch: 72%;
+    font-variant-numeric: tabular-nums;
+    line-height: 1;
+    letter-spacing: -0.02em;
+    text-align: center;
+  }
+
+  .guided-figure-reps {
+    margin: 0;
+    line-height: 0.95;
+  }
+
+  /* Short phones: less sky and a smaller name, so nothing needs scrolling. */
+  @media (max-height: 640px) {
+    .guided-sky {
+      height: calc(env(safe-area-inset-top) + 62px);
+    }
+
+    .guided-ground {
+      padding-top: 10px;
+      padding-bottom: calc(env(safe-area-inset-bottom) + 4px);
+    }
+
+    .guided-label {
+      font-size: 25px;
+    }
+
+    .guided-figure {
+      font-size: 22vh;
+    }
+  }
+
+  .guided[data-last="true"] .guided-figure {
+    color: var(--sun);
+  }
+
+  .guided-pause {
+    width: 76px;
+    height: 76px;
+  }
+
+  .guided-done {
+    flex: none;
+    min-height: 68px;
+    border-radius: 20px;
+    background: #f8f9fc;
+    color: #1b1d33;
+    font-size: 20px;
+    font-weight: 700;
+    transition: transform 0.55s var(--ease-spring);
+  }
+
+  .guided-done:active {
+    transform: scale(0.96);
+  }
+
+  .guided-quiet {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    padding: 0 12px;
+    font-size: 15px;
+    font-weight: 700;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+
+  .guided-input {
+    width: 100%;
+    margin-top: 12px;
+    border-bottom: 3px solid rgb(248 249 252 / 0.6);
+    background: transparent;
+    color: inherit;
+    font-family: var(--font-display);
+    font-size: 72px;
+    font-weight: 850;
+    font-stretch: 72%;
+    line-height: 1.1;
+    outline: none;
+  }
+
+  .guided-input:focus {
+    border-color: var(--sun);
+  }
+
+  .guided-input::placeholder {
+    color: rgb(248 249 252 / 0.35);
+  }
+
+  .guided :is(button, a):focus-visible {
+    outline-color: var(--sun);
+  }
+
   .train-done {
     display: flex;
     align-items: center;
