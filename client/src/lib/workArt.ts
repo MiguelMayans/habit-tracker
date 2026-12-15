@@ -169,7 +169,7 @@ const PLACES: Record<string, WorkTheme> = {
   training: { colors: ["#3a7fc0", "#ffcf96", "#4d86ad", "#173b5c", "#fff4d6", "#2a7fb8"], land: "hills", orb: "sun", stars: false },
   // The Refuge: a cabin in the woods at night, its window lit. The one place
   // with a moon of its own, since no level is written in its sky.
-  refuge: { colors: ["#1b1a40", "#5a4690", "#352c6a", "#131129", "#ffd9a0", "#7a4fa3"], land: "pines", orb: "moon", stars: true, motif: "cabin" },
+  refuge: { colors: ["#1d1a40", "#93587f", "#4a2f63", "#1a1228", "#ffcf8a", "#7a4fa3"], land: "pines", orb: "moon", stars: true, motif: "cabin" },
 };
 
 export function placeOf(slug: string): WorkTheme {

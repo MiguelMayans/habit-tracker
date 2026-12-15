@@ -278,13 +278,17 @@ function land(theme: WorkTheme, r: Random, id: string): ReactNode {
   }
 }
 
+/** A few birds far off, as two strokes each. */
+const flock = (birds: [x: number, y: number, size: number][]) =>
+  birds.map(([x, y, b]) => `M${x - b} ${y - b * 0.35}Q${x - b * 0.4} ${y - b * 0.6} ${x} ${y}Q${x + b * 0.4} ${y - b * 0.6} ${x + b} ${y - b * 0.35}`).join("");
+
 /**
  * The one thing that makes a scene this work's and nobody else's: a
  * silhouette standing in it. Drawn large and plain — they have to read at a
  * glance on a poster — on the right, under the orb, clear of the title.
  */
 function motif(theme: WorkTheme, id: string): ReactNode {
-  const [, , , near, light, accent] = theme.colors;
+  const [, skyLow, far, near, light, accent] = theme.colors;
   const x = 300;
   // High enough to break the horizon: a silhouette needs sky behind it, and
   // the orb's glow behind it is better still.
@@ -310,36 +314,57 @@ function motif(theme: WorkTheme, id: string): ReactNode {
       );
 
     // Two slim blades planted and crossed.
-    case "katana":
+    case "katana": {
+      // Hilt up, planted by the point: blade, guard, wrapped grip.
+      const blade = (px: number, lean: number) => (
+        <g transform={`translate(${px} ${base + 8}) rotate(${lean})`}>
+          <path d="M-1 0Q-7 -46 -3.5 -92H3.5Q0 -46 2 0Z" fill={near} />
+          <path d="M1 -6Q-3.4 -48 0.8 -90" stroke={skyLow} strokeWidth="1.5" fill="none" />
+          <rect x="-11" y="-96" width="22" height="5" rx="2.5" fill={near} />
+          <rect x="-4.6" y="-138" width="9.2" height="43" rx="3" fill={near} />
+          <path d="M-4 -102l8 -7M-4 -111l8 -7M-4 -120l8 -7M-4 -129l8 -7" stroke={skyLow} strokeWidth="1.5" opacity="0.8" />
+        </g>
+      );
       return (
         <>
+          <circle cx={x - 4} cy="104" r="66" fill={light} />
+          <path d={flock([[190, 64, 9], [208, 78, 6], [174, 84, 5]])} stroke={near} strokeWidth="2" strokeLinecap="round" fill="none" />
           {mound}
-          <g stroke={near} strokeWidth="4.2" strokeLinecap="round" fill="none">
-            <path d={`M${x - 24} ${base + 4}Q${x - 6} ${base - 52} ${x + 20} ${base - 104}`} />
-            <path d={`M${x + 26} ${base + 4}Q${x + 8} ${base - 50} ${x - 16} ${base - 96}`} />
-          </g>
-          <g fill={near}>
-            <ellipse cx={x + 9.5} cy={base - 82} rx="8.5" ry="3" transform={`rotate(-62 ${x + 9.5} ${base - 82})`} />
-            <ellipse cx={x - 6.5} cy={base - 76} rx="8.5" ry="3" transform={`rotate(62 ${x - 6.5} ${base - 76})`} />
+          {blade(x - 38, 27)}
+          {blade(x + 34, -25)}
+          <g stroke={near} strokeWidth="1.8" strokeLinecap="round" fill="none">
+            <path d={`M${x - 62} ${base + 14}q-3 -22 -14 -34M${x - 58} ${base + 12}q0 -20 -5 -38M${x - 54} ${base + 12}q3 -16 8 -26`} />
+            <path d={`M${x + 58} ${base + 12}q2 -20 11 -32M${x + 63} ${base + 14}q4 -14 15 -22`} />
           </g>
         </>
       );
+    }
 
     // A keep on its rock: two towers, a wall, a couple of lit windows.
-    case "castle":
+    case "castle": {
+      const lit: [number, number][] = [[-26, 62], [-26, 46], [21, 44], [-4, 20], [8, 22], [-16, 18], [21, 28], [-1, 92], [-1, 74]];
       return (
         <>
+          <path d={flock([[222, 92, 9], [204, 106, 6], [238, 76, 5]])} stroke={near} strokeWidth="2" strokeLinecap="round" fill="none" />
           {mound}
-          <g fill={near}>
-            <path d={`M${x - 40} ${base + 6}V${base - 34}h7v6h7v-6h7v6h7v-6h7v6h7v-6h7v6h7v-6h7V${base + 6}Z`} />
-            <path d={`M${x - 32} ${base}V${base - 78}h-4l13-22 13 22h-4V${base}Z`} />
-            <path d={`M${x + 16} ${base}V${base - 58}h-3l10-17 10 17h-3V${base}Z`} />
+          <g transform={`translate(${x} ${base + 4}) scale(1.22)`}>
+            <circle cy="-40" r="78" fill={`url(#${id}-halo)`} opacity="0.3" />
+            <g fill={near}>
+              <path d="M-44 6V-34h7v6h7v-6h7v6h7v-6h7v6h7v-6h7v6h7v-6h7v6h7v-6h7V6Z" />
+              <path d="M-32 0V-78h-4l13 -24 13 24h-4V0Z" />
+              <path d="M-8 0V-104h-4l14 -27 14 27h-4V0Z" />
+              <path d="M16 0V-58h-3l10 -19 10 19h-3V0Z" />
+            </g>
+            {/* A pennant on the keep, in the work's own colour. */}
+            <path d="M2 -130v-15" stroke={near} strokeWidth="1.8" />
+            <path d="M3 -145l17 5 -17 5Z" fill={accent} />
+            {lit.map(([lx, ly]) => (
+              <rect key={`${lx}-${ly}`} x={lx} y={-ly} width="4.6" height="8" rx="2.3" {...glint} />
+            ))}
           </g>
-          <rect x={x - 26} y={base - 62} width="4.4" height="8" rx="2.2" {...glint} />
-          <rect x={x + 21} y={base - 44} width="4" height="7" rx="2" {...glint} />
-          <rect x={x - 4} y={base - 20} width="4" height="7" rx="2" {...glint} />
         </>
       );
+    }
 
     // A lattice tower over the roofs, with a light at its tip.
     case "tower":
@@ -358,17 +383,50 @@ function motif(theme: WorkTheme, id: string): ReactNode {
 
     // An apple, alone in the dark.
     case "apple": {
-      const ax = 236;
-      const ay = 128;
+      // Set on a black notebook, big and lit, with the moon whole behind it
+      // and a few black feathers coming down.
+      const ax = 284;
+      const ay = 92;
+      const feather = (fx: number, fy: number, turn: number, size: number) => (
+        <g key={fx} transform={`translate(${fx} ${fy}) rotate(${turn}) scale(${size})`}>
+          <path d="M0 -20Q11 -8 5 9L1 14L-3 8L-2 4L-7 4Q-9 -9 0 -20Z" fill={near} />
+          <path d="M0 -17Q1 0 1 22" stroke={far} strokeWidth="1.3" fill="none" />
+        </g>
+      );
       return (
         <>
-          <circle cx={ax} cy={ay} r="44" fill={accent} opacity="0.22" />
-          <path
-            fill={accent}
-            d={`M${ax} ${ay - 15}c-9-9-28-5-28 14 0 17 12 30 20 30 4 0 5-2 8-2s4 2 8 2c8 0 20-13 20-30 0-19-19-23-28-14Z`}
-          />
-          <path d={`M${ax} ${ay - 15}c0-8 3-13 8-17`} stroke={near} strokeWidth="3" strokeLinecap="round" fill="none" />
-          <path fill={light} opacity="0.5" d={`M${ax - 18} ${ay - 4}c1-7 6-11 12-11-5 3-9 7-12 11Z`} />
+          <defs>
+            <radialGradient id={`${id}-skin`} cx="0.36" cy="0.3" r="0.8">
+              <stop offset="0" stopColor="#f0564f" />
+              <stop offset="0.45" stopColor={accent} />
+              <stop offset="1" stopColor="#4a0d14" />
+            </radialGradient>
+          </defs>
+          <g transform="translate(60 29) scale(0.81)">
+            <circle cx={ax} cy={ay - 4} r="170" fill={`url(#${id}-halo)`} opacity="0.4" />
+            <circle cx={ax} cy={ay - 4} r="68" fill={light} />
+            <g fill={skyLow} opacity="0.12">
+              <circle cx={ax - 40} cy={ay - 34} r="10" />
+              <circle cx={ax + 38} cy={ay - 40} r="7" />
+              <circle cx={ax + 48} cy={ay + 2} r="11" />
+              <circle cx={ax - 52} cy={ay + 8} r="6" />
+            </g>
+            <g transform={`translate(${ax} ${ay + 43}) rotate(-5)`}>
+              <path d="M-60 0L-46 -11H62L52 0Z" fill={far} />
+              <path d="M52 0L62 -11V1L52 12Z" fill={light} opacity="0.75" />
+              <rect x="-60" y="0" width="112" height="12" rx="1.5" fill={near} />
+              <path d="M-52 6H46" stroke={light} strokeWidth="1" opacity="0.3" />
+            </g>
+            <g transform={`translate(${ax - 2} ${ay + 1}) rotate(-5)`}>
+              <path d="M0 -24C-13 -37 -41 -30 -41 -3C-41 21 -24 39 -12 39C-6 39 -5 36 0 36S6 39 12 39C24 39 41 21 41 -3C41 -30 13 -37 0 -24Z" fill={`url(#${id}-skin)`} />
+              <path d="M0 -22C0 -34 4 -42 12 -48" stroke={near} strokeWidth="4" strokeLinecap="round" fill="none" />
+              <path d="M-12 -25Q0 -17 12 -25" stroke={near} strokeWidth="2" opacity="0.45" fill="none" />
+              <path d="M-31 -6C-30 -17 -23 -23 -14 -23C-21 -18 -26 -13 -27 -5Z" fill={light} opacity="0.75" />
+            </g>
+            {feather(196, 62, 38, 0.95)}
+            {feather(172, 116, -28, 0.7)}
+            {feather(370, 128, 62, 0.8)}
+          </g>
         </>
       );
     }
@@ -450,11 +508,22 @@ function motif(theme: WorkTheme, id: string): ReactNode {
     case "cactus":
       return (
         <>
+          <path d={flock([[206, 70, 11], [228, 54, 7], [190, 94, 6]])} stroke={near} strokeWidth="2.4" strokeLinecap="round" fill="none" />
           {mound}
           <g fill="none" stroke={near} strokeLinecap="round" strokeLinejoin="round">
-            <path d={`M${x} ${base + 6}V${base - 92}`} strokeWidth="17" />
-            <path d={`M${x} ${base - 34}h-26v-30`} strokeWidth="12" />
-            <path d={`M${x} ${base - 52}h24v-24`} strokeWidth="12" />
+            <path d={`M${x} ${base + 6}V${base - 104}`} strokeWidth="19" />
+            <path d={`M${x} ${base - 36}h-28v-34`} strokeWidth="13" />
+            <path d={`M${x} ${base - 56}h26v-30`} strokeWidth="13" />
+          </g>
+          {/* The low sun catching one side of it. */}
+          <g fill="none" stroke={light} strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" opacity="0.55">
+            <path d={`M${x - 6} ${base - 106}V${base - 46}M${x - 6} ${base - 28}V${base - 4}`} />
+            <path d={`M${x - 32} ${base - 70}V${base - 38}M${x + 22} ${base - 86}V${base - 62}`} />
+          </g>
+          {/* What is left of a fence. */}
+          <g stroke={near} strokeLinecap="round" fill="none">
+            <path d={`M${x - 84} ${base + 20}v-30M${x - 58} ${base + 12}v-32M${x + 62} ${base + 14}v-32`} strokeWidth="5" />
+            <path d={`M${x - 96} ${base - 2}L${x - 58} ${base - 10}M${x - 96} ${base + 8}L${x - 58} ${base}`} strokeWidth="2.6" />
           </g>
         </>
       );
@@ -523,24 +592,52 @@ function motif(theme: WorkTheme, id: string): ReactNode {
     }
 
     // A cabin with its window lit and its chimney going: somewhere to stay.
-    case "cabin":
+    case "cabin": {
+      // Lights strung from the gable to a post, high enough to clear the title.
+      const bulbs = Array.from({ length: 7 }, (_, i) => {
+        const t = (i + 0.5) / 7;
+        return { x: -4 - t * 114, y: -72 + t * 8 + 56 * t * (1 - t) };
+      });
       return (
         <>
+          <circle cx={x - 8} cy={base - 14} r="150" fill={`url(#${id}-halo)`} opacity="0.42" />
           {mound}
-          {[0, 1, 2].map((i) => (
-            <circle key={i} cx={x + 21 + i * 7} cy={base - 76 - i * 15} r={6 + i * 3} fill={light} opacity={0.2 - i * 0.05} />
-          ))}
-          <circle cx={x - 10} cy={base - 14} r="30" fill={light} opacity="0.16" />
-          <g fill={near}>
-            <rect x={x + 14} y={base - 68} width="10" height="26" />
-            <path d={`M${x - 44} ${base - 30}L${x} ${base - 72}L${x + 44} ${base - 30}Z`} />
-            <rect x={x - 32} y={base - 32} width="64" height="40" />
+          <g transform={`translate(${x} ${base + 4}) scale(1.16)`}>
+            {[0, 1, 2, 3].map((i) => (
+              <g key={i} className="art-bubble" style={{ animationDelay: `${-i * 1.3}s` }}>
+                <circle cx={20 + (i % 2) * 5 + i * 3} cy={-78 - i * 12} r={5 + i * 2.4} fill={light} opacity={0.34 - i * 0.06} />
+              </g>
+            ))}
+            {/* The light the house throws on the ground. */}
+            <path d="M-21 8L-46 32H6L-2 8Z" fill={light} opacity="0.2" />
+            <path d="M8 8L2 34H42L22 8Z" fill={light} opacity="0.26" />
+            <g fill={near}>
+              <rect x="14" y="-70" width="11" height="28" />
+              <rect x="11.5" y="-73" width="16" height="5" rx="1" />
+              <path d="M-50 -27L0 -74L50 -27Z" />
+              <rect x="-34" y="-32" width="68" height="42" />
+              <rect x="-120" y="-66" width="3.4" height="90" rx="1.6" />
+            </g>
+            <path d="M-50 -27L0 -74L50 -27" stroke={light} strokeWidth="1.6" strokeLinejoin="round" fill="none" opacity="0.5" />
+            <circle cy="-46" r="8" fill={light} opacity="0.95" />
+            <path d="M0 -54v16M-8 -46h16" stroke={near} strokeWidth="1.4" />
+            <rect x="-24" y="-23" width="22" height="18" rx="1.5" fill={light} />
+            <path d="M-24 -23h6q0 9 -6 13ZM-2 -23h-6q0 9 6 13Z" fill={accent} opacity="0.55" />
+            <path d="M-13 -23v18M-24 -14h22" stroke={near} strokeWidth="1.6" />
+            <rect x="-26" y="-5" width="26" height="3" rx="1" fill={light} opacity="0.35" />
+            <path d="M8 10v-25a7 7 0 0 1 14 0v25Z" fill={light} opacity="0.75" />
+            <circle cx="19" cy="-3" r="1.2" fill={near} />
+            <path d="M-4 -72Q-61 -40 -118 -64" stroke={near} strokeWidth="1.4" fill="none" />
+            {bulbs.map((b, i) => (
+              <g key={i}>
+                <circle cx={b.x} cy={b.y} r="6" fill={light} opacity="0.22" />
+                <circle className="art-twinkle" style={{ animationDelay: `${-i * 0.7}s` }} cx={b.x} cy={b.y} r="2.3" fill={light} />
+              </g>
+            ))}
           </g>
-          <rect x={x - 19} y={base - 23} width="17" height="16" rx="1.5" fill={light} opacity="0.92" />
-          <path d={`M${x - 10.5} ${base - 23}v16M${x - 19} ${base - 15}h17`} stroke={near} strokeWidth="1.6" />
-          <path d={`M${x + 8} ${base + 8}v-24a7 7 0 0 1 14 0v24Z`} fill={light} opacity="0.3" />
         </>
       );
+    }
 
     // A comet crossing, its tail behind it.
     case "comet": {
