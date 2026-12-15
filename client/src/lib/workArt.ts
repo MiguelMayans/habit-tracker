@@ -12,6 +12,7 @@ export type Land =
   | "peaks"
   | "pines"
   | "city"
+  | "rooftops"
   | "waves"
   | "dunes"
   | "hills"
@@ -25,6 +26,7 @@ export const LANDS: { land: Land; label: string }[] = [
   { land: "peaks", label: "Montañas" },
   { land: "pines", label: "Bosque" },
   { land: "city", label: "Ciudad" },
+  { land: "rooftops", label: "Tejados y puerto" },
   { land: "waves", label: "Mar" },
   { land: "dunes", label: "Dunas" },
   { land: "hills", label: "Colinas" },
@@ -59,6 +61,8 @@ export const MOTIFS: { motif: string; label: string }[] = [
   { motif: "comet", label: "Cometa" },
   { motif: "diver", label: "Buzo" },
   { motif: "disco", label: "Bola de discoteca" },
+  { motif: "sphere", label: "Esfera rota" },
+  { motif: "dice", label: "Dado de veinte" },
   { motif: "cabin", label: "Cabaña" },
 ];
 

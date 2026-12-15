@@ -131,6 +131,40 @@ function land(theme: WorkTheme, r: Random, id: string): ReactNode {
       );
     }
 
+    // An old harbour quarter: low gabled houses, chimneys, and the cranes of
+    // the port standing over them.
+    case "rooftops": {
+      const row = (wMin: number, wMax: number, top: number, spread: number) => {
+        const out: { x: number; w: number; y: number; peak: number }[] = [];
+        for (let x = -14; x < W + 10; ) {
+          const w = between(r, wMin, wMax);
+          out.push({ x, w, y: top + between(r, -spread, spread), peak: between(r, 12, 22) });
+          x += w;
+        }
+        return out;
+      };
+      const house = (b: { x: number; w: number; y: number; peak: number }) =>
+        `M${b.x} ${H}V${b.y}L${b.x + b.w / 2} ${b.y - b.peak}L${b.x + b.w} ${b.y}V${H}Z` +
+        `M${b.x + b.w * 0.7} ${b.y}v${-b.peak - 5}h6v${b.peak + 5}Z`;
+      const back = row(32, 50, 222, 9);
+      const front = row(52, 78, 266, 8);
+      const crane = (x: number, h: number) =>
+        `M${x} 240V${240 - h}M${x + 13} 240V${240 - h}M${x - 20} ${240 - h}H${x + 62}M${x + 6} ${240 - h}v-16L${x + 58} ${240 - h}M${x + 6} ${224 - h}L${x - 18} ${240 - h}M${x + 48} ${240 - h}v22M${x} ${240 - h * 0.5}L${x + 13} ${240 - h}`;
+      return (
+        <>
+          <path d={`${crane(94, 92)}${crane(196, 70)}`} stroke={far} strokeWidth="3" fill="none" />
+          <path d={back.map(house).join("")} fill={far} />
+          {back.map((b, i) =>
+            r() > 0.35 ? (
+              <rect key={i} x={b.x + b.w * 0.32} y={b.y + 7} width="5" height="7" fill={light} opacity={between(r, 0.5, 0.95)} />
+            ) : null,
+          )}
+          {haze}
+          <path d={front.map(house).join("")} fill={near} />
+        </>
+      );
+    }
+
     case "waves":
       return (
         <>
@@ -210,9 +244,14 @@ function land(theme: WorkTheme, r: Random, id: string): ReactNode {
       }));
       return (
         <>
-          {blocks.map((b, i) => (
-            <rect key={i} x={b.x} y={horizon - b.h} width={b.w} height={b.h + 2} fill={far} />
-          ))}
+          {/* A factory stands alone on its planet: a bare ridge, no town. */}
+          {theme.motif === "factory" ? (
+            <path d={ridge(r, horizon + 2, 40, 8)} fill={far} />
+          ) : (
+            blocks.map((b, i) => (
+              <rect key={i} x={b.x} y={horizon - b.h} width={b.w} height={b.h + 2} fill={far} />
+            ))
+          )}
           <rect x="0" y={horizon} width={W} height={H - horizon} fill={near} />
           <g stroke={light} strokeWidth="1" opacity="0.38">
             {cols.map((dx) => (
@@ -635,6 +674,86 @@ function motif(theme: WorkTheme, id: string): ReactNode {
               <ellipse key={fx} className="art-twinkle" style={{ animationDelay: `${-i * 0.9}s` }} cx={fx} cy={fy} rx="4.5" ry="3" opacity="0.5" transform={`rotate(-24 ${fx} ${fy})`} />
             ))}
           </g>
+        </>
+      );
+    }
+
+    // A vast pale sphere hanging over the land, broken underneath, its pieces
+    // still floating where they came off.
+    case "sphere": {
+      const cx = 290;
+      const cy = 84;
+      return (
+        <>
+          <defs>
+            <linearGradient id={`${id}-shell`} x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0.2" stopColor={light} />
+              <stop offset="1" stopColor={accent} />
+            </linearGradient>
+            <clipPath id={`${id}-whole`}>
+              <path d="M-80 -80H80V14L58 22L46 12L34 34L18 26L6 46L-10 34L-24 50L-38 38L-80 60Z" />
+            </clipPath>
+          </defs>
+          <g transform={`translate(${cx} ${cy}) scale(0.84)`}>
+            <circle r="128" fill={`url(#${id}-halo)`} opacity="0.5" />
+            <g clipPath={`url(#${id}-whole)`}>
+              <circle r="64" fill={`url(#${id}-shell)`} />
+              <g stroke={near} strokeWidth="1.2" fill="none" opacity="0.28">
+                <path d="M-64 -8Q0 14 64 -8" />
+                <path d="M-52 -38Q0 -20 52 -38" />
+                <path d="M-16 -62Q-34 0 -14 62" />
+                <path d="M26 -59Q42 -10 30 40" />
+              </g>
+            </g>
+            <g fill={light} opacity="0.85">
+              <path d="M44 24L58 30L50 44L38 38Z" />
+              <path d="M20 40L32 44L26 60L14 54Z" />
+              <path d="M-8 50L4 56L-4 70L-14 62Z" />
+              <path d="M36 58L43 62L38 70L32 66Z" />
+              <path d="M10 72L16 75L12 83L6 79Z" />
+            </g>
+          </g>
+        </>
+      );
+    }
+
+    // A twenty-sided die hung in the night like a moon, and under it the
+    // party's camp: a tent and a fire.
+    case "dice": {
+      const R = 58;
+      const at = (deg: number, rad: number) => {
+        const a = (deg * Math.PI) / 180;
+        return `${(Math.cos(a) * rad).toFixed(1)} ${(-Math.sin(a) * rad).toFixed(1)}`;
+      };
+      const hex = [90, 30, -30, -90, -150, 150].map((d) => at(d, R));
+      const [top, right, left] = [90, -30, -150].map((d) => at(d, R * 0.62));
+      return (
+        <>
+          <g transform="translate(296 104)">
+            <circle r={R * 2} fill={`url(#${id}-halo)`} opacity="0.42" />
+            <g transform="rotate(-8)">
+              <path d={`M${hex.join("L")}Z`} fill={accent} />
+              <path d={`M${hex[0]}L${hex[1]}L${top}L${hex[5]}Z`} fill={light} opacity="0.28" />
+              <path d={`M${hex[3]}L${right}L${left}Z`} fill={near} opacity="0.35" />
+              <path d={`M${top}L${right}L${left}Z`} fill={light} />
+              <path
+                d={`M${hex.join("L")}ZM${top}L${right}L${left}ZM${hex[0]}L${top}L${hex[1]}L${right}L${hex[2]}M${right}L${hex[3]}L${left}L${hex[4]}M${left}L${hex[5]}L${top}`}
+                stroke={near}
+                strokeWidth="2"
+                strokeLinejoin="round"
+                fill="none"
+              />
+              <text y="11" textAnchor="middle" fontSize="23" fontWeight="800" fill={near}>
+                20
+              </text>
+            </g>
+          </g>
+          {mound}
+          <circle cx={x - 36} cy={base + 4} r="52" fill={`url(#${id}-halo)`} opacity="0.55" />
+          <path d={`M${x - 8} ${base + 8}L${x + 24} ${base - 34}L${x + 58} ${base + 10}Z`} fill={near} />
+          <path d={`M${x + 12} ${base + 8}L${x + 24} ${base - 24}L${x + 33} ${base + 8}Z`} fill={light} opacity="0.55" />
+          <path d={`M${x - 36} ${base - 20}q11 12 7 22h-15q-3 -9 8 -22Z`} fill={light} />
+          <path d={`M${x - 50} ${base + 5}l28 -4M${x - 50} ${base + 1}l28 4`} stroke={near} strokeWidth="4" strokeLinecap="round" />
         </>
       );
     }
