@@ -189,7 +189,7 @@ function SessionScreen({ n }: { n: number }) {
   return (
     <div className={`px-5 ${timer ? "pb-72" : "pb-32"}`} style={{ "--accent": ACCENT } as React.CSSProperties}>
       <header className="place-hero place-hero-short">
-        <PlaceArt slug="training" alive />
+        <PlaceArt slug="training" alive className="art-right art-right-far" />
         <div className="relative flex">
           <Link to="/training" className="glass-chip">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.2} strokeLinecap="round" strokeLinejoin="round" className="-ml-1 h-4 w-4" aria-hidden="true">
@@ -319,7 +319,7 @@ function SessionScreen({ n }: { n: number }) {
                   saveNotes(e.target.value);
                 }}
               />
-              <p className="mt-1 mb-0 text-[12.5px] text-ink-faint">Se guardan en este móvil.</p>
+              <p className="mt-1 mb-0 text-[12.5px] text-ink-faint">Se guardan en este dispositivo.</p>
             </section>
           )}
 

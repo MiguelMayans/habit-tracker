@@ -7,18 +7,25 @@ import { HomeGlyph, LairGlyph, TrainingGlyph } from "./WorkIcons";
 import { vtName } from "../lib/viewTransition";
 
 /**
+ * How far the land goes to each side of the sun: past any phone by far, and
+ * on a big monitor, its whole width.
+ */
+const REACH = Math.max(1200, window.screen.width);
+const WIDTH = REACH * 2;
+
+/**
  * The land along the bar's top edge, centred on the sun: it dips where the
  * sun comes up and swells into a hill on each side of it. Drawn far wider
  * than the screen, because it moves along with the sun.
  */
 function ridge(base: number, hill: number, away: number, spread: number, roll: number) {
   const points: string[] = [];
-  for (let x = 0; x <= 2400; x += 6) {
-    const d = Math.abs(x - 1200);
-    const y = base - hill * Math.exp(-(((d - away) / spread) ** 2)) + roll * Math.sin(x / 43);
+  for (let x = 0; x <= WIDTH; x += 6) {
+    const d = Math.abs(x - REACH);
+    const y = base - hill * Math.exp(-(((d - away) / spread) ** 2)) + roll * Math.sin((x - REACH + 1200) / 43);
     points.push(`${x} ${y.toFixed(1)}`);
   }
-  return `M0 70L${points.join("L")}L2400 70Z`;
+  return `M0 70L${points.join("L")}L${WIDTH} 70Z`;
 }
 
 const FAR = ridge(26, 15, 58, 34, 2.5);
@@ -86,9 +93,9 @@ export function BottomNav() {
 
   return (
     <nav className="bottom-nav" aria-label="Principal" style={vtName("nav")}>
-      <div className="nav-bar" style={{ "--tab": Math.max(place, 0) } as React.CSSProperties}>
+      <div className="nav-bar" style={{ "--tab": Math.max(place, 0), "--reach": `${REACH}px` } as React.CSSProperties}>
         <span className="nav-track nav-track-far" aria-hidden="true">
-          <svg className="nav-ridge nav-far" viewBox="0 0 2400 70">
+          <svg className="nav-ridge nav-far" viewBox={`0 0 ${WIDTH} 70`}>
             <path d={FAR} />
           </svg>
         </span>
@@ -98,7 +105,7 @@ export function BottomNav() {
           </span>
         )}
         <span className="nav-track" aria-hidden="true">
-          <svg className="nav-ridge" viewBox="0 0 2400 70">
+          <svg className="nav-ridge" viewBox={`0 0 ${WIDTH} 70`}>
             <path d={NEAR} />
           </svg>
         </span>

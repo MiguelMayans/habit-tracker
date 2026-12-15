@@ -173,7 +173,7 @@ export function LairPage() {
       {/* The Refuge is a place too: a cabin in the woods at night, its
           window lit. */}
       <header className="place-hero place-hero-short">
-        <PlaceArt slug="refuge" alive orbAt={{ x: 118, y: 148 }} />
+        <PlaceArt slug="refuge" alive className="art-right" orbAt={{ x: 118, y: 148 }} />
         <div className="relative flex justify-end">
           <button
             type="button"

@@ -57,7 +57,7 @@ export function TrainingPage() {
   return (
     <div className="px-5 pb-32" style={{ "--accent": ACCENT } as React.CSSProperties}>
       <header className="place-hero place-hero-short">
-        <PlaceArt slug="training" alive />
+        <PlaceArt slug="training" alive className="art-right art-right-far" />
         <div className="relative mt-auto pt-14">
           <h1 className="title-card title-fit m-0" style={titleFit("Deporte", 56)}>
             Deporte

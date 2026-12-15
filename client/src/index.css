@@ -714,8 +714,8 @@ label {
   .nav-ridge {
     position: absolute;
     top: -33px;
-    left: calc(50% - 1200px);
-    width: 2400px;
+    left: calc(50% - var(--reach));
+    width: calc(var(--reach) * 2);
     max-width: none;
     height: 70px;
   }
@@ -3412,5 +3412,160 @@ html[data-booted] .settle {
   *::after {
     animation: none !important;
     transition: none !important;
+  }
+}
+
+/* ---- On a computer (from 1024 px) ---- */
+
+/* The same app with the place kept in sight: its landscape stands still on
+   the left, the full height of the window, and the screen's content runs on
+   the right. The heads are taken out of the flow (fixed), so nothing inside
+   the screens has to know. Below 1024 px none of this exists: the phone is
+   the app's home. */
+@media (min-width: 1024px) {
+  :root {
+    --head: clamp(400px, 40vw, 820px);
+    /* The content's side margins: it never reads wider than 720 px. In vw
+       and not %, so that what runs edge to edge can undo it exactly. */
+    --gut: max(40px, calc((100vw - var(--head) - 720px) / 2));
+  }
+
+  main {
+    max-width: none;
+  }
+
+  main > * {
+    min-height: 100vh;
+    margin-left: var(--head);
+    padding: 44px var(--gut) 150px;
+  }
+
+  /* A work's screen carries its margins one level further in. */
+  main > .work-page {
+    padding: 0;
+  }
+
+  main > .work-page > header + div {
+    padding: 44px var(--gut) 150px;
+  }
+
+  /* ---- The place, on the left ---- */
+
+  main > * > :is(.home-hero, .place-hero, .work-hero, .skeleton.-mx-5) {
+    position: fixed;
+    top: 0;
+    bottom: 0;
+    left: 0;
+    width: var(--head);
+    height: auto;
+    min-height: 0;
+    margin: 0;
+    /* At the foot, clear of the bar and its sun. */
+    padding: 28px 40px 128px;
+    border-radius: 0;
+  }
+
+  /* The name of the place, always at its foot. */
+  .place-hero > :last-child {
+    margin-top: auto;
+  }
+
+  :is(.place-hero, .work-hero) .title-card {
+    --size: 84px !important;
+    font-size: 52px;
+  }
+
+  :is(.place-hero, .work-hero) .title-fit {
+    font-size: min(var(--size), 100cqi / var(--em));
+  }
+
+  /* An upright window cuts a scene at the sides: where what matters stands
+     to the right (the cabin, the sun of Deporte), it looks that way. */
+  .place-hero > .art-right {
+    left: auto;
+    right: 0;
+    width: 150%;
+    max-width: none;
+  }
+
+  .place-hero > .art-right-far {
+    width: 185%;
+  }
+
+  /* ---- What runs edge to edge, now from the landscape to the window ---- */
+
+  .hud {
+    margin-inline: calc(-1 * var(--gut));
+    padding: 22px var(--gut);
+  }
+
+  .home-hero + .hud {
+    margin-top: -44px;
+  }
+
+  /* At the end of the page, the last layer goes down behind the bar. */
+  .strata {
+    margin: 0 calc(-1 * var(--gut)) -80px;
+  }
+
+  .stratum-body {
+    padding-inline: var(--gut);
+  }
+
+  .stratum-edge {
+    height: 48px;
+  }
+
+  .stratum + .stratum {
+    margin-top: -38px;
+  }
+
+  .poster-lead {
+    min-height: 320px;
+  }
+
+  .tile-wall {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+  }
+
+  /* ---- The bar and the docks: the land crosses the whole window, what you
+     press sits under the content ---- */
+
+  .bottom-nav,
+  .timer-dock {
+    padding-left: var(--head);
+  }
+
+  .nav-bar {
+    max-width: 560px;
+  }
+
+  .log-dock {
+    padding-inline: calc(var(--head) + var(--gut)) var(--gut);
+  }
+
+  /* The clock is taller than the bar: the words of the place go up. */
+  body:has(.timer-dock) main > * > .place-hero {
+    padding-bottom: 216px;
+  }
+
+  .toast {
+    left: calc(50% + var(--head) / 2);
+  }
+
+  /* There is no on-screen keyboard to make room for. */
+  body:not(:has([role="dialog"], .timer-dock)):has(:is(input, textarea):focus) .bottom-nav {
+    display: block;
+  }
+}
+
+/* With a mouse, what can be pressed says so. */
+@media (min-width: 1024px) and (hover: hover) {
+  :is(button, [role="radio"], [role="checkbox"]):not(:disabled) {
+    cursor: pointer;
+  }
+
+  .nav-tab:hover {
+    color: #f8f9fc;
   }
 }
