@@ -3165,6 +3165,12 @@ html[data-nav="theme"]::view-transition-new(root) {
   display: none;
 }
 
+/* And always on top: whatever is only on the new screen (the home's
+   categories) is stacked after the bar, and covered it until it landed. */
+::view-transition-group(nav) {
+  z-index: 10;
+}
+
 /* Rows that travel (a mission, a work) keep their text at its real size:
    the snapshot is clipped to the moving box instead of being stretched to
    it, and the two pictures cross-fade inside. */
